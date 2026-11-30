@@ -375,8 +375,9 @@ function unlockBackgroundAudio() {
   // Precisa acontecer dentro do toque em "Iniciar" para o iPhone liberar o play() depois.
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    if (!bgAudio.src) bgAudio.src = silentWavUrl();
-    bgAudio.play().then(() => { if (!bgJobId) bgAudio.pause(); }).catch(() => {});
+    if (!bgAudio.getAttribute('src')) bgAudio.src = silentWavUrl();
+    // Clipe silencioso de 0,1 s: ao terminar, o 'ended' libera o player se nenhum envio começou.
+    bgAudio.play().catch(() => {});
   } catch { /* opcional */ }
 }
 
@@ -444,9 +445,22 @@ async function startBackgroundSound(job, opts) {
 }
 
 function stopBackgroundSound() {
+  // Libera o áudio por completo: assim o iPhone remove o player da tela bloqueada.
   bgJobId = null;
-  try { bgAudio.pause(); bgAudio.loop = false; } catch { /* nada */ }
+  try {
+    bgAudio.pause();
+    bgAudio.loop = false;
+    bgAudio.removeAttribute('src');
+    bgAudio.load();
+  } catch { /* nada */ }
+  if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
+  if ('mediaSession' in navigator) {
+    try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch { /* opcional */ }
+  }
 }
+
+// Quando a faixa termina sozinha, o player some logo em seguida.
+bgAudio.addEventListener('ended', () => { if (!bgAudio.loop) stopBackgroundSound(); });
 
 let master = null;
 
@@ -666,7 +680,7 @@ function failRun(message) {
 
 // ---------- ações ----------
 async function start() {
-  unlockBackgroundAudio();
+  if (settings.mode === 'push' && settings.sound && settings.backgroundSound) unlockBackgroundAudio();
   unlockAudio();
   await Promise.race([loadSaleSound(), new Promise((r) => setTimeout(r, 1500))]); // garante o som certo já na 1ª
   settings = readForm();
