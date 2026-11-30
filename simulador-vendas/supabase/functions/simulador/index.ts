@@ -9,7 +9,11 @@ const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const VAPID_PUBLIC = env('VAPID_PUBLIC_KEY');
 const VAPID_PRIVATE = env('VAPID_PRIVATE_KEY');
 const DISPATCH_SECRET = env('DISPATCH_SECRET');
-const PUSH_MIN_INTERVAL_SEC = Math.max(5, Number(env('PUSH_MIN_INTERVAL_SEC', '10')) || 10);
+const PUSH_MIN_INTERVAL_SEC = Math.max(0.01, Number(env('PUSH_MIN_INTERVAL_SEC', '0.01')) || 0.01);
+// Limite de entrega por aparelho: mesmo com intervalo de 10 ms, o servidor espaça os envios
+// para não ser bloqueado pelos serviços de push (Apple, Google). Configurável.
+const MAX_PUSH_PER_SECOND = Math.min(50, Math.max(1, Number(env('MAX_PUSH_PER_SECOND', '10')) || 10));
+const SPACING_MS = Math.ceil(1000 / MAX_PUSH_PER_SECOND);
 const MAX_PER_DISPATCH = Math.max(1, Number(env('MAX_SENDS_PER_DISPATCH', '100')) || 100);
 const ALLOWED_ORIGINS = env('ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean);
 const HISTORY_KEEP = 100;
@@ -96,45 +100,64 @@ async function current(subId: string, limit = 50) {
 
 // ---------- disparo ----------
 async function dispatch() {
-  // Reserva os envios vencidos (ou que vencem nos próximos 5 s) adiando o next_at antes de enviar.
-  // "for update skip locked" impede que duas execuções simultâneas peguem o mesmo envio.
+  // Reserva, para cada envio vencido, as notificações dos próximos 5 s (um "lote").
+  // locked_until impede que duas execuções processem o mesmo envio ao mesmo tempo.
   const due = await sql`
     with d as (
       select j.id from simulador.jobs j join simulador.subscriptions s on s.id = j.subscription_id
-      where j.status = 'running' and s.active and j.next_at <= now() + ${LOOKAHEAD_MS + ' milliseconds'}::interval
+      where j.status = 'running' and s.active
+        and j.next_at <= now() + ${LOOKAHEAD_MS + ' milliseconds'}::interval
+        and (j.locked_until is null or j.locked_until < now())
       order by j.next_at limit ${MAX_PER_DISPATCH} for update of j skip locked
+    ),
+    c as (
+      select j.id, greatest(j.next_at, now()) as base, greatest(j.interval_ms, ${SPACING_MS})::float8 as eff, j.total - j.sent as left_
+      from simulador.jobs j join d on d.id = j.id
+    ),
+    n as (
+      select c.*, least(c.left_, floor(extract(epoch from (now() + ${LOOKAHEAD_MS + ' milliseconds'}::interval - c.base)) * 1000 / c.eff)::int + 1) as cnt
+      from c
     )
     update simulador.jobs j set
-      next_at = greatest(j.next_at, now()) + make_interval(secs => j.interval_ms / 1000.0),
+      next_at = n.base + make_interval(secs => n.cnt * n.eff / 1000.0),
+      locked_until = now() + interval '120 seconds',
       updated_at = now()
-    from d, simulador.subscriptions s
-    where j.id = d.id and s.id = j.subscription_id
+    from n, simulador.subscriptions s
+    where j.id = n.id and s.id = j.subscription_id
     returning j.id, j.subscription_id, j.total, j.sent, j.amount_cents, j.failures, j.interval_ms,
-      extract(epoch from (j.next_at - make_interval(secs => j.interval_ms / 1000.0)))::float8 * 1000 as fire_at,
+      extract(epoch from n.base)::float8 * 1000 as base_ms, n.eff, n.cnt,
       s.endpoint, s.p256dh, s.auth`;
-  await Promise.allSettled(due.map(async (job: any) => {
-    const wait = Math.max(0, Math.min(LOOKAHEAD_MS, job.fire_at - Date.now()));
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const [still] = await sql`select status from simulador.jobs where id = ${job.id}`;
-    if (still?.status !== 'running') return; // pausado/cancelado durante a espera
-    const seq = job.sent + 1;
-    try {
-      await webpush.sendNotification(
-        { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-        payload(job, seq),
-        { TTL: Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000))), urgency: 'high' },
-      );
-    } catch (err) {
-      return handleError(job, err);
-    }
-    await sql.begin(async (tx: any) => {
-      await tx`update simulador.jobs set sent = ${seq}, failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
-      await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${job.amount_cents}) on conflict do nothing`;
-      if (seq > HISTORY_KEEP) await tx`delete from simulador.events where job_id = ${job.id} and seq <= ${seq - HISTORY_KEEP}`;
-      if (seq >= job.total) await tx`update simulador.jobs set status = 'done', next_at = null, updated_at = now() where id = ${job.id} and status in ('running','paused')`;
-    });
-  }));
+  await Promise.allSettled(due.map((job: any) => runBatch(job)));
   return due.length;
+}
+
+async function runBatch(job: any) {
+  try {
+    for (let k = 0; k < job.cnt; k++) {
+      const wait = job.base_ms + k * job.eff - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, LOOKAHEAD_MS + 1000)));
+      const [still] = await sql`select status from simulador.jobs where id = ${job.id}`;
+      if (still?.status !== 'running') return; // pausado/cancelado durante o lote
+      const seq = job.sent + k + 1;
+      try {
+        await webpush.sendNotification(
+          { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
+          payload(job, seq),
+          { TTL: Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000))), urgency: 'high' },
+        );
+      } catch (err) {
+        return await handleError(job, err);
+      }
+      await sql.begin(async (tx: any) => {
+        await tx`update simulador.jobs set sent = ${seq}, failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
+        await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${job.amount_cents}) on conflict do nothing`;
+        if (seq > HISTORY_KEEP && seq % 20 === 0) await tx`delete from simulador.events where job_id = ${job.id} and seq <= ${seq - HISTORY_KEEP}`;
+        if (seq >= job.total) await tx`update simulador.jobs set status = 'done', next_at = null, updated_at = now() where id = ${job.id} and status in ('running','paused')`;
+      });
+    }
+  } finally {
+    await sql`update simulador.jobs set locked_until = null where id = ${job.id}`;
+  }
 }
 
 async function handleError(job: any, err: any) {
@@ -182,7 +205,7 @@ async function route(req: Request, path: string): Promise<{ status?: number; bod
     return { body: {
       pushEnabled: Boolean(VAPID_PUBLIC && VAPID_PRIVATE),
       vapidPublicKey: VAPID_PUBLIC || null,
-      limits: { totalMax: LIMITS.totalMax, minIntervalSec: { ...MODE_MIN_INTERVAL_SEC, push: PUSH_MIN_INTERVAL_SEC } },
+      limits: { totalMax: LIMITS.totalMax, minIntervalSec: { ...MODE_MIN_INTERVAL_SEC, push: PUSH_MIN_INTERVAL_SEC }, maxPushPerSecond: MAX_PUSH_PER_SECOND },
     } };
   }
 

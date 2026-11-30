@@ -29,12 +29,13 @@ create table if not exists simulador.jobs (
   status          text not null check (status in ('running','paused','done','cancelled','failed')),
   total           int  not null check (total between 1 and 50000),
   sent            int  not null default 0,
-  interval_ms     int  not null check (interval_ms >= 5000),
+  interval_ms     int  not null check (interval_ms >= 1),
   amount_cents    int  not null check (amount_cents between 1 and 100000000),
   next_at         timestamptz,
   remaining_ms    int,
   failures        int  not null default 0,
   last_error      text,
+  locked_until    timestamptz,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
@@ -64,7 +65,8 @@ declare
   v_secret text := (select value from simulador.settings where key = 'dispatch_secret');
 begin
   if v_url is null then return; end if;
-  if exists (select 1 from simulador.jobs where status = 'running' and next_at <= now() + interval '5 seconds') then
+  if exists (select 1 from simulador.jobs where status = 'running' and next_at <= now() + interval '5 seconds'
+             and (locked_until is null or locked_until < now())) then
     perform net.http_post(
       url := v_url,
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-dispatch-secret', v_secret),
@@ -80,3 +82,8 @@ end $$;
 
 select cron.unschedule(jobid) from cron.job where jobname = 'simulador-dispatch';
 select cron.schedule('simulador-dispatch', '5 seconds', 'select simulador.kick()');
+
+-- Atualização para quem já tinha a versão anterior (intervalo mínimo de 5 s e sem lotes).
+alter table simulador.jobs add column if not exists locked_until timestamptz;
+alter table simulador.jobs drop constraint if exists jobs_interval_ms_check;
+alter table simulador.jobs add constraint jobs_interval_ms_check check (interval_ms >= 1);

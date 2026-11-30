@@ -15,8 +15,8 @@ export const LIMITS = Object.freeze({
 // push: Web Push enviado pelo servidor; funciona com o site fechado.
 export const MODE_MIN_INTERVAL_SEC = Object.freeze({
   preview: 0.01, // 10 ms
-  device: 2,
-  push: 10,
+  device: 0.01,
+  push: 0.01,
 });
 
 export const MODES = Object.freeze(['preview', 'device', 'push']);

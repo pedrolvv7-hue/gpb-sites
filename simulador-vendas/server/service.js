@@ -55,7 +55,7 @@ export function jobView(job, events = []) {
 }
 
 export class Service {
-  constructor(store, { now = Date.now, pushMinIntervalSec = 10 } = {}) {
+  constructor(store, { now = Date.now, pushMinIntervalSec = 0.01 } = {}) {
     this.store = store;
     this.now = now;
     this.pushMinIntervalSec = pushMinIntervalSec;

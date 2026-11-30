@@ -1,9 +1,9 @@
 // Service worker: cache do app (funciona offline), recebimento de Web Push e cliques.
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 const SHELL_CACHE = `simulador-shell-${VERSION}`;
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/config.js', '/shared/rules.js', '/manifest.webmanifest',
-  '/icons/cakto-192.png', '/icons/cakto-96.png', '/icons/cakto-32.png', '/icons/badge-96.png', '/icons/generic-192.png',
+  '/icons/cakto-192.png', '/icons/cakto-96.png', '/icons/cakto-32.png', '/icons/badge-96.png', '/icons/generic-192.png', '/sounds/venda.mp3',
 ];
 
 self.addEventListener('install', (event) => {

@@ -13,7 +13,7 @@ const config = {
   vapidPrivateKey: env.VAPID_PRIVATE_KEY || '',
   vapidSubject: env.VAPID_SUBJECT || 'mailto:admin@example.com',
   // Limites de frequência do servidor
-  pushMinIntervalSec: Math.max(5, Number(env.PUSH_MIN_INTERVAL_SEC) || 10),
+  pushMinIntervalSec: Math.max(0.01, Number(env.PUSH_MIN_INTERVAL_SEC) || 0.01),
   maxSendsPerSecond: Math.max(1, Number(env.MAX_SENDS_PER_SECOND) || 50),
   apiRequestsPerMinute: Math.max(10, Number(env.API_REQUESTS_PER_MINUTE) || 120),
   allowedOrigins: (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
@@ -31,7 +31,8 @@ const store = openDb(config.databasePath);
 const service = new Service(store, { pushMinIntervalSec: config.pushMinIntervalSec });
 const send = (sub, payload, opts) => webpush.sendNotification(sub, payload, opts);
 
-const dispatcher = new Dispatcher({ store, send, maxPerTick: config.maxSendsPerSecond, tickMs: 1000 });
+// Ciclo de 100 ms: cada envio pode disparar até 10 notificações por segundo.
+const dispatcher = new Dispatcher({ store, send, maxPerTick: Math.max(1, Math.round(config.maxSendsPerSecond / 10)), tickMs: 100 });
 dispatcher.start();
 
 // Limpa envios encerrados há mais de 7 dias.

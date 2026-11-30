@@ -159,6 +159,9 @@ function renderSettings() {
   } else if (settings.mode === 'push' && isIOS && !isStandalone) {
     warn.hidden = false;
     warn.textContent = 'No iPhone, o Web Push só funciona com o site adicionado à Tela de Início. Veja as instruções no topo da página.';
+  } else if (settings.mode === 'push' && v.ok && v.value.intervalMs < 1000 / (serverConfig.limits?.maxPushPerSecond || 10)) {
+    warn.hidden = false;
+    warn.textContent = `Intervalo menor que o ritmo máximo do servidor: as notificações vão sair a até ${serverConfig.limits?.maxPushPerSecond || 10} por segundo. O iPhone costuma agrupar ou atrasar notificações muito seguidas.`;
   } else if (settings.mode !== 'preview' && settings.total > 500) {
     warn.hidden = false;
     warn.textContent = settings.mode === 'push'
@@ -253,6 +256,7 @@ function unlockAudio() {
   try {
     audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    loadSaleSound();
   } catch { audioCtx = null; }
 }
 
@@ -275,19 +279,40 @@ function bell(t, freq, volume) {
   }
 }
 
+// Som de venda enviado pelo usuário (public/sounds/venda.mp3). Se não carregar, usa o sino sintetizado.
+let saleBuffer = null;
+let saleBufferLoading = null;
+function loadSaleSound() {
+  if (saleBuffer || saleBufferLoading || !audioCtx) return saleBufferLoading;
+  saleBufferLoading = fetch('/sounds/venda.mp3')
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((data) => new Promise((resolve, reject) => audioCtx.decodeAudioData(data, resolve, reject)))
+    .then((buf) => { saleBuffer = buf; })
+    .catch(() => { saleBufferLoading = null; });
+  return saleBufferLoading;
+}
+
 function playSaleSound(force = false) {
   if (!force && (!settings.sound || document.hidden)) return;
   const now = performance.now();
-  if (!force && now - lastSoundAt < 160) return; // em intervalos de milissegundos, não vira um zumbido
+  if (!force && now - lastSoundAt < 150) return; // em intervalos de milissegundos, não vira um zumbido
   lastSoundAt = now;
   unlockAudio();
   if (!audioCtx) return;
-  const t = audioCtx.currentTime + 0.01;
-  bell(t, 1567.98, 0.28); // "tlim"
-  bell(t + 0.12, 2093.0, 0.32); // "tlim" mais agudo
+  loadSaleSound();
+  const t = audioCtx.currentTime + 0.005;
+  if (saleBuffer) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = saleBuffer;
+    src.connect(audioCtx.destination);
+    src.start(t);
+    return;
+  }
+  bell(t, 1567.98, 0.28);
+  bell(t + 0.12, 2093.0, 0.32);
 }
 
-$('soundTestBtn').addEventListener('click', () => playSaleSound(true));
+$('soundTestBtn').addEventListener('click', async () => { unlockAudio(); await loadSaleSound(); playSaleSound(true); });
 document.addEventListener('pointerdown', unlockAudio, { once: true });
 
 // ---------- notificação dentro da página (toast) ----------

@@ -19,11 +19,9 @@ As notificações têm o nome **Cakto**, o ícone fornecido, o título **"Venda 
 
 ## Limites de frequência
 
-| Modo | Intervalo mínimo | Observação |
-|---|---|---|
-| Prévia | 0,1 s | Pode acelerar o tempo até "Máx." |
-| Aparelho | 2 s | Em segundo plano o navegador pode reduzir a frequência |
-| Web Push | 10 s (configurável, mínimo 5 s) | Limite global `MAX_SENDS_PER_SECOND` no servidor |
+- Intervalo mínimo: **10 ms em todos os modos** (aceita ms, segundos ou minutos).
+- Web Push: o servidor entrega no máximo `MAX_PUSH_PER_SECOND` notificações por segundo por aparelho (padrão 10). Com intervalos menores, elas saem nesse ritmo. O servidor processa em lotes de 5 s, sem um temporizador por notificação.
+- Som: o arquivo `public/sounds/venda.mp3` toca a cada notificação enquanto o site está aberto (no máximo um a cada 150 ms). Nas notificações do sistema (tela inicial e tela bloqueada) o celular usa o som padrão; navegadores não permitem som personalizado.
 
 Intervalo máximo: 1440 minutos. Valor: R$ 0,01 a R$ 1.000.000,00. Os limites são validados no navegador **e** no servidor (`public/shared/rules.js` é o mesmo arquivo nos dois lados).
 
