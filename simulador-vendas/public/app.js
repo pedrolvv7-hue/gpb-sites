@@ -444,14 +444,24 @@ async function start() {
   }
   if (mode === 'push') {
     if (!serverConfig.pushEnabled) return showRunError('O Web Push não está configurado no servidor.');
-    if (!storage.get(KEYS.token, null)) return showRunError('Toque em "Ativar notificações" para registrar este aparelho no servidor.');
+    if (Notification?.permission !== 'granted') return showRunError('Toque em "Ativar notificações" e permita para usar o Web Push.');
     setBusy(true);
+    const body = { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents };
     try {
-      const { job } = await api('/api/jobs', { method: 'POST', body: { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents } });
+      if (!(await ensurePushRegistration())) throw new Error(`Não foi possível registrar este aparelho no servidor: ${lastRegisterError || 'tente novamente em instantes.'}`);
+      let job;
+      try {
+        ({ job } = await api('/api/jobs', { method: 'POST', body }));
+      } catch (e) {
+        // Registro perdido no servidor: registra de novo automaticamente e tenta mais uma vez.
+        if (e.status !== 401 && e.status !== 410) throw e;
+        storage.del(KEYS.token);
+        if (!(await ensurePushRegistration())) throw e;
+        ({ job } = await api('/api/jobs', { method: 'POST', body }));
+      }
       applyServerJob(job);
       startPolling();
     } catch (e) {
-      if (e.status === 401 || e.status === 410) storage.del(KEYS.token);
       showRunError(e.details ? Object.values(e.details).join(' ') : e.message);
       refreshPermissionUI();
     } finally {
@@ -552,7 +562,7 @@ async function pollServer() {
     const { job } = await api('/api/jobs/current?history=30');
     if (job) applyServerJob(job);
   } catch (e) {
-    if (e.status === 401) { storage.del(KEYS.token); stopPolling(); refreshPermissionUI(); }
+    if (e.status === 401) { storage.del(KEYS.token); stopPolling(); ensurePushRegistration(); }
     // falhas de rede: tenta de novo no próximo ciclo
   }
 }
@@ -664,6 +674,31 @@ async function registerPush() {
   await saveTokenForSW(token);
 }
 
+// Se a permissão já foi dada mas o servidor não reconhece o aparelho (token ausente ou inválido),
+// registra de novo sem pedir nada ao usuário.
+let registering = null;
+let lastRegisterError = '';
+async function ensurePushRegistration() {
+  if (storage.get(KEYS.token, null)) return true;
+  if (!pushSupported || !serverConfig.pushEnabled || Notification.permission !== 'granted') return false;
+  // Uma tentativa por vez, mesmo que várias partes do app peçam ao mesmo tempo.
+  registering ||= (async () => {
+    try {
+      await registerPush();
+      lastRegisterError = '';
+      return true;
+    } catch (e) {
+      lastRegisterError = e.message;
+      return false;
+    } finally {
+      registering = null;
+      refreshPermissionUI();
+      if (lastRegisterError) setPermHint(`Não foi possível registrar o aparelho no servidor: ${lastRegisterError}`);
+    }
+  })();
+  return registering;
+}
+
 async function enableNotifications() {
   if (!notifSupported) return;
   $('enableBtn').disabled = true;
@@ -714,7 +749,7 @@ async function sendTest() {
     addHistory([{ key: `t-${Date.now()}`, seq: 0, amountCents, mode: 'test', at: Date.now() }]);
   } catch (e) {
     setPermHint(`Falha no teste: ${e.message}`);
-    if (e.status === 401 || e.status === 410) { storage.del(KEYS.token); refreshPermissionUI(); }
+    if (e.status === 401 || e.status === 410) { storage.del(KEYS.token); ensurePushRegistration(); }
   } finally {
     setTimeout(() => { $('testBtn').disabled = Notification?.permission !== 'granted'; }, 2500);
   }
@@ -848,6 +883,10 @@ async function init() {
       if (e.status === 401) storage.del(KEYS.token);
     }
     refreshPermissionUI();
+  }
+  // Permissão concedida mas sem registro válido no servidor: corrige sozinho.
+  if (serverConfig.pushEnabled && !storage.get(KEYS.token, null)) await ensurePushRegistration();
+  if (serverConfig.pushEnabled) {
     if (storage.get(KEYS.token, null)) {
       await pollServer();
       if (run.mode === 'push' && ['running', 'paused'].includes(run.status)) startPolling();
