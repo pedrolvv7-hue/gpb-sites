@@ -136,7 +136,11 @@ simulador.seudominio.com.br {
 
 ### Opção 3: interface separada do backend
 
-A pasta `public/` é estática e pode ir para Vercel, Netlify ou Cloudflare Pages (sem build). Nesse caso:
+A pasta `public/` é estática e pode ir para Vercel, Netlify ou Cloudflare Pages (sem build). O `vercel.json` desta pasta já serve `public/` sem build: na Vercel, importe o repositório com **Root Directory** = `simulador-vendas`.
+
+Publicação atual (só a interface): https://simulador-vendas-cakto.vercel.app
+
+Para ligar o Web Push nela:
 1. Em `public/config.js`, coloque `apiBase: 'https://endereco-do-backend'`.
 2. No backend, defina `ALLOWED_ORIGINS=https://endereco-da-interface`.
 3. Publique o backend como na opção 1 ou 2.
