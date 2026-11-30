@@ -38,24 +38,26 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 
 /* ---------- Botões ---------- */
 .cta-row{display:flex;align-items:center;gap:10px}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;font:700 .98rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 14px 30px -14px rgba(30,58,47,.8);-webkit-tap-highlight-color:transparent;text-align:center}
-.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,var(--green) 0%,var(--green-2) 45%,var(--caramel) 100%);background-size:220% 100%;transition:background-position .6s cubic-bezier(.2,.8,.2,1)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 12px 0 30px;border-radius:999px;background:#A9622F;color:#fff;text-decoration:none;font:800 1.05rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 18px 34px -14px rgba(156,87,38,.85),inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent;text-align:center}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#C17F45 0%,#A9622F 50%,#8E4E22 100%);background-size:200% 100%;transition:background-position .5s cubic-bezier(.2,.8,.2,1)}
 .btn:hover::before{background-position:100% 0}
 .hero .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
 @keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
-.btn:hover{transform:translateY(-3px);box-shadow:0 22px 40px -16px rgba(30,58,47,.85)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 26px 44px -16px rgba(156,87,38,.9)}
+.btn .ba{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.btn:hover .ba{transform:translateX(3px)}
 .btn:active{transform:scale(.97)}
 .btn.full{flex:1}
 .circ{width:56px;height:56px;flex:none;border-radius:50%;border:1.5px solid var(--green);display:grid;place-items:center;color:var(--green);text-decoration:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
 .circ:hover{transform:rotate(45deg);background:var(--green);color:var(--cream)}
-@media(max-width:420px){.btn{padding:0 20px;font-size:.93rem}}
+@media(max-width:420px){.btn{padding:0 10px 0 22px;font-size:.98rem}}
 
 /* ---------- Navegação ---------- */
 .nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:18px 0}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between}
 .logo{font:800 1.05rem/1 var(--sans);letter-spacing:-.02em;text-decoration:none;color:var(--green)}
 .logo span{font-weight:400;opacity:.5;margin:0 3px}
-.pill{font:700 .8rem/1 var(--sans);padding:11px 16px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;transition:transform .2s}
+.pill{font:700 .8rem/1 var(--sans);padding:11px 16px;border-radius:999px;background:#A9622F;color:#fff!important;color:var(--cream);text-decoration:none;transition:transform .2s}
 .pill:hover{transform:scale(1.05)}
 
 /* ---------- HERO ---------- */
@@ -394,7 +396,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
         <p>Depois dos 40, seu corpo pede <b>estratégia, não dieta.</b> O app que calcula sua meta de proteína, mostra como dividir no dia e entrega cardápios e receitas prontos.</p>
         <div class="cta-row">
           <a class="btn" href="#oferta" data-checkout data-cta="hero">Quero acessar</a>
-          <a class="circ" href="#como" aria-label="Ver como funciona"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
+          <a class="circ" href="#como" aria-label="Ver como funciona"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
       <div class="hero-side"><b>3</b>passos simples<br>para organizar sua proteína</div>
@@ -507,7 +509,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
         <div class="price" id="price" hidden><span class="from" id="p-from"></span><span class="inst" id="p-inst"></span><span class="val" id="p-val"></span><span class="cash" id="p-cash"></span></div>
         <div class="cta-row">
           <a class="btn full" href="#oferta" data-checkout data-cta="offer">Quero acessar agora</a>
-          <a class="circ" href="#oferta" data-checkout aria-label="Ir para o pagamento"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
         </div>
         <div class="secure"><span><svg width="14" height="14"><use href="#lock"/></svg>Pagamento seguro</span><span><svg width="14" height="14"><use href="#gift"/></svg>Bônus inclusos</span></div>
         <div class="guar g-show">
@@ -558,7 +559,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
     <p>Pare de adivinhar quanto comer e o que preparar. Tenha sua meta, seu dia organizado e suas receitas em um só lugar.</p>
     <div class="cta-row">
       <a class="btn" href="#oferta" data-checkout data-cta="final">Quero acessar o PROTEÍNA&nbsp;40+</a>
-      <a class="circ" href="#oferta" data-checkout aria-label="Ir para o pagamento"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
     </div>
     <div class="trust">
       <span class="g-show"><svg width="16" height="16"><use href="#shield"/></svg><span class="g-txt">Garantia de 7 dias</span></span>
@@ -709,6 +709,9 @@ var CONFIG = {
   $("#crn").textContent=CONFIG.crnLine;$("#yr").textContent=new Date().getFullYear();
   [["Política de privacidade",CONFIG.privacyUrl],["Termos de uso",CONFIG.termsUrl],["Instagram",CONFIG.instagramUrl]].forEach(function(l){if(l[1]){var a=document.createElement("a");a.href=l[1];a.textContent=l[0];a.target="_blank";a.rel="noopener";$("#links").appendChild(a)}});
   if(CONFIG.supportEmail){var m=document.createElement("a");m.href="mailto:"+CONFIG.supportEmail;m.textContent="Suporte: "+CONFIG.supportEmail;$("#links").appendChild(m)}
+
+  /* Seta dentro dos botões de compra */
+  $$(".btn").forEach(function(b){var a=document.createElement("span");a.className="ba";a.setAttribute("aria-hidden","true");a.innerHTML='<svg width="20" height="20"><use href="#arr-ne"/></svg>';b.appendChild(a)});
 
   /* Checkout com UTMs */
   var href="#oferta";
