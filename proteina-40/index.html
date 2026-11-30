@@ -182,6 +182,20 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 .how:not(.live) .step .gw{display:none}
 .how:not(.live) .step .wrap{height:auto}
 @media(max-width:820px){
+  .how:not(.live) .how-stage{padding:70px 0 30px}
+  .how:not(.live) .step{padding:14px 0 26px}
+  .how:not(.live) .step .wrap{padding-top:0}
+  .rain i svg{filter:none}
+  .io .how .stxt,.io .how .ui{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .io .how .in .stxt,.io .how .in .ui{opacity:1;transform:none}
+  .io .how .in .ui{transition-delay:.12s}
+  .io .how .pb i{transform:scaleX(0);transition:transform 1s .45s cubic-bezier(.2,.8,.2,1)}
+  .io .how .in .pb i{transform:none}
+  .io .how .range .trk i,.io .how .range .trk b{transition:left 1s .5s cubic-bezier(.2,.8,.2,1),width 1s .5s cubic-bezier(.2,.8,.2,1)}
+  .io .how .u3 .trk{--r:8%}
+  .io .how .in .u3 .trk{--r:62%}
+}
+@media(max-width:820px){
   .how-top{top:28px}
   .bars i{width:30px}
   .step .wrap{grid-template-columns:1fr;align-content:center;gap:6px;padding-top:40px}
@@ -739,7 +753,20 @@ var CONFIG = {
 
   if(reduce || !window.gsap || !window.ScrollTrigger){ words.forEach(function(w){w.classList.add("on")}); return; }
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ignoreMobileResize:true});
   var mob=function(){return innerWidth<820};
+  var mm=gsap.matchMedia();
+
+  /* Celular: sem prender a rolagem; cada passo aparece uma vez ao entrar na tela */
+  mm.add("(max-width: 820px)",function(){
+    document.documentElement.classList.add("io");
+    var ob=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ob.unobserve(e.target)}})},{rootMargin:"0px 0px -15% 0px"});
+    $$(".how .step").forEach(function(el){ob.observe(el)});
+    return function(){ob.disconnect();document.documentElement.classList.remove("io");$$(".how .step").forEach(function(el){el.classList.remove("in")})};
+  });
+
+  /* Computador: rolagem animada no topo e nos 3 passos */
+  mm.add("(min-width: 821px)",function(){
 
   /* Hero: palavras se afastam e o app sobe */
   var heroST={trigger:".hero",start:"top top",end:"bottom top",scrub:true};
@@ -774,6 +801,8 @@ var CONFIG = {
     .add(function(){},2.5)
     .fromTo(bars[2],{scaleX:0},{scaleX:1,ease:"none",duration:1},2);
   checks.forEach(function(c,i){tl.call(function(){var on=tl.scrollTrigger&&tl.scrollTrigger.direction>0;c.classList.toggle("on",on)},null,2.55+i*.08)});
+  return function(){$(".how").classList.remove("live")};
+  });
 })();
 </script>
 </body>
