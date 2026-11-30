@@ -14,13 +14,13 @@ export const LIMITS = Object.freeze({
 // device: notificações reais, com o site aberto (sem servidor).
 // push: Web Push enviado pelo servidor; funciona com o site fechado.
 export const MODE_MIN_INTERVAL_SEC = Object.freeze({
-  preview: 0.1,
+  preview: 0.01, // 10 ms
   device: 2,
   push: 10,
 });
 
 export const MODES = Object.freeze(['preview', 'device', 'push']);
-export const UNITS = Object.freeze(['sec', 'min']);
+export const UNITS = Object.freeze(['ms', 'sec', 'min']);
 
 export const NOTIFICATION = Object.freeze({
   appName: 'Cakto',
@@ -66,7 +66,7 @@ export function digitsToCents(text) {
 
 export function intervalToMs(value, unit) {
   const v = Number(value);
-  return Math.round(v * (unit === 'min' ? 60_000 : 1000));
+  return Math.round(v * (unit === 'min' ? 60_000 : unit === 'ms' ? 1 : 1000));
 }
 
 /**
@@ -92,7 +92,7 @@ export function validateSettings(input, opts = {}) {
     errors.interval = 'Unidade inválida.';
   } else if (!Number.isFinite(rawInterval) || rawInterval <= 0) {
     errors.interval = 'Informe um intervalo maior que zero.';
-  } else if (intervalMs < minSec * 1000) {
+  } else if (intervalMs < Math.round(minSec * 1000)) {
     errors.interval = `Neste modo o intervalo mínimo é ${formatSeconds(minSec)}.`;
   } else if (intervalMs > LIMITS.intervalMaxSec * 1000) {
     errors.interval = 'O intervalo máximo é 1440 minutos (24 horas).';
@@ -108,6 +108,7 @@ export function validateSettings(input, opts = {}) {
 }
 
 export function formatSeconds(sec) {
+  if (sec < 1) return `${Math.round(sec * 1000)} ms`;
   if (sec < 60) return `${String(sec).replace('.', ',')} s`;
   return `${String(sec / 60).replace('.', ',')} min`;
 }

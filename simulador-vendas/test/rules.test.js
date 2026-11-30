@@ -25,7 +25,11 @@ test('valida limites de quantidade, intervalo e valor', () => {
   assert.ok(validateSettings({ ...base, total: 0 }).errors.total);
   assert.ok(validateSettings({ ...base, total: 1.5 }).errors.total);
   assert.ok(validateSettings({ ...base, amountCents: 0 }).errors.amount);
-  assert.ok(validateSettings({ ...base, intervalValue: 0.05 }).errors.interval);
+  assert.ok(validateSettings({ ...base, intervalValue: 0.005 }).errors.interval);
+  assert.equal(validateSettings({ ...base, intervalValue: 10, intervalUnit: 'ms' }).value.intervalMs, 10);
+  assert.match(validateSettings({ ...base, intervalValue: 5, intervalUnit: 'ms' }).errors.interval, /10 ms/);
+  assert.match(validateSettings({ ...base, mode: 'push', intervalValue: 500, intervalUnit: 'ms' }).errors.interval, /10 s/);
+  assert.equal(validateSettings({ ...base, mode: 'push', intervalValue: 15000, intervalUnit: 'ms' }).ok, true);
   assert.ok(validateSettings({ ...base, mode: 'device', intervalValue: 1 }).errors.interval);
   assert.ok(validateSettings({ ...base, mode: 'push', intervalValue: 9 }).errors.interval);
   assert.equal(validateSettings({ ...base, mode: 'push', intervalValue: 1, intervalUnit: 'min' }).ok, true);

@@ -1,5 +1,5 @@
 // Service worker: cache do app (funciona offline), recebimento de Web Push e cliques.
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const SHELL_CACHE = `simulador-shell-${VERSION}`;
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/config.js', '/shared/rules.js', '/manifest.webmanifest',
@@ -51,6 +51,7 @@ self.addEventListener('push', (event) => {
     tag: data.tag,
     timestamp: Date.now(),
     data: data.data || { url: '/' },
+    silent: false, // som padrão do sistema (som personalizado não é suportado)
   };
   event.waitUntil((async () => {
     // Toda mensagem push precisa exibir uma notificação (exigência dos navegadores).

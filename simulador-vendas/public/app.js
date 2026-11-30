@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1' };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -99,6 +99,7 @@ function readForm() {
     intervalUnit: fd.get('intervalUnit'),
     amountCents: digitsToCents(amountInput.value),
     speed: fd.get('speed'),
+    sound: $('sound').checked,
   };
 }
 
@@ -110,6 +111,7 @@ function writeForm(s) {
   form.querySelector(`input[name="intervalUnit"][value="${s.intervalUnit}"]`).checked = true;
   form.querySelector(`input[name="speed"][value="${s.speed}"]`).checked = true;
   amountInput.value = formatBRL(s.amountCents);
+  $('sound').checked = s.sound !== false;
 }
 
 function currentValidation() {
@@ -137,7 +139,8 @@ function renderSettings() {
   $('previewBody').textContent = notificationBody(settings.amountCents || 0);
   $('speedField').hidden = settings.mode !== 'preview';
   $('intervalHint').textContent = `Mínimo neste modo: ${formatSeconds(minIntervalFor(settings.mode))}. Máximo: 1440 min.`;
-  $('intervalValue').min = settings.intervalUnit === 'min' ? minIntervalFor(settings.mode) / 60 : minIntervalFor(settings.mode);
+  const minS = minIntervalFor(settings.mode);
+  $('intervalValue').min = settings.intervalUnit === 'min' ? minS / 60 : settings.intervalUnit === 'ms' ? Math.round(minS * 1000) : minS;
 
   if (v.ok) {
     let duration = (v.value.total - 1) * v.value.intervalMs;
@@ -180,7 +183,7 @@ form.addEventListener('submit', (e) => e.preventDefault());
 
 function setFormDisabled(disabled) {
   form.querySelectorAll('input').forEach((el) => {
-    if (el.name === 'speed') return; // velocidade pode mudar durante a prévia
+    if (el.name === 'speed' || el.name === 'sound') return; // podem mudar durante o envio
     el.disabled = disabled;
   });
 }
@@ -241,6 +244,52 @@ $('clearHistoryBtn').addEventListener('click', () => {
   renderHistory();
 });
 
+// ---------- som "tlim tlim" (sintetizado, sem arquivo de áudio) ----------
+let audioCtx = null;
+let lastSoundAt = 0;
+
+function unlockAudio() {
+  // iPhone e Android só liberam áudio depois de um toque do usuário.
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch { audioCtx = null; }
+}
+
+function bell(t, freq, volume) {
+  // Sino metálico curto: fundamental + parciais inarmônicas com decaimento rápido.
+  const out = audioCtx.createGain();
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(volume, t + 0.004);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+  out.connect(audioCtx.destination);
+  for (const [ratio, amp] of [[1, 1], [2.32, 0.45], [4.25, 0.22], [6.8, 0.1]]) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * ratio, t);
+    g.gain.value = amp;
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.6);
+  }
+}
+
+function playSaleSound(force = false) {
+  if (!force && (!settings.sound || document.hidden)) return;
+  const now = performance.now();
+  if (!force && now - lastSoundAt < 160) return; // em intervalos de milissegundos, não vira um zumbido
+  lastSoundAt = now;
+  unlockAudio();
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime + 0.01;
+  bell(t, 1567.98, 0.28); // "tlim"
+  bell(t + 0.12, 2093.0, 0.32); // "tlim" mais agudo
+}
+
+$('soundTestBtn').addEventListener('click', () => playSaleSound(true));
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+
 // ---------- notificação dentro da página (toast) ----------
 const toastsEl = $('toasts');
 let lastToastAt = 0;
@@ -300,6 +349,7 @@ async function localTick() {
     }
     addHistory(entries);
     showToast(run.amountCents);
+    playSaleSound();
     run.nextAt = step === 0 ? now : run.nextAt + due * step;
     if (run.nextAt < now - step * 5) run.nextAt = now + step; // evita acumular atraso se a aba ficou em segundo plano
   } else {
@@ -312,6 +362,7 @@ async function localTick() {
     if (run.status !== 'running') return; // pausado/cancelado durante o envio
     run.sent += 1;
     addHistory([{ key: `d-${run.startedAt}-${run.sent}`, seq: run.sent, amountCents: run.amountCents, mode: 'device', at: now }]);
+    playSaleSound();
     run.nextAt = Date.now() + run.intervalMs;
   }
   if (run.sent >= run.total) {
@@ -334,6 +385,7 @@ async function showSystemNotification(amountCents, tag) {
     tag,
     timestamp: Date.now(),
     data: { url: '/' },
+    silent: false,
   });
 }
 
@@ -355,6 +407,7 @@ function failRun(message) {
 
 // ---------- ações ----------
 async function start() {
+  unlockAudio();
   settings = readForm();
   const v = currentValidation();
   if (!v.ok) { showErrors(v.errors); return; }
@@ -695,6 +748,7 @@ navigator.serviceWorker?.addEventListener('message', (e) => {
   const d = e.data;
   if (d?.type === 'push-received' && d.data?.jobId && d.data.jobId !== 'teste') {
     addHistory([{ key: `s-${d.data.jobId}-${d.data.seq}`, seq: d.data.seq, amountCents: d.data.amountCents, mode: 'push', at: Date.now() }]);
+    playSaleSound();
     if (run.mode === 'push' && run.jobId === d.data.jobId) pollServer();
   }
 });
