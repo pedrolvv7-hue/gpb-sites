@@ -4,5 +4,8 @@
 //   apiBase: 'https://simulador-api.onrender.com'
 // e inclua o domínio da interface em ALLOWED_ORIGINS no backend.
 window.SIMULADOR_CONFIG = {
-  apiBase: '',
+  // Em localhost usa o servidor Node local; publicado, usa a Edge Function do Supabase.
+  apiBase: /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? ''
+    : 'https://xjzobdhgdztihgdbxfgc.supabase.co/functions/v1/simulador',
 };

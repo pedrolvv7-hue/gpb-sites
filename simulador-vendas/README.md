@@ -103,7 +103,30 @@ Compatibilidade:
 - Janelas anônimas normalmente não aceitam Web Push.
 - No desktop, o sistema costuma mostrar o domínio do site em vez de "Cakto". O nome "Cakto" aparece como nome do app quando a PWA está instalada (vem do `manifest.webmanifest`).
 
-## Publicação
+## Publicação atual (Vercel + Supabase)
+
+- Interface: https://simulador-vendas-cakto.vercel.app (projeto Vercel `simulador-vendas-cakto`, arquivos de `public/`).
+- Backend: Edge Function `simulador` no Supabase (projeto `xjzobdhgdztihgdbxfgc`), código em `supabase/functions/simulador/index.ts`.
+- Fila: tabelas no schema `simulador` (`supabase/migrations/001_simulador.sql`), não expostas pela API pública.
+- Agendamento: `pg_cron` roda `simulador.kick()` a cada 5 s. A função só aciona a Edge Function quando existe envio vencendo nos próximos 5 s; a Edge Function espera o horário exato de cada notificação, então o intervalo é respeitado com precisão.
+- Segredos da Edge Function (Supabase → Edge Functions → Secrets): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `DISPATCH_SECRET`, `ALLOWED_ORIGINS`, `PUSH_MIN_INTERVAL_SEC`. O mesmo `DISPATCH_SECRET` fica em `simulador.settings` para o `pg_cron`.
+- `public/config.js` usa o servidor Node local em `localhost` e a Edge Function no endereço publicado.
+
+Para montar em outro projeto Supabase:
+1. Rode `supabase/migrations/001_simulador.sql` no SQL Editor.
+2. Cadastre os segredos acima e publique a função: `SUPABASE_PROJECT_REF=<ref> SUPABASE_ACCESS_TOKEN=<token> node scripts/deploy-supabase.mjs` (ou `supabase functions deploy simulador --no-verify-jwt` depois de copiar `public/shared/rules.js` para a pasta da função).
+3. No SQL Editor:
+   ```sql
+   insert into simulador.settings (key, value) values
+     ('dispatch_url', 'https://<ref>.supabase.co/functions/v1/simulador/dispatch'),
+     ('dispatch_secret', '<mesmo DISPATCH_SECRET>')
+   on conflict (key) do update set value = excluded.value;
+   ```
+4. Troque o endereço em `public/config.js` e republique a interface.
+
+Atenção: no plano gratuito o Supabase pausa projetos sem uso por cerca de uma semana. Pausado, o Web Push para; reative no painel.
+
+## Outras formas de publicar o servidor Node
 
 O backend precisa de um **processo contínuo** (o agendador roda a cada segundo) e de **disco persistente** para o SQLite. Por isso não use funções serverless (Vercel Functions, Netlify Functions) para o servidor.
 

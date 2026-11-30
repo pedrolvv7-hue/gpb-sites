@@ -150,7 +150,13 @@ function renderSettings() {
   }
 
   const warn = $('bigWarning');
-  if (settings.mode !== 'preview' && settings.total > 500) {
+  if (settings.mode === 'device') {
+    warn.hidden = false;
+    warn.textContent = 'Este modo só funciona com o site aberto na tela. Se você sair para a tela inicial ou bloquear o celular, o navegador para de enviar. Para receber fora do site, use Web Push (site fechado).';
+  } else if (settings.mode === 'push' && isIOS && !isStandalone) {
+    warn.hidden = false;
+    warn.textContent = 'No iPhone, o Web Push só funciona com o site adicionado à Tela de Início. Veja as instruções no topo da página.';
+  } else if (settings.mode !== 'preview' && settings.total > 500) {
     warn.hidden = false;
     warn.textContent = settings.mode === 'push'
       ? 'Quantidades grandes por Web Push levam muito tempo (o servidor respeita o intervalo mínimo) e o sistema pode agrupar ou descartar notificações. Para ver milhares rapidamente, use a Prévia no site.'
@@ -588,7 +594,15 @@ async function enableNotifications() {
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { refreshPermissionUI(); return; }
     if (pushSupported && serverConfig.pushEnabled) {
-      try { await registerPush(); } catch (e) { setPermHint(`Notificações locais ativas, mas o registro no servidor falhou: ${e.message}`); }
+      try {
+        await registerPush();
+        if (!(run.status === 'running' || run.status === 'paused')) {
+          // Com o aparelho registrado, o modo que entrega fora do site passa a ser o padrão.
+          form.querySelector('input[name="mode"][value="push"]').checked = true;
+          onFormChange();
+        }
+        setPermHint('Pronto. Escolhido o modo Web Push: as notificações chegam mesmo com o site fechado.');
+      } catch (e) { setPermHint(`Notificações locais ativas, mas o registro no servidor falhou: ${e.message}`); }
     }
   } finally {
     $('enableBtn').disabled = false;
@@ -725,6 +739,7 @@ function restoreRun() {
 
 async function init() {
   fallbackImages();
+  $('iosCard').hidden = !(isIOS && !isStandalone);
   writeForm(settings);
   settings = readForm();
   restoreRun();
