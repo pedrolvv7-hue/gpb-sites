@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PROTEÍNA 40+ | Nutrição estratégica para mulheres 40+</title>
-<meta name="description" content="O aplicativo que ajuda a mulher 40+ a descobrir sua meta de proteína, organizar a alimentação e cuidar da massa muscular. Calculadora, cardápios, receitas proteicas e suplementação.">
+<meta name="description" content="O aplicativo que ajuda a mulher 40+ a descobrir sua meta de proteína, distribuir nas refeições e colocar em prática com cardápios e receitas.">
 <meta name="theme-color" content="#F2EBDF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PROTEÍNA 40+ | Nutrição estratégica para mulheres 40+">
@@ -14,9 +14,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Shrikhand&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --cream:#F2EBDF; --cream-2:#EAE0D0; --paper:#FBF7F0;
+  --cream:#F2EBDF; --cream-2:#E9DFCE; --paper:#FBF7F0;
   --green:#1E3A2F; --green-2:#2C5444; --sage:#9DB09A; --sage-2:#C9D5C3;
-  --caramel:#B8743F; --caramel-2:#D49A63; --gold:#C9A25E; --gold-2:#E8D3A6;
+  --caramel:#B8743F; --caramel-2:#D49A63; --gold-2:#E8D3A6;
   --ink:#1B1F1C; --ink-2:#5A5E58; --line:rgba(30,58,47,.14);
   --display:"Fraunces",Georgia,serif;
   --groovy:"Shrikhand","Fraunces",Georgia,serif;
@@ -30,22 +30,23 @@ a{color:inherit}
 p{margin:0 0 .9em}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 18px;position:relative}
 section{position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .disp{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.035em;line-height:.86;color:var(--green);margin:0}
 .groovy{font-family:var(--groovy);font-weight:400;letter-spacing:-.01em;color:var(--caramel)}
-.crumb{display:flex;align-items:center;gap:10px;font:700 .68rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
+.crumb{display:flex;align-items:center;gap:10px;font:700 .68rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--green);white-space:nowrap}
 .crumb span{opacity:.45}
-h2.disp{font-size:clamp(2.6rem,9vw,5.6rem)}
+h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 
 /* ---------- Botões ---------- */
-.cta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;font:700 .98rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 14px 30px -14px rgba(30,58,47,.8);-webkit-tap-highlight-color:transparent;text-align:center}
-.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,var(--green) 0%,var(--green-2) 45%,var(--caramel) 100%);background-size:220% 100%;background-position:0 0;transition:background-position .6s cubic-bezier(.2,.8,.2,1)}
+.cta-row{display:flex;align-items:center;gap:10px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;font:700 .98rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 14px 30px -14px rgba(30,58,47,.8);-webkit-tap-highlight-color:transparent;text-align:center}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,var(--green) 0%,var(--green-2) 45%,var(--caramel) 100%);background-size:220% 100%;transition:background-position .6s cubic-bezier(.2,.8,.2,1)}
 .btn:hover::before{background-position:100% 0}
 .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
 @keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
 .btn:hover{transform:translateY(-3px);box-shadow:0 22px 40px -16px rgba(30,58,47,.85)}
 .btn:active{transform:scale(.97)}
-.btn.full{width:100%}
+.btn.full{flex:1}
 .circ{width:56px;height:56px;flex:none;border-radius:50%;border:1.5px solid var(--green);display:grid;place-items:center;color:var(--green);text-decoration:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
 .circ:hover{transform:rotate(45deg);background:var(--green);color:var(--cream)}
 @media(max-width:420px){.btn{padding:0 20px;font-size:.93rem}}
@@ -59,161 +60,166 @@ h2.disp{font-size:clamp(2.6rem,9vw,5.6rem)}
 .pill:hover{transform:scale(1.05)}
 
 /* ---------- HERO ---------- */
-.hero{min-height:100svh;padding:96px 0 40px;overflow:hidden;display:flex;flex-direction:column}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 55%,rgba(255,255,255,.65),transparent 70%),radial-gradient(40% 40% at 85% 20%,rgba(212,154,99,.18),transparent 70%),radial-gradient(40% 40% at 10% 80%,rgba(157,176,154,.25),transparent 70%)}
+.hero{min-height:100svh;padding:90px 0 36px;overflow:hidden;display:flex;flex-direction:column}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.6),transparent 70%),radial-gradient(40% 40% at 88% 18%,rgba(212,154,99,.18),transparent 70%),radial-gradient(40% 40% at 8% 82%,rgba(157,176,154,.25),transparent 70%)}
 .hero .wrap{flex:1;display:flex;flex-direction:column;width:100%}
-.stagezone{position:relative;flex:1;min-height:560px;display:flex;align-items:center;justify-content:center}
-.title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;gap:20px;pointer-events:none;z-index:1;margin:0;font-size:inherit}
-.title .t1{font-size:clamp(3.6rem,7.9vw,8.4rem);display:block;white-space:nowrap}
-.title .t2{font-size:clamp(4rem,10vw,10.5rem);line-height:.8;display:block;white-space:nowrap}
-.title .clip{display:inline-block;overflow:hidden;padding:.06em .03em .12em;vertical-align:bottom}
-.title .ch{display:inline-block;transform:translateY(110%);animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*55ms + 200ms)}
+.stagezone{position:relative;flex:1;min-height:600px;display:flex;align-items:center;justify-content:center}
+.hero-row{position:relative;display:flex;align-items:center;justify-content:center;width:100%;margin-top:-40px}
+.t1w{position:relative;z-index:1}
+.t1{display:block;font-size:clamp(3rem,7.2vw,7.4rem);white-space:nowrap}
+.t2{position:relative;z-index:1;display:block;font-size:clamp(3.4rem,8.8vw,8.8rem);line-height:.8;white-space:nowrap}
+.clip{display:inline-block;overflow:hidden;padding:.06em .03em .12em;vertical-align:bottom}
+.ch{display:inline-block;transform:translateY(110%);animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*55ms + 200ms)}
 @keyframes rise{to{transform:none}}
-.hero-crumb{position:absolute;left:4px;top:calc(50% - clamp(3.6rem,7.9vw,8.4rem)*.62 - 22px);z-index:2}
-.hero-copy{position:absolute;left:0;bottom:0;z-index:3;max-width:340px;opacity:0;animation:fadeup .9s 1s cubic-bezier(.2,.8,.2,1) forwards}
-.hero-copy p{font-size:.92rem;color:var(--ink-2);margin-bottom:16px}
-.hero-copy p b{color:var(--ink)}
-.hero-side{position:absolute;right:0;bottom:6px;z-index:3;text-align:right;font:600 .78rem/1.5 var(--sans);color:var(--ink-2);opacity:0;animation:fadeup .9s 1.2s forwards}
-.hero-side b{display:block;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:2.4rem;line-height:1;color:var(--green);letter-spacing:-.03em}
-@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-
-/* Celular (o "produto") */
-.device{position:relative;z-index:2;width:250px;height:510px;animation:drop 1.2s .35s cubic-bezier(.2,.9,.25,1.15) both}
-@media(min-width:821px){.device{margin-left:150px}}
+.t1w .crumb{position:absolute;left:4px;bottom:100%;margin-bottom:10px}
+.dev-wrap{position:relative;z-index:2;flex:none;margin:0 -10px}
+.device{position:relative;z-index:2;width:240px;height:490px;animation:drop 1.2s .35s cubic-bezier(.2,.9,.25,1.15) both}
 @keyframes drop{from{transform:translateY(-120px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .device .float{width:100%;height:100%;animation:bob 6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(-1deg)}}
-.phone{width:100%;height:100%;border-radius:42px;padding:10px;background:linear-gradient(145deg,#33403A,#0D1411 60%,#26302B);box-shadow:0 50px 80px -30px rgba(30,40,35,.6),0 0 0 1.5px rgba(255,255,255,.06) inset,0 30px 60px -40px rgba(184,116,63,.5)}
+.phone{width:100%;height:100%;border-radius:42px;padding:10px;background:linear-gradient(145deg,#33403A,#0D1411 60%,#26302B);box-shadow:0 50px 80px -30px rgba(30,40,35,.6),0 0 0 1.5px rgba(255,255,255,.06) inset}
 .screen{position:relative;height:100%;border-radius:33px;overflow:hidden;background:linear-gradient(180deg,#FBF7F0,#EEF1E8);padding:40px 16px 16px;font-size:12px}
 .screen::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:76px;height:21px;border-radius:12px;background:#0D1411;z-index:2}
 .s-hi{font-weight:800;font-size:16px;letter-spacing:-.03em;line-height:1.1}
 .s-hi small{display:block;font-weight:500;font-size:11px;color:var(--ink-2);letter-spacing:0;margin-bottom:3px}
-.ring{position:relative;width:140px;height:140px;margin:16px auto 12px}
+.ring{position:relative;width:136px;height:136px;margin:16px auto 12px}
 .ring svg{transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:12}
 .ring .bg{stroke:#DCE4D5}
-.ring .fg{stroke:url(#rg);stroke-linecap:round;stroke-dasharray:364;stroke-dashoffset:364;transition:stroke-dashoffset 2.2s cubic-bezier(.2,.8,.2,1)}
-.ring.go .fg{stroke-dashoffset:55}
+.ring .fg{stroke:url(#rg);stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:352;transition:stroke-dashoffset 2.2s cubic-bezier(.2,.8,.2,1)}
+.ring.go .fg{stroke-dashoffset:53}
 .ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
-.ring .c b{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:34px;letter-spacing:-.04em;color:var(--green)}
+.ring .c b{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:33px;letter-spacing:-.04em;color:var(--green)}
 .ring .c small{display:block;font-size:10px;color:var(--ink-2);margin-top:4px;font-weight:600}
 .meal{display:grid;grid-template-columns:52px 1fr 12px;align-items:center;gap:8px;margin:9px 0;font-weight:600;font-size:11px}
 .meal .bar{height:7px;border-radius:9px;background:#DCE4D5;overflow:hidden}
 .meal .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--green-2),var(--sage),var(--caramel-2));transition:width 1.5s cubic-bezier(.2,.8,.2,1)}
 .meal span:last-child{color:var(--caramel);font-weight:800}
 .ill{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:9px;color:#A0A49D}
-
-/* Ingredientes caindo */
-.rain{position:absolute;left:50%;top:-6%;width:270px;height:55%;transform:translateX(-50%);z-index:1;pointer-events:none}
+.rain{position:absolute;left:50%;bottom:62%;width:280px;height:330px;transform:translateX(-50%);z-index:1;pointer-events:none}
 .rain i{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);animation:fall var(--t) linear infinite;animation-delay:var(--d);opacity:0}
 .rain i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(60,40,20,.25));animation:spinr var(--t) linear infinite;animation-delay:var(--d)}
-@keyframes fall{0%{transform:translateY(-70px);opacity:0}12%{opacity:1}82%{opacity:1}100%{transform:translateY(var(--y,320px));opacity:0}}
+@keyframes fall{0%{transform:translateY(-40px);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translateY(var(--y,300px));opacity:0}}
 @keyframes spinr{to{transform:rotate(var(--r,360deg))}}
+.hero-copy{position:absolute;left:0;bottom:0;z-index:3;max-width:340px;opacity:0;animation:fadeup .9s 1s cubic-bezier(.2,.8,.2,1) forwards}
+.hero-copy p{font-size:.94rem;color:var(--ink-2);margin-bottom:16px}
+.hero-copy p b{color:var(--ink)}
+.hero-side{position:absolute;right:0;bottom:6px;z-index:3;text-align:right;font:600 .78rem/1.5 var(--sans);color:var(--ink-2);opacity:0;animation:fadeup .9s 1.2s forwards}
+.hero-side b{display:block;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:2.4rem;line-height:1;color:var(--green);letter-spacing:-.03em}
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 
 /* Faixa */
 .mq-clip{overflow:hidden;padding:20px 0;margin:-20px 0;position:relative;z-index:5}
 .mq{background:var(--green);color:var(--cream);overflow:hidden;padding:14px 0;transform:rotate(-1.6deg) scale(1.04)}
 .mq-t{display:flex;width:max-content;animation:mq 34s linear infinite}
-.mq-t span{display:inline-flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;font:800 1.05rem/1 var(--sans);letter-spacing:-.01em}
+.mq-t span{display:inline-flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;font:800 1.05rem/1 var(--sans)}
 .mq-t span em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--gold-2);font-size:1.12em}
 .mq-t span::after{content:"✺";color:var(--caramel-2)}
 @keyframes mq{to{transform:translateX(-50%)}}
 
-/* ---------- EXPLOSÃO (scroll) ---------- */
-.ex{background:var(--paper);overflow:hidden}
-.ex-stage{position:relative;height:100svh;min-height:640px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.ex-word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
-.ex-word span{display:inline-block;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(7rem,28vw,25rem);line-height:.8;color:var(--caramel);letter-spacing:-.04em;will-change:transform}
-.ex-word span:nth-child(even){color:var(--green-2)}
-.ex-head{position:absolute;left:18px;top:56px;z-index:4;max-width:420px}
-.ex-head h2{font-size:clamp(1.9rem,4.6vw,3.2rem);margin:12px 0 10px}
-.ex-head p{font-size:.95rem;color:var(--ink-2);margin:0}
-@media(min-width:1216px){.ex-head{left:calc(50% - 572px)}}
-.ex-phone{position:relative;z-index:2;width:210px;height:430px;will-change:transform}
-.parts{position:absolute;inset:0;z-index:3;pointer-events:none}
-.part{position:absolute;left:50%;top:50%;width:216px;margin:-42px 0 0 -108px;background:rgba(251,247,240,.95);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:13px 14px;box-shadow:0 24px 40px -22px rgba(40,35,25,.45);display:flex;gap:11px;align-items:flex-start;will-change:transform,opacity;pointer-events:auto}
-.part .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--cream);background:linear-gradient(135deg,var(--green-2),var(--sage))}
-.part:nth-child(3n+2) .ic{background:linear-gradient(135deg,var(--caramel),var(--gold-2))}
-.part:nth-child(3n) .ic{background:linear-gradient(135deg,#9A5A3A,var(--caramel-2))}
-.part b{display:block;font-weight:800;font-size:.9rem;letter-spacing:-.02em;line-height:1.2;margin-bottom:2px}
-.part span{display:block;font-size:.76rem;line-height:1.35;color:var(--ink-2)}
-.ex-cta{position:absolute;bottom:34px;left:0;right:0;z-index:5;display:flex;justify-content:center}
-.ex.live .ex-cta{opacity:0}
-/* sem animação: grade estática */
-.ex:not(.live) .ex-stage{height:auto;min-height:0;flex-direction:column;padding:110px 18px 70px}
-.ex:not(.live) .ex-head{position:static;margin:0 auto 30px;max-width:640px;text-align:center}
-.ex:not(.live) .ex-head .crumb{justify-content:center}
-.ex:not(.live) .ex-word,.ex:not(.live) .ex-phone{display:none}
-.ex:not(.live) .parts{position:static;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));max-width:var(--wrap);width:100%}
-.ex:not(.live) .part{position:static;margin:0;width:auto}
-.ex:not(.live) .ex-cta{position:static;margin-top:30px}
-@media(max-width:700px){
-  .ex-head{top:50px;right:18px}
-  .ex-head p{display:none}
-  .ex.live .part{width:158px;margin:-38px 0 0 -79px;padding:10px;gap:8px;border-radius:16px}
-  .ex.live .part .ic{width:30px;height:30px;border-radius:9px}
-  .ex.live .part .ic svg{width:16px;height:16px}
-  .ex.live .part{align-items:center;margin-top:-24px}
-  .ex.live .part b{font-size:.8rem;margin:0}.ex.live .part span{display:none}
-  .ex-phone{width:180px;height:368px}
-}
+/* ---------- Frase que acende ao rolar ---------- */
+.say{padding:110px 0 100px;background:var(--paper)}
+.say p{max-width:980px;margin:0 auto;text-align:center;font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.035em;color:var(--green)}
+.say .w{opacity:.14;transition:opacity .2s}
+.say .w.on{opacity:1}
+.say em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--caramel)}
 
-/* ---------- DORES + O QUE MUDA ---------- */
-.giant{position:absolute;left:0;white-space:nowrap;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(9rem,34vw,30rem);line-height:.8;letter-spacing:-.05em;color:var(--cream-2);pointer-events:none;z-index:0;will-change:transform}
-.real{padding:90px 0 80px;overflow:hidden}
-.real .giant{top:40px}
-.real .wrap{z-index:1}
-.real-grid{display:grid;gap:34px}
-@media(min-width:980px){.real-grid{grid-template-columns:1fr 1fr;gap:64px;align-items:start}}
-.pains{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.pain{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(251,247,240,.85);font-size:.92rem;font-weight:600;line-height:1.3;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,color .3s,border-color .3s;-webkit-tap-highlight-color:transparent}
-.pain:hover{transform:translateY(-2px) rotate(-1deg);border-color:var(--caramel)}
-.pain:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
-.pain[aria-pressed="true"]{background:var(--green);color:var(--cream);border-color:var(--green);transform:scale(1.04) rotate(-1deg)}
-.pain[aria-pressed="true"]::before{content:"✓  ";color:var(--gold-2)}
-.meter{margin-top:18px;display:flex;align-items:center;gap:12px;font-size:.86rem;font-weight:700;color:var(--green)}
-.meter .track{flex:1;height:8px;border-radius:9px;background:var(--cream-2);overflow:hidden}
-.meter .track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--green-2),var(--sage),var(--caramel));transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.change{position:relative;border-radius:30px;padding:32px 22px;background:var(--green);color:var(--cream);overflow:hidden}
-@media(min-width:600px){.change{padding:40px 36px}}
-.change::after{content:"40+";position:absolute;right:-20px;bottom:-60px;font-family:var(--groovy);font-size:13rem;line-height:1;color:rgba(242,235,223,.06);pointer-events:none}
-.change h3{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(2rem,5vw,2.7rem);line-height:.92;letter-spacing:-.03em;margin:0 0 14px}
-.change h3 em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--caramel-2)}
-.change p{color:rgba(242,235,223,.78);font-size:.96rem}
-.ben{list-style:none;padding:0;margin:18px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;z-index:1}
-.ben li{padding:12px;border-radius:14px;background:rgba(242,235,223,.07);border:1px solid rgba(242,235,223,.12);font-size:.84rem;font-weight:600;line-height:1.3;transition:transform .3s,background .3s}
-.ben li:hover{transform:translateY(-3px);background:rgba(242,235,223,.13)}
-.ben li b{display:block;font-family:var(--groovy);font-weight:400;color:var(--caramel-2);font-size:1.1rem;margin-bottom:3px}
-.change small{display:block;font-size:.76rem;color:rgba(242,235,223,.55);line-height:1.45;position:relative}
-.bridge{position:relative;z-index:1;margin:60px auto 0;max-width:900px;text-align:center;font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(1.7rem,4.4vw,2.9rem);line-height:1.05;letter-spacing:-.03em;color:var(--green)}
-.bridge em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--caramel)}
+/* ---------- COMO FUNCIONA (scroll em 3 passos) ---------- */
+.how{background:var(--cream);overflow:hidden}
+.how-stage{position:relative;height:100svh;min-height:640px;overflow:hidden}
+.how-top{position:absolute;top:44px;left:0;right:0;z-index:5}
+.how-top .wrap{display:flex;justify-content:space-between;align-items:center}
+.bars{display:flex;gap:6px}
+.bars i{width:46px;height:5px;border-radius:9px;background:var(--cream-2);overflow:hidden;position:relative}
+.bars i b{position:absolute;inset:0;background:linear-gradient(90deg,var(--green-2),var(--caramel));transform-origin:left;transform:scaleX(0)}
+.step{position:absolute;inset:0}
+.step .gw{position:absolute;left:0;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(8rem,26vw,24rem);line-height:.8;letter-spacing:-.05em;color:var(--cream-2);pointer-events:none;z-index:0}
+.step .wrap{height:100%;display:grid;align-items:center;gap:20px;grid-template-columns:1fr 1fr;z-index:1}
+.stxt .n{display:block;font-family:var(--groovy);font-size:clamp(3rem,7vw,5rem);line-height:1;color:var(--caramel)}
+.stxt h3{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(2.4rem,6vw,4.6rem);line-height:.88;letter-spacing:-.035em;color:var(--green);margin:6px 0 16px}
+.stxt p{font-size:1.06rem;color:var(--ink-2);max-width:420px;margin:0}
+.viz{position:relative;height:440px;display:grid;place-items:center}
+/* Passo 1: medidor */
+.gauge{position:relative;width:300px;height:300px}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge .trk{fill:none;stroke:#E2D8C7;stroke-width:22;stroke-linecap:round;stroke-dasharray:518 691}
+.gauge .arc{fill:none;stroke:url(#rg2);stroke-width:22;stroke-linecap:round;stroke-dasharray:518 691}
+.gauge .tk{fill:none;stroke:var(--green);stroke-width:2;stroke-dasharray:1.5 12.9;opacity:.35}
+.gauge .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .mid b{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:2.6rem;line-height:.9;color:var(--green);letter-spacing:-.03em}
+.gauge .mid small{display:block;font-size:.8rem;font-weight:600;color:var(--ink-2);margin-top:6px}
+.chip{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--paper);box-shadow:0 18px 30px -18px rgba(40,35,25,.5);font-weight:700;font-size:.85rem}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--caramel)}
+.chip:nth-of-type(2) i{background:var(--sage)}
+.chip:nth-of-type(3) i{background:var(--green-2)}
+/* Passo 2: pratos */
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.plate{position:relative;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#FFFDF8 0 52%,#F1E9DB 53% 60%,#FBF7F0 61% 100%);box-shadow:0 24px 34px -20px rgba(40,35,25,.45),inset 0 -6px 12px rgba(0,0,0,.04);display:grid;place-content:center;text-align:center}
+.plate::before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--c,#2C5444) calc(var(--p,0)*1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64% 70%,transparent 71%);mask:radial-gradient(circle,transparent 63%,#000 64% 70%,transparent 71%)}
+.plate b{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:1.25rem;color:var(--green);letter-spacing:-.02em;line-height:1}
+.plate small{font-size:.7rem;font-weight:600;color:var(--ink-2)}
+.plate:nth-child(2){--c:#B8743F}.plate:nth-child(3){--c:#9DB09A}.plate:nth-child(4){--c:#D49A63}
+/* Passo 3: cartas */
+.fan{position:relative;width:100%;max-width:560px;height:360px}
+.card{position:absolute;left:50%;top:50%;width:190px;height:260px;margin:-130px 0 0 -95px;border-radius:24px;padding:20px 18px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 30px 50px -26px rgba(40,35,25,.55);transform-origin:50% 120%;overflow:hidden}
+.card .ic{position:absolute;top:20px;left:20px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.55);color:var(--green)}
+.card b{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.5rem;line-height:.92;letter-spacing:-.03em;color:var(--green)}
+.card span{display:block;margin-top:6px;font-size:.84rem;font-weight:600;color:rgba(30,58,47,.75)}
+.card::after{content:"";position:absolute;width:70%;aspect-ratio:1;right:-25%;top:-15%;border-radius:50%;background:rgba(255,255,255,.35)}
+.cd1{background:linear-gradient(160deg,#E5ECDD,#BFD0B5)}.cd2{background:linear-gradient(160deg,#F6DCCB,#E9B595)}.cd3{background:linear-gradient(160deg,#F5EBD6,#E2C88E)}
+/* sem animação: passos empilhados */
+.how:not(.live) .how-stage{height:auto;min-height:0;padding:90px 0 40px}
+.how:not(.live) .how-top{position:static;margin-bottom:20px}
+.how:not(.live) .bars{display:none}
+.how:not(.live) .step{position:relative;padding:20px 0}
+.how:not(.live) .step .gw{display:none}
+.how:not(.live) .step .wrap{height:auto}
+@media(max-width:820px){
+  .how-top{top:28px}
+  .bars i{width:30px}
+  .step .wrap{grid-template-columns:1fr;align-content:center;gap:6px;padding-top:40px}
+  .stxt .n{font-size:2.6rem}
+  .stxt h3{font-size:2.5rem;margin:2px 0 10px}
+  .stxt p{font-size:.96rem}
+  .viz{height:330px}
+  .gauge{width:230px;height:230px}
+  .gauge .mid b{font-size:2rem}
+  .plates{gap:14px}
+  .plate{width:118px;height:118px}
+  .plate b{font-size:1.05rem}
+  .fan{height:300px}
+  .card{width:112px;height:168px;margin:-84px 0 0 -56px;padding:12px 10px;border-radius:16px}
+  .card .ic{top:12px;left:10px;width:34px;height:34px;border-radius:10px}
+  .card .ic svg{width:18px;height:18px}
+  .card b{font-size:1rem}.card span{font-size:.68rem}
+  .chip{font-size:.75rem;padding:8px 11px}
+  .step .gw{top:auto;bottom:6%;transform:none}
+}
 
 /* ---------- OFERTA ---------- */
 .offer-sec{padding:90px 0;background:var(--green);color:var(--cream);overflow:hidden}
-.offer-sec .giant{top:30px;color:rgba(242,235,223,.05)}
+.offer-sec .gw2{position:absolute;left:0;top:20px;white-space:nowrap;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(9rem,30vw,26rem);line-height:.8;letter-spacing:-.05em;color:rgba(242,235,223,.05);pointer-events:none}
 .offer-sec .wrap{z-index:1}
 .offer-sec .disp{color:var(--cream)}
 .offer-sec .crumb{color:var(--gold-2)}
-.offer-grid{display:grid;gap:30px;margin-top:34px}
-@media(min-width:980px){.offer-grid{grid-template-columns:1.1fr .9fr;gap:50px;align-items:start}}
-.inc{list-style:none;padding:0;margin:0;display:grid}
-.inc li{display:flex;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid rgba(242,235,223,.12);font-weight:600;font-size:1rem;line-height:1.35}
-.inc li b{font-family:var(--groovy);font-weight:400;color:var(--caramel-2);font-size:.95rem;min-width:28px}
-.bonus-t{margin:34px 0 14px;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:1.8rem;letter-spacing:-.03em}
-.bonus-t em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--gold-2)}
-.books{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:600px){.books{grid-template-columns:repeat(4,1fr)}}
-.book{position:relative;aspect-ratio:3/4;border-radius:5px 14px 14px 5px;padding:12px 11px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:var(--green);box-shadow:inset 6px 0 0 rgba(0,0,0,.12),0 24px 30px -18px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.book:hover{transform:translateY(-10px) rotate(-4deg)}
-.book small{position:absolute;top:10px;left:11px;font:800 .52rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
-.book strong{position:relative;z-index:1;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.15rem;line-height:.95;letter-spacing:-.03em}
-.book em{position:relative;z-index:1;display:block;font-family:var(--groovy);font-style:normal;font-weight:400;font-size:1.05rem;color:var(--caramel);margin-top:4px}
+.offer-grid{display:grid;gap:28px;margin-top:30px}
+@media(min-width:980px){.offer-grid{grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}}
+.inc{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+@media(min-width:600px){.inc{grid-template-columns:1fr 1fr}}
+.inc li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:.97rem;line-height:1.3}
+.inc li svg{flex:none;color:var(--caramel-2);margin-top:1px}
+.bonus-t{margin:28px 0 12px;font-weight:800;font-size:1rem}
+.bonus-t em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--gold-2);font-size:1.15em}
+.books{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.book{position:relative;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;padding:9px 8px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:var(--green);box-shadow:inset 5px 0 0 rgba(0,0,0,.12),0 20px 26px -16px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.book:hover{transform:translateY(-8px) rotate(-4deg)}
+.book small{position:absolute;top:8px;left:8px;font:800 .46rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.book strong{position:relative;z-index:1;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(.72rem,2.6vw,1rem);line-height:.95;letter-spacing:-.02em}
+.book em{position:relative;z-index:1;display:block;font-family:var(--groovy);font-style:normal;font-weight:400;font-size:clamp(.72rem,2.6vw,.95rem);color:var(--caramel);margin-top:2px}
 .book::after{content:"";position:absolute;width:80%;aspect-ratio:1;right:-30%;top:-20%;border-radius:50%;background:rgba(255,255,255,.35)}
 .bk1{background:linear-gradient(160deg,#F6DCCB,#E9B595)}.bk2{background:linear-gradient(160deg,#E5ECDD,#BFD0B5)}.bk3{background:linear-gradient(160deg,#F5EBD6,#E2C88E)}.bk4{background:linear-gradient(160deg,#F2EBDF,#D9CBB4)}
-.book p{position:relative;z-index:1;margin:6px 0 0;font-size:.68rem;line-height:1.3;color:rgba(30,58,47,.75);font-weight:600}
-.buy{position:relative;border-radius:30px;padding:30px 22px;background:var(--cream);color:var(--ink);box-shadow:0 40px 70px -30px rgba(0,0,0,.6)}
+.buy{border-radius:30px;padding:30px 22px;background:var(--cream);color:var(--ink);box-shadow:0 40px 70px -30px rgba(0,0,0,.6)}
 @media(min-width:600px){.buy{padding:38px 34px}}
-@media(min-width:980px){.buy{position:sticky;top:30px}}
 .buy h3{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(2rem,5vw,2.6rem);line-height:.92;letter-spacing:-.03em;color:var(--green);margin:0 0 18px}
 .buy h3 em{font-family:var(--groovy);font-style:normal;font-weight:400;color:var(--caramel)}
 .price{margin-bottom:18px}
@@ -223,55 +229,54 @@ h2.disp{font-size:clamp(2.6rem,9vw,5.6rem)}
 .price .inst{font-size:.95rem;font-weight:600;color:var(--ink-2)}
 .price .val{font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:clamp(3.2rem,11vw,4.4rem);line-height:1;letter-spacing:-.04em;color:var(--green)}
 .price .cash{font-size:.9rem;color:var(--ink-2);margin-top:4px}
-.buy .cta-row{flex-wrap:nowrap}
-.buy .btn{flex:1}
 .secure{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:#7C7A72;font-weight:600}
 .secure span{display:inline-flex;gap:5px;align-items:center}
 .guar{display:flex;gap:14px;align-items:center;margin-top:22px;padding-top:20px;border-top:1px dashed rgba(30,58,47,.2);font-size:.86rem;line-height:1.45;color:var(--ink-2)}
 .guar strong{color:var(--ink)}
-.seal{position:relative;flex:none;width:78px;height:78px}
+.seal{position:relative;flex:none;width:76px;height:76px}
 .seal svg{width:100%;height:100%;animation:rot 16s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .seal b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--display);font-weight:900;font-size:1.5rem;line-height:.8;color:var(--green)}
 .seal b small{display:block;font:800 .46rem/1 var(--sans);letter-spacing:.12em;margin-top:2px}
 
-/* ---------- AUTORA ---------- */
-.author-sec{padding:90px 0;overflow:hidden}
-.author-sec .giant{bottom:-30px}
-.author{position:relative;z-index:1;display:grid;gap:30px;align-items:center}
-@media(min-width:980px){.author{grid-template-columns:auto 1fr;gap:70px}}
+/* ---------- AUTORA (compacta) ---------- */
+.author-sec{padding:80px 0}
+.author{display:grid;gap:26px;align-items:center;max-width:920px;margin:0 auto}
+@media(min-width:800px){.author{grid-template-columns:auto 1fr;gap:50px}}
 .av-wrap{position:relative;margin:0 auto}
-.av{position:relative;width:min(300px,74vw);aspect-ratio:4/5;border-radius:200px 200px 26px 26px;overflow:hidden;background:linear-gradient(170deg,var(--green-2),var(--green));box-shadow:0 40px 60px -30px rgba(30,58,47,.6)}
-.av .mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--groovy);font-size:clamp(5rem,22vw,7.5rem);color:var(--caramel-2)}
+.av{position:relative;width:min(230px,60vw);aspect-ratio:4/5;border-radius:200px 200px 22px 22px;overflow:hidden;background:linear-gradient(170deg,var(--green-2),var(--green));box-shadow:0 30px 50px -26px rgba(30,58,47,.6)}
+.av .mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--groovy);font-size:5.5rem;color:var(--caramel-2)}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.av-tag{position:absolute;right:-10px;bottom:24px;z-index:2;background:var(--caramel);color:var(--cream);font-size:.78rem;font-weight:700;padding:9px 14px;border-radius:999px;transform:rotate(-5deg);box-shadow:0 12px 24px -12px rgba(0,0,0,.5)}
-.author h2{margin:14px 0 18px}
-.author h2 .groovy{display:block;font-size:.8em}
-.author p{color:var(--ink-2)}
-.creds{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
-.creds span{font-size:.8rem;font-weight:700;padding:8px 13px;border-radius:999px;border:1.5px solid var(--green);color:var(--green)}
-.quote{font-family:var(--display);font-style:italic;font-weight:500;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(1.4rem,3.4vw,1.8rem);line-height:1.15;color:var(--green);margin:18px 0 0}
+.av-tag{position:absolute;right:-12px;bottom:20px;z-index:2;background:var(--caramel);color:var(--cream);font-size:.76rem;font-weight:700;padding:8px 13px;border-radius:999px;transform:rotate(-5deg)}
+.author h2{font-size:clamp(2.2rem,6vw,3.4rem);margin:12px 0 14px}
+.author p{color:var(--ink-2);margin-bottom:14px}
+.creds{display:flex;flex-wrap:wrap;gap:7px}
+.creds span{font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--green);color:var(--green)}
 
 /* ---------- FAQ ---------- */
-.faq-sec{padding:80px 0;background:var(--paper)}
-.faq{display:grid;gap:8px;margin-top:28px}
-@media(min-width:900px){.faq{grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}}
-.faq details{border-radius:18px;background:var(--cream);border:1px solid var(--line);transition:background .3s}
+.faq-sec{padding:70px 0 80px;background:var(--paper)}
+.faq{max-width:780px;margin:24px auto 0;display:grid;gap:8px}
+.faq details{border-radius:16px;background:var(--cream);border:1px solid var(--line);transition:background .3s}
 .faq details[open]{background:#EFE5D5}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 16px 16px 18px;font-weight:700;font-size:.96rem;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.faq details.more{display:none}
+.faq.all details.more{display:block}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 16px 15px 18px;font-weight:700;font-size:.96rem;line-height:1.35;-webkit-tap-highlight-color:transparent}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--green);color:var(--green);font-style:normal;font-size:1.05rem;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+.faq summary i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--green);color:var(--green);font-style:normal;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
 .faq details[open] summary i{transform:rotate(135deg);background:var(--green);color:var(--cream)}
-.faq .a{padding:0 18px 16px;color:var(--ink-2);font-size:.93rem}
+.faq .a{padding:0 18px 15px;color:var(--ink-2);font-size:.93rem}
 .faq .a p{margin:0}
+.more-btn{display:block;margin:14px auto 0;background:none;border:0;font:700 .9rem var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.faq-sec .head{text-align:center}
+.faq-sec .crumb{justify-content:center}
 
 /* ---------- FINAL ---------- */
 .final{padding:110px 0 100px;overflow:hidden;text-align:center}
-.final .giant{top:50%;margin-top:-.4em}
+.final .gw2{position:absolute;left:0;top:50%;margin-top:-.4em;white-space:nowrap;font-family:var(--display);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:clamp(9rem,32vw,28rem);line-height:.8;letter-spacing:-.05em;color:var(--cream-2);pointer-events:none}
 .final .wrap{z-index:1}
 .final h2{max-width:980px;margin:16px auto 20px}
 .final h2 .groovy{display:block;font-size:.72em;margin-top:6px}
-.final p{max-width:560px;margin:0 auto 26px;color:var(--ink-2)}
+.final p{max-width:520px;margin:0 auto 26px;color:var(--ink-2)}
 .final .cta-row,.final .crumb{justify-content:center}
 .trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:.8rem;font-weight:600;color:var(--ink-2)}
 .trust span{display:inline-flex;gap:6px;align-items:center}
@@ -294,19 +299,22 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 /* ---------- Mobile: hero empilhado ---------- */
 @media(max-width:820px){
   .hero{padding:76px 0 26px;min-height:0}
-  .stagezone{min-height:0;display:block;padding-top:6px}
-  .hero-crumb{position:static;margin-bottom:10px}
-  .title{position:relative;top:auto;transform:none;display:block}
-  .title .t1{font-size:17vw;position:relative;z-index:1}
-  .title .t2{position:absolute;left:0;right:0;text-align:center;top:calc(17vw + 235px);font-size:46vw;z-index:0}
-  .device{width:196px;height:400px;margin:2px auto 0;display:block}
-  .rain{top:16vw;height:300px;width:230px}
-  .hero-copy{position:relative;max-width:none;margin-top:46px}
+  .stagezone{min-height:0;display:block}
+  .hero-row{display:block;margin-top:0}
+  .t1w{display:block;padding-top:34px;z-index:3}
+  .t1w .crumb{bottom:auto;top:0;margin:0}
+  .t1{font-size:17vw}
+  .t2{position:absolute;left:0;right:0;text-align:center;top:calc(34px + 17vw + 230px);font-size:46vw;z-index:0}
+  .dev-wrap{margin:4px auto 0;width:196px}
+  .device{width:196px;height:400px}
+  .rain{width:230px;height:260px;bottom:70%}
+  .hero-copy{position:relative;max-width:none;margin-top:48px}
   .hero-side{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv,.hero-copy,.hero-side,.title .ch,.device{opacity:1!important;transform:none!important}
+  .rv,.hero-copy,.hero-side,.ch,.device{opacity:1!important;transform:none!important}
+  .say .w{opacity:1}
   .rain{display:none}
 }
 </style>
@@ -316,6 +324,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C5444"/><stop offset=".55" stop-color="#9DB09A"/><stop offset="1" stop-color="#D49A63"/></linearGradient>
+    <linearGradient id="rg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2C5444"/><stop offset=".5" stop-color="#9DB09A"/><stop offset="1" stop-color="#B8743F"/></linearGradient>
     <radialGradient id="g-blue" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7C86B8"/><stop offset=".5" stop-color="#36406E"/><stop offset="1" stop-color="#1E2447"/></radialGradient>
     <linearGradient id="g-alm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D49A63"/><stop offset=".6" stop-color="#9E5E30"/><stop offset="1" stop-color="#6E3E1C"/></linearGradient>
     <linearGradient id="g-oat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6EAD2"/><stop offset="1" stop-color="#D8C29A"/></linearGradient>
@@ -327,18 +336,13 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
     <symbol id="f-str" viewBox="0 0 40 40"><path d="M20 38C10 30 5 22 6 15c1-5 6-7 14-7s13 2 14 7c1 7-4 15-14 23z" fill="url(#g-str)"/><path d="M12 8c3-4 6-3 8-1 2-2 5-3 8 1-3 2-5 3-8 2-3 1-5 0-8-2z" fill="#4E8A3C"/><g fill="#F7D774" opacity=".9"><circle cx="14" cy="17" r="1"/><circle cx="20" cy="15" r="1"/><circle cx="26" cy="17" r="1"/><circle cx="17" cy="23" r="1"/><circle cx="23" cy="23" r="1"/><circle cx="20" cy="29" r="1"/></g></symbol>
     <symbol id="f-seed" viewBox="0 0 40 40"><path d="M20 3c8 6 11 16 9 25-1 5-5 9-9 9s-8-4-9-9C9 19 12 9 20 3z" fill="url(#g-seed)"/><path d="M20 8v26" stroke="#4A6236" stroke-width="1" opacity=".5"/></symbol>
     <symbol id="arr-ne" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="gift" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 4 6.5 4.5 7 7c.3 1.4 3 1.5 5 1.5zM12 8.5c2-4.5 5.5-4 5-1.5-.3 1.4-3 1.5-5 1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="calc" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 01-18 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="cap" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.7 8.7l4.6 6.6" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="tea" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9zM16 10.5h1.5a2.5 2.5 0 010 5H16M3 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></symbol>
-    <symbol id="flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5c-2-3-1-6 0-6.5 1 .5 2 3.5 0 6.5zM14.5 12c3-2 6-1 6.5 0-.5 1-3.5 2-6.5 0zM12 14.5c2 3 1 6 0 6.5-1-.5-2-3.5 0-6.5zM9.5 12c-3 2-6 1-6.5 0 .5-1 3.5-2 6.5 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="muscle" viewBox="0 0 24 24"><path d="M4 17c2-1 3-4 3-7 0-3 1.5-5 4-5 1.5 0 2.5 1 2.5 2.3 0 1.4-1.2 2.2-2.5 2.2M11 9.5c0 2 1 3 3 3 3 0 4.5 1.5 5.5 3.5.6 1.3-.3 2.8-1.8 3L5 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
@@ -350,43 +354,41 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 </header>
 
 <main>
-<!-- ================= HERO: título gigante atrás do "produto" ================= -->
+<!-- ================= 1. HERO ================= -->
 <section class="hero" id="topo">
   <div class="wrap">
     <div class="stagezone">
-      <div class="crumb hero-crumb">Nutrição <span>/</span> Mulher 40+</div>
-      <h1 class="title" aria-label="PROTEÍNA 40+, o app de nutrição da mulher 40+">
-        <span class="disp t1" data-split aria-hidden="true">PROTEÍNA</span>
-        <span class="groovy t2" data-split aria-hidden="true">40+</span>
-      </h1>
-
-      <div class="rain" id="rain" aria-hidden="true"></div>
-
-      <div class="device" aria-hidden="true">
-        <div class="float">
-          <div class="phone"><div class="screen">
-            <div class="s-hi"><small>Olá! Acompanhe seu dia</small>Proteína de hoje</div>
-            <div class="ring" id="ring">
-              <svg width="140" height="140" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="58"/><circle class="fg" cx="70" cy="70" r="58"/></svg>
-              <div class="c"><div><b><span id="cnt">0</span>%</b><small>da meta atingida</small></div></div>
-            </div>
-            <div class="meal"><span>Café</span><span class="bar"><i data-w="90%"></i></span><span>✓</span></div>
-            <div class="meal"><span>Almoço</span><span class="bar"><i data-w="100%"></i></span><span>✓</span></div>
-            <div class="meal"><span>Lanche</span><span class="bar"><i data-w="70%"></i></span><span>✓</span></div>
-            <div class="meal"><span>Jantar</span><span class="bar"><i data-w="30%"></i></span><span></span></div>
-            <div class="ill">Ilustração</div>
+      <h1 class="sr">PROTEÍNA 40+: o app de nutrição da mulher 40+</h1>
+      <div class="hero-row" aria-hidden="true">
+        <span class="t1w"><span class="crumb">Nutrição <span>/</span> Mulher 40+</span><span class="disp t1" data-split>PROTEÍNA</span></span>
+        <div class="dev-wrap">
+          <div class="rain" id="rain"></div>
+          <div class="device"><div class="float">
+            <div class="phone"><div class="screen">
+              <div class="s-hi"><small>Olá! Acompanhe seu dia</small>Proteína de hoje</div>
+              <div class="ring" id="ring">
+                <svg width="136" height="136" viewBox="0 0 136 136"><circle class="bg" cx="68" cy="68" r="56"/><circle class="fg" cx="68" cy="68" r="56"/></svg>
+                <div class="c"><div><b><span id="cnt">0</span>%</b><small>da meta atingida</small></div></div>
+              </div>
+              <div class="meal"><span>Café</span><span class="bar"><i data-w="90%"></i></span><span>✓</span></div>
+              <div class="meal"><span>Almoço</span><span class="bar"><i data-w="100%"></i></span><span>✓</span></div>
+              <div class="meal"><span>Lanche</span><span class="bar"><i data-w="70%"></i></span><span>✓</span></div>
+              <div class="meal"><span>Jantar</span><span class="bar"><i data-w="30%"></i></span><span></span></div>
+              <div class="ill">Ilustração</div>
+            </div></div>
           </div></div>
         </div>
+        <span class="groovy t2" data-split>40+</span>
       </div>
 
       <div class="hero-copy">
-        <p>Depois dos 40, seu corpo pede <b>estratégia, não dieta.</b> Descubra sua meta de proteína, distribua nas refeições e cuide da sua massa muscular com calculadora, cardápios, receitas e suplementação.</p>
+        <p>Depois dos 40, seu corpo pede <b>estratégia, não dieta.</b> O app que calcula sua meta de proteína, mostra como dividir no dia e entrega cardápios e receitas prontos.</p>
         <div class="cta-row">
           <a class="btn" href="#oferta" data-checkout data-cta="hero">Quero acessar</a>
-          <a class="circ" href="#recursos" aria-label="Ver o que tem no app"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
+          <a class="circ" href="#como" aria-label="Ver como funciona"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
         </div>
       </div>
-      <div class="hero-side"><b>9</b>ferramentas e guias<br>em um só app</div>
+      <div class="hero-side"><b>3</b>passos simples<br>para organizar sua proteína</div>
     </div>
   </div>
 </section>
@@ -396,93 +398,89 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
   <span>Calculadora de proteínas</span><span><em>cardápios</em></span><span>Receitas proteicas</span><span><em>suplementação</em></span><span>Guia de chás</span><span><em>lista de compras</em></span><span>Saúde da mulher 40+</span><span><em>massa muscular</em></span>
 </div></div></div>
 
-<!-- ================= EXPLOSÃO: o app se abre nas funções ================= -->
-<section class="ex" id="recursos">
-  <div class="ex-stage">
-    <div class="ex-word" aria-hidden="true"><span>F</span><span>O</span><span>R</span><span>Ç</span><span>A</span></div>
-    <div class="ex-head">
-      <div class="crumb">O app <span>/</span> Por dentro</div>
-      <h2 class="disp">Uma nutricionista digital de apoio, <span class="groovy">no seu bolso.</span></h2>
-      <p>Tudo para calcular suas necessidades, organizar as refeições e facilitar suas escolhas todos os dias.</p>
-    </div>
-    <div class="ex-phone" aria-hidden="true">
-      <div class="phone"><div class="screen">
-        <div class="s-hi"><small>PROTEÍNA 40+</small>Seu painel</div>
-        <div class="ring go"><svg width="140" height="140" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="58"/><circle class="fg" cx="70" cy="70" r="58"/></svg><div class="c"><div><b>85%</b><small>da meta</small></div></div></div>
-        <div class="meal"><span>Café</span><span class="bar"><i style="width:90%"></i></span><span>✓</span></div>
-        <div class="meal"><span>Almoço</span><span class="bar"><i style="width:100%"></i></span><span>✓</span></div>
-        <div class="ill">Ilustração</div>
-      </div></div>
-    </div>
-    <div class="parts">
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#calc"/></svg></span><div><b>Calculadora inteligente</b><span>Sua meta diária de proteína e calorias, com base nos seus dados.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#clock"/></svg></span><div><b>Distribuição de proteínas</b><span>Como dividir a proteína ao longo do dia.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#menu"/></svg></span><div><b>Cardápios completos</b><span>De 1.400 a 2.300 kcal, com opções de refeições.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#bowl"/></svg></span><div><b>Receitas proteicas</b><span>Práticas e saborosas, muito além do frango.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#cap"/></svg></span><div><b>Suplementação 40+</b><span>Principais suplementos e uso responsável.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#tea"/></svg></span><div><b>Guia de chás</b><span>Usos tradicionais para conforto digestivo.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#cart"/></svg></span><div><b>Compras e substituições</b><span>Rotina organizada e refeições variadas.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#flower"/></svg></span><div><b>Saúde da mulher 40+</b><span>Climatério, menopausa, fogachos, sono, cognição e intestino.</span></div></div>
-      <div class="part"><span class="ic"><svg width="20" height="20"><use href="#muscle"/></svg></span><div><b>Preservação muscular</b><span>Alimentação, proteína e hábitos que se somam.</span></div></div>
-    </div>
-    <div class="ex-cta"><div class="cta-row"><a class="btn" href="#oferta" data-checkout data-cta="features">Quero tudo isso</a><a class="circ" href="#oferta" aria-label="Ir para a oferta" data-checkout><svg width="20" height="20"><use href="#arr-ne"/></svg></a></div></div>
-  </div>
-</section>
-
-<!-- ================= DORES + O QUE MUDA ================= -->
-<section class="real">
-  <div class="giant" data-drift="-1" aria-hidden="true">você?</div>
+<!-- ================= 2. O PROBLEMA EM UMA FRASE ================= -->
+<section class="say">
   <div class="wrap">
-    <div class="real-grid">
-      <div class="rv">
-        <div class="crumb">Seja sincera <span>/</span> Toque nas suas</div>
-        <h2 class="disp" style="margin-top:14px">Qual dessas <span class="groovy">é você?</span></h2>
-        <div class="pains" id="pains"></div>
-        <div class="meter"><span class="track"><i id="meter"></i></span><span id="meter-t">0 de 10</span></div>
-      </div>
-      <div class="change rv" style="--d:.12s">
-        <h3>O que muda no corpo <em>depois dos 40?</em></h3>
-        <p>Com os anos, a massa muscular tende a diminuir aos poucos quando não recebe os estímulos certos. Na transição para a menopausa, os hormônios também passam a influenciar composição corporal, sono e saúde óssea. Por isso a proteína ganha tanto peso nessa fase. Ela:</p>
-        <ul class="ben">
-          <li><b>01</b>Ajuda a preservar e construir massa muscular</li>
-          <li><b>02</b>Mantém força e funcionalidade</li>
-          <li><b>03</b>Participa da recuperação muscular</li>
-          <li><b>04</b>Contribui para mais saciedade</li>
-          <li><b>05</b>Apoia um metabolismo saudável</li>
-          <li><b>06</b>Participa da saúde dos ossos e tecidos</li>
-          <li><b>07</b>Ajuda a manter autonomia e qualidade de vida</li>
-          <li><b>08</b>Estrutura uma alimentação equilibrada</li>
-        </ul>
-        <small>Os efeitos acontecem junto com sono, movimento e alimentação variada. Nenhum alimento sozinho faz milagre.</small>
-      </div>
-    </div>
-    <p class="bridge rv">Você sabe que precisa cuidar da alimentação. O que falta é <em>uma estratégia simples</em> e possível de colocar em prática.</p>
+    <p id="say">Depois dos 40, a proteína vira <em>peça-chave</em> para preservar sua massa muscular. Mas quanto comer? Como dividir no dia? O que preparar? O PROTEÍNA&nbsp;40+ <em>responde isso por você.</em></p>
   </div>
 </section>
 
-<!-- ================= OFERTA + BÔNUS + GARANTIA ================= -->
+<!-- ================= 3. COMO FUNCIONA: 3 passos ================= -->
+<section class="how" id="como">
+  <div class="how-stage">
+    <div class="how-top"><div class="wrap"><div class="crumb">Como funciona <span>/</span> 3 passos</div><div class="bars" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div></div></div>
+
+    <div class="step s1">
+      <div class="gw" aria-hidden="true">sua meta</div>
+      <div class="wrap">
+        <div class="stxt"><span class="n">01</span><h3>Descubra sua meta</h3><p>Informe seus dados e seu objetivo. A calculadora mostra suas necessidades de energia e quanto de proteína você precisa por dia.</p></div>
+        <div class="viz" aria-hidden="true">
+          <div class="gauge">
+            <svg viewBox="0 0 240 240"><circle class="trk" cx="120" cy="120" r="110"/><circle class="arc" id="arc" cx="120" cy="120" r="110" stroke-dashoffset="70"/><circle class="tk" cx="120" cy="120" r="88"/></svg>
+            <div class="mid"><b>Sua meta</b><small>diária de proteína</small></div>
+          </div>
+          <span class="chip c1" style="left:2%;top:14%"><i></i>Seus dados</span>
+          <span class="chip c2" style="right:0;top:40%"><i></i>Seu objetivo</span>
+          <span class="chip c3" style="left:8%;bottom:10%"><i></i>Sua rotina</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step s2">
+      <div class="gw" aria-hidden="true">seu dia</div>
+      <div class="wrap">
+        <div class="stxt"><span class="n">02</span><h3>Distribua no seu dia</h3><p>Veja como dividir a proteína entre café, almoço, lanche e jantar, sem concentrar tudo em uma refeição só.</p></div>
+        <div class="viz" aria-hidden="true">
+          <div class="plates">
+            <div class="plate" data-p="80"><b>Café</b><small>da manhã</small></div>
+            <div class="plate" data-p="100"><b>Almoço</b><small>principal</small></div>
+            <div class="plate" data-p="60"><b>Lanche</b><small>da tarde</small></div>
+            <div class="plate" data-p="90"><b>Jantar</b><small>da noite</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step s3">
+      <div class="gw" aria-hidden="true">na prática</div>
+      <div class="wrap">
+        <div class="stxt"><span class="n">03</span><h3>Coloque em prática</h3><p>Siga cardápios de 1.400 a 2.300 kcal, receitas proteicas, substituições e lista de compras. Sem adivinhar o que preparar.</p></div>
+        <div class="viz" aria-hidden="true">
+          <div class="fan">
+            <div class="card cd1"><span class="ic"><svg width="22" height="22"><use href="#menu"/></svg></span><b>Cardápios</b><span>1.400 a 2.300 kcal</span></div>
+            <div class="card cd2"><span class="ic"><svg width="22" height="22"><use href="#bowl"/></svg></span><b>Receitas proteicas</b><span>do café ao jantar</span></div>
+            <div class="card cd3"><span class="ic"><svg width="22" height="22"><use href="#cart"/></svg></span><b>Lista de compras</b><span>e substituições</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. OFERTA ================= -->
 <section class="offer-sec" id="oferta">
-  <div class="giant" data-drift="1" aria-hidden="true">acesso</div>
+  <div class="gw2" aria-hidden="true">acesso</div>
   <div class="wrap">
     <div class="crumb rv">Sua entrada <span>/</span> Tudo incluso</div>
-    <h2 class="disp rv" style="margin-top:14px">Seu acesso <span class="groovy" style="color:var(--caramel-2)">completo.</span></h2>
+    <h2 class="disp rv" style="margin-top:14px">Tudo em <span class="groovy" style="color:var(--caramel-2)">um só app.</span></h2>
     <div class="offer-grid">
       <div class="rv">
         <ul class="inc">
-          <li><b>01</b>Aplicativo PROTEÍNA&nbsp;40+</li>
-          <li><b>02</b>Calculadora inteligente de proteínas e calorias</li>
-          <li><b>03</b>Cardápios completos de 1.400 a 2.300 kcal</li>
-          <li><b>04</b>Biblioteca de receitas proteicas</li>
-          <li><b>05</b>Guia de suplementação e guia de chás</li>
-          <li><b>06</b>Lista de compras e substituições</li>
-          <li><b>07</b>Conteúdos educativos para mulheres 40+</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Calculadora de proteínas e calorias</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Distribuição de proteínas no dia</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Cardápios de 1.400 a 2.300 kcal</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Receitas proteicas</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Guia de suplementação 40+</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Guia de chás</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Lista de compras e substituições</li>
+          <li><svg width="22" height="22"><use href="#ok"/></svg>Saúde da mulher 40+: climatério, menopausa, sono, intestino</li>
         </ul>
-        <div class="bonus-t">+ 4 <em>bônus</em></div>
+        <div class="bonus-t">+ 4 <em>bônus</em> de presente</div>
         <div class="books">
-          <div class="book bk1"><small>Bônus 1</small><strong>Sorvetes Proteicos</strong><em>40+</em><p>Receitas para variar e aumentar a oferta de proteínas.</p></div>
-          <div class="book bk2"><small>Bônus 2</small><strong>Guia de</strong><em>Chás</em><p>Sugestões para incluir chás na rotina.</p></div>
-          <div class="book bk3"><small>Bônus 3</small><strong>Lista de compras</strong><em>inteligente</em><p>Mercado organizado, refeições proteicas.</p></div>
-          <div class="book bk4"><small>Bônus 4</small><strong>Materiais de</strong><em>apoio</em><p>Complementos para a alimentação proteica.</p></div>
+          <div class="book bk1"><small>Bônus 1</small><strong>Sorvetes Proteicos</strong><em>40+</em></div>
+          <div class="book bk2"><small>Bônus 2</small><strong>Guia de</strong><em>Chás</em></div>
+          <div class="book bk3"><small>Bônus 3</small><strong>Lista de compras</strong><em>inteligente</em></div>
+          <div class="book bk4"><small>Bônus 4</small><strong>Materiais de</strong><em>apoio</em></div>
         </div>
       </div>
       <div class="buy rv" style="--d:.12s">
@@ -498,16 +496,15 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
             <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><circle cx="50" cy="50" r="49" fill="#1E3A2F"/><circle cx="50" cy="50" r="31" fill="#F2EBDF"/><text font-size="9.5" font-weight="800" letter-spacing="2.6" fill="#E8D3A6" font-family="Inter Tight,sans-serif"><textPath href="#sc">GARANTIA ✺ GARANTIA ✺ GARANTIA ✺</textPath></text></svg>
             <b><span id="g-days">7</span><small>DIAS</small></b>
           </div>
-          <span><strong>Seu primeiro passo, com tranquilidade.</strong> <span id="g-text">Você tem 7 dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições informadas no checkout.</span></span>
+          <span><strong>Risco zero para conhecer.</strong> <span id="g-text">Você tem 7 dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições do checkout.</span></span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= AUTORA ================= -->
+<!-- ================= 5. AUTORA ================= -->
 <section class="author-sec">
-  <div class="giant" data-drift="-1" aria-hidden="true">Tatiane</div>
   <div class="wrap author">
     <div class="av-wrap rv">
       <!-- Sua foto real: salve como img/tatiane-viana.jpg (vertical 4:5). Enquanto não existir, aparece o monograma. -->
@@ -515,32 +512,31 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
       <span class="av-tag" id="crn">Nutricionista</span>
     </div>
     <div class="rv" style="--d:.12s">
-      <div class="crumb">Quem criou <span>/</span> O PROTEÍNA 40+</div>
+      <div class="crumb">Quem criou <span>/</span> O app</div>
       <h2 class="disp">Prazer, sou <span class="groovy">Tatiane Viana.</span></h2>
-      <p>Nutricionista, especialista em comportamento, saúde intestinal e neurociências. Minha trajetória me mostrou que a mulher precisa compreender as mudanças do próprio corpo para fazer escolhas alimentares mais inteligentes.</p>
-      <p>Com formação em Gastroenterologia Funcional, Nutrigenômica e Neurociências e Comportamento, desenvolvi o PROTEÍNA 40+ para facilitar o acesso a ferramentas nutricionais e informações que façam sentido para essa fase. Meu propósito é ajudar mulheres a cuidarem da alimentação, da massa muscular e da saúde com autonomia e leveza.</p>
+      <p>Nutricionista, especialista em comportamento, saúde intestinal e neurociências. Criei o PROTEÍNA 40+ para que a mulher entenda as mudanças do próprio corpo e cuide da alimentação, da massa muscular e da saúde com autonomia e leveza.</p>
       <div class="creds"><span>Gastroenterologia Funcional</span><span>Nutrigenômica</span><span>Neurociências e Comportamento</span></div>
-      <p class="quote">“Envelhecer com saúde exige estratégia, conhecimento e constância.”</p>
     </div>
   </div>
 </section>
 
-<!-- ================= FAQ ================= -->
+<!-- ================= 6. FAQ ================= -->
 <section class="faq-sec">
   <div class="wrap">
-    <div class="crumb rv">Dúvidas <span>/</span> Respostas</div>
-    <h2 class="disp rv" style="margin-top:14px">Perguntas <span class="groovy">frequentes</span></h2>
+    <div class="head"><div class="crumb rv">Dúvidas <span>/</span> Respostas</div>
+    <h2 class="disp rv" style="margin-top:14px">Perguntas <span class="groovy">frequentes</span></h2></div>
     <div class="faq" id="faq"></div>
+    <button class="more-btn" id="more" type="button">Ver mais perguntas</button>
   </div>
 </section>
 
-<!-- ================= FINAL ================= -->
+<!-- ================= 7. FINAL ================= -->
 <section class="final">
-  <div class="giant" data-drift="1" aria-hidden="true">agora</div>
+  <div class="gw2" aria-hidden="true">agora</div>
   <div class="wrap rv">
     <div class="crumb">Uma nova fase <span>/</span> Uma nova estratégia</div>
     <h2 class="disp">Seu corpo mudou de fase. <span class="groovy">Sua alimentação também merece evoluir.</span></h2>
-    <p>Pare de tentar descobrir sozinha quanto comer, como distribuir proteínas ou o que preparar. Tenha ferramentas, receitas e estratégias organizadas em um só lugar.</p>
+    <p>Pare de adivinhar quanto comer e o que preparar. Tenha sua meta, seu dia organizado e suas receitas em um só lugar.</p>
     <div class="cta-row">
       <a class="btn" href="#oferta" data-checkout data-cta="final">Quero acessar o PROTEÍNA&nbsp;40+</a>
       <a class="circ" href="#oferta" data-checkout aria-label="Ir para o pagamento"><svg width="20" height="20"><use href="#arr-ne"/></svg></a>
@@ -622,19 +618,17 @@ var CONFIG = {
     el.appendChild(clip);
   });
 
-  /* Ingredientes caindo sobre o app */
-  var kinds=["f-alm","f-blue","f-oat","f-str","f-seed","f-alm","f-oat","f-blue","f-seed","f-oat","f-alm","f-str","f-blue","f-oat"];
-  var rain=$("#rain");
-  kinds.forEach(function(id){
+  /* Ingredientes caindo dentro do app */
+  ["f-alm","f-blue","f-oat","f-str","f-seed","f-alm","f-oat","f-blue","f-seed","f-oat","f-alm","f-str","f-blue","f-oat"].forEach(function(id){
     var el=document.createElement("i");
     var s=id==="f-str"?30:id==="f-blue"?20:id==="f-seed"?18:22;
-    var t=(2.6+Math.random()*1.8).toFixed(2), d=(-Math.random()*4).toFixed(2);
-    el.style.cssText="--x:"+(6+Math.random()*82).toFixed(1)+"%;--s:"+s+"px;--t:"+t+"s;--d:"+d+"s;--r:"+(Math.random()>.5?"":"-")+(180+Math.random()*360|0)+"deg;--y:"+(180+Math.random()*120|0)+"px";
+    var t=(2.4+Math.random()*1.6).toFixed(2), d=(-Math.random()*4).toFixed(2);
+    el.style.cssText="--x:"+(10+Math.random()*76).toFixed(1)+"%;--s:"+s+"px;--t:"+t+"s;--d:"+d+"s;--r:"+(Math.random()>.5?"":"-")+(180+Math.random()*360|0)+"deg;--y:"+(240+Math.random()*80|0)+"px";
     el.innerHTML='<svg viewBox="0 0 40 40"><use href="#'+id+'"/></svg>';
-    rain.appendChild(el);
+    $("#rain").appendChild(el);
   });
 
-  /* Tela do app: anel e barras */
+  /* Tela do app */
   setTimeout(function(){
     $("#ring").classList.add("go");
     $$("#topo .meal .bar i").forEach(function(b,i){setTimeout(function(){b.style.width=b.dataset.w},i*180)});
@@ -642,46 +636,54 @@ var CONFIG = {
     (function tick(t){var p=Math.min(1,Math.max(0,(t-t0)/2200));el.textContent=Math.round(85*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0);
   },1100);
 
-  /* Dores */
-  var pains=["Não sei quanto de proteína preciso por dia","Chego à noite e comi pouca proteína","Acho que preciso comer ovo e frango todo dia","Não consigo variar o café da manhã","Sinto fome pouco depois de comer","Não sei distribuir proteína nas refeições","Compro suplemento sem saber qual escolher","Tenho dificuldade de montar cardápios","Quero cuidar da massa muscular e não sei por onde começar","Acho complicado calcular calorias e proteínas"];
-  pains.forEach(function(t){
-    var b=document.createElement("button");b.type="button";b.className="pain";b.setAttribute("aria-pressed","false");b.textContent=t;
-    b.onclick=function(){
-      b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");
-      var n=$$('.pain[aria-pressed="true"]').length;
-      $("#meter").style.width=(n*10)+"%";
-      $("#meter-t").textContent=n>=3?n+" de 10 · o app é para você":n+" de 10";
-    };
-    $("#pains").appendChild(b);
-  });
+  /* Frase: separa palavras para acender ao rolar */
+  (function(){
+    var i=0;
+    function wrap(node){
+      [].slice.call(node.childNodes).forEach(function(n){
+        if(n.nodeType===3){
+          var f=document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function(t){
+            if(!t)return;
+            if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
+            var s=document.createElement("span");s.className="w";s.textContent=t;f.appendChild(s);
+          });
+          n.parentNode.replaceChild(f,n);
+        } else if(n.nodeType===1) wrap(n);
+      });
+    }
+    wrap($("#say"));
+  })();
+  var words=$$("#say .w");
 
-  /* FAQ */
+  /* FAQ (6 visíveis + "ver mais") */
   var gd=CONFIG.guaranteeDays, neutral="Essa informação está descrita na página de pagamento, antes da finalização da compra.";
   [
-    ["O que é o PROTEÍNA 40+?","Um aplicativo criado pela nutricionista Tatiane Viana para ajudar mulheres 40+ a entenderem suas necessidades nutricionais, calcularem a meta de proteína e organizarem a alimentação, com calculadora, cardápios, receitas, guia de suplementação, guia de chás, lista de compras e conteúdos educativos."],
-    ["Preciso ter mais de 40 anos?","Não. Os conteúdos foram pensados para a mulher 40+, mas as ferramentas podem ser úteis em outras fases. Gestantes, lactantes e pessoas com doenças renais ou outras condições clínicas devem buscar orientação individual antes de alterar o consumo de proteínas."],
+    ["O que é o PROTEÍNA 40+?","Um aplicativo criado pela nutricionista Tatiane Viana para a mulher 40+ calcular a meta de proteína, distribuir nas refeições e organizar a alimentação com cardápios, receitas, guias e conteúdos educativos."],
     ["Como faço para acessar?",CONFIG.faq.access||neutral],
     ["O acesso é pelo celular?",CONFIG.faq.mobile||neutral],
-    ["Preciso instalar algum aplicativo?",CONFIG.faq.install||"As instruções enviadas após a compra explicam o passo a passo para começar a usar."],
-    ["Como funciona a calculadora?","Você informa seus dados e seu objetivo, e a calculadora estima suas necessidades energéticas e sua meta diária de proteínas. Depois, você aprende a distribuir esse total entre as refeições. São estimativas educativas, que não substituem uma avaliação individual."],
-    ["Os cardápios têm calorias diferentes?","Sim. Estão organizados em faixas de 1.400 a 2.300 kcal, com opções de refeições."],
-    ["Posso substituir os alimentos?","Sim. O app traz uma lista de substituições para você variar as refeições e adaptar o cardápio à sua rotina."],
-    ["O app orienta sobre suplementos?","Sim, de forma educativa: principais suplementos, características, aplicações e uso responsável. Antes de iniciar qualquer suplemento, principalmente se usa medicamentos, converse com seu nutricionista ou médico."],
     ["O acesso é vitalício ou por assinatura?",CONFIG.faq.duration||neutral],
     ["Como recebo os bônus?",CONFIG.faq.bonus||neutral],
-    ["Posso pedir reembolso?",gd?"Sim. Você pode solicitar o reembolso em até "+gd+" dias após a compra, conforme as condições informadas no checkout.":neutral]
-  ].forEach(function(f){
-    var d=document.createElement("details");
+    ["Posso pedir reembolso?",gd?"Sim. Você pode solicitar o reembolso em até "+gd+" dias após a compra, conforme as condições informadas no checkout.":neutral],
+    ["Preciso ter mais de 40 anos?","Não. Os conteúdos foram pensados para a mulher 40+, mas as ferramentas podem ser úteis em outras fases. Gestantes, lactantes e pessoas com doenças renais ou outras condições clínicas devem buscar orientação individual antes de alterar o consumo de proteínas."],
+    ["Preciso instalar algum aplicativo?",CONFIG.faq.install||"As instruções enviadas após a compra explicam o passo a passo para começar a usar."],
+    ["Como funciona a calculadora?","Você informa seus dados e seu objetivo, e a calculadora estima suas necessidades energéticas e sua meta diária de proteínas. São estimativas educativas, que não substituem uma avaliação individual."],
+    ["Os cardápios têm calorias diferentes?","Sim. Estão organizados em faixas de 1.400 a 2.300 kcal, com opções de refeições."],
+    ["Posso substituir os alimentos?","Sim. O app traz uma lista de substituições para você variar as refeições e adaptar o cardápio à sua rotina."],
+    ["O app orienta sobre suplementos?","Sim, de forma educativa: principais suplementos, características, aplicações e uso responsável. Antes de iniciar qualquer suplemento, converse com seu nutricionista ou médico."]
+  ].forEach(function(f,i){
+    var d=document.createElement("details"); if(i>5)d.className="more";
     d.innerHTML='<summary><span></span><i aria-hidden="true">+</i></summary><div class="a"><p></p></div>';
     d.querySelector("summary span").textContent=f[0];d.querySelector(".a p").textContent=f[1];
     $("#faq").appendChild(d);
   });
+  $("#more").onclick=function(){$("#faq").classList.add("all");this.remove();if(window.ScrollTrigger)ScrollTrigger.refresh()};
 
   /* Garantia, preço, rodapé */
   if(gd){
     $$(".g-txt").forEach(function(e){e.textContent="Garantia de "+gd+" dias"});
     $("#g-days").textContent=gd;
-    $("#g-text").textContent="Você tem "+gd+" dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições informadas no checkout.";
+    $("#g-text").textContent="Você tem "+gd+" dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições do checkout.";
   } else $$(".g-show").forEach(function(e){e.style.display="none"});
   var p=CONFIG.price;
   if(p.value){$("#price").hidden=false;$("#p-from").textContent=p.from;$("#p-inst").textContent=p.installments;$("#p-val").textContent=p.value;$("#p-cash").textContent=p.cash;}
@@ -701,49 +703,55 @@ var CONFIG = {
     $$(".rv").forEach(function(el){io.observe(el)});
   } else $$(".rv").forEach(function(el){el.classList.add("in")});
 
-  /* CTA fixo */
-  var st=$("#sticky"),hero=$(".hero"),off=$("#oferta"),fin=$(".final");
-  function sc(){var past=scrollY>hero.offsetHeight-80,o=off.getBoundingClientRect(),f=fin.getBoundingClientRect(),vh=innerHeight;var e=document.querySelector(".ex").getBoundingClientRect();st.classList.toggle("show",past&&!((o.top<vh&&o.bottom>0)||(f.top<vh&&f.bottom>0)||(e.top<vh*.5&&e.bottom>vh*.5)))}
+  /* CTA fixo (some na oferta, no final e durante os 3 passos) */
+  var st=$("#sticky"),hero=$(".hero"),off=$("#oferta"),fin=$(".final"),how=$(".how");
+  function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}
+  function sc(){var past=scrollY>hero.offsetHeight-80,h=how.getBoundingClientRect();st.classList.toggle("show",past&&!(inView(off)||inView(fin)||(h.top<innerHeight*.5&&h.bottom>innerHeight*.5)))}
   addEventListener("scroll",sc,{passive:true});sc();
 
-  /* ================= Animações de rolagem (GSAP) ================= */
-  if(reduce || !window.gsap || !window.ScrollTrigger) return;
+  if(reduce || !window.gsap || !window.ScrollTrigger){ words.forEach(function(w){w.classList.add("on")}); return; }
   gsap.registerPlugin(ScrollTrigger);
-  var mob=function(){return innerWidth<700};
+  var mob=function(){return innerWidth<820};
 
-  // Hero: as palavras se afastam e o app sobe ao rolar
+  /* Hero: palavras se afastam e o app sobe */
   var heroST={trigger:".hero",start:"top top",end:"bottom top",scrub:true};
-  gsap.to(".title .t1",{xPercent:-10,ease:"none",scrollTrigger:heroST});
-  gsap.to(".title .t2",{xPercent:12,ease:"none",scrollTrigger:heroST});
-  gsap.to(".device",{yPercent:-12,scale:.94,ease:"none",scrollTrigger:heroST});
+  gsap.to(".t1",{xPercent:-12,ease:"none",scrollTrigger:heroST});
+  gsap.to(".t2",{xPercent:16,ease:"none",scrollTrigger:heroST});
+  gsap.to(".device",{yPercent:-10,ease:"none",scrollTrigger:heroST});
 
-  // Palavras gigantes de fundo deslizando
-  $$(".giant").forEach(function(g){
-    var dir=+g.dataset.drift||1;
-    gsap.fromTo(g,{xPercent:dir>0?-4:-28},{xPercent:dir>0?-28:-4,ease:"none",scrollTrigger:{trigger:g.parentNode,start:"top bottom",end:"bottom top",scrub:true}});
-  });
+  /* Frase acende palavra por palavra */
+  ScrollTrigger.create({trigger:".say",start:"top 75%",end:"bottom 55%",scrub:true,onUpdate:function(s){var n=Math.round(s.progress*words.length);words.forEach(function(w,i){w.classList.toggle("on",i<n)})}});
 
-  // Explosão do app nas funções (como o produto se desmontando na referência)
-  $(".ex").classList.add("live");
-  var parts=$$(".part"), letters=$$(".ex-word span");
-  var LD=[[-.66,-.2],[-.72,.1],[-.66,.4],[.66,-.2],[.72,.1],[.66,.4],[-.38,.68],[.38,.68],[0,-.64]];
-  var LM=[[-.48,-.46],[.48,-.34],[-.48,-.18],[.48,-.06],[-.48,.1],[.48,.22],[-.48,.38],[.48,.5],[-.48,.66]];
-  function pos(i){
-    var w=innerWidth,h=$(".ex-stage").offsetHeight,c=(mob()?LM:LD)[i];
-    var sx=mob()?w/2:Math.min(w,1180)/2;
-    return {x:c[0]*sx,y:c[1]*h/2};
-  }
-  var tl=gsap.timeline({scrollTrigger:{trigger:".ex",start:"top top",end:"+=180%",scrub:.8,pin:".ex-stage",invalidateOnRefresh:true}});
-  tl.fromTo(".ex-phone",{scale:1.06,rotate:-5},{scale:function(){return mob()?.6:.8},rotate:0,y:function(){return mob()?-innerHeight*.1:0},opacity:function(){return mob()?.25:1},ease:"power1.inOut",duration:1},0);
-  letters.forEach(function(l,i){
-    var mid=(letters.length-1)/2;
-    tl.fromTo(l,{x:0,y:0,rotate:0},{x:function(){return (i-mid)*innerWidth*(mob()?.1:.075)},y:function(){return (i%2?-1:1)*innerHeight*.07},rotate:(i%2?-1:1)*9,ease:"power1.inOut",duration:1},0);
-  });
-  parts.forEach(function(el,i){
-    tl.fromTo(el,{x:0,y:0,scale:.3,opacity:0,rotate:(i%2?14:-14)},{x:function(){return pos(i).x},y:function(){return pos(i).y},scale:1,opacity:1,rotate:(i%2?2:-2),ease:"power3.out",duration:.6},.1+i*.04);
-  });
-  tl.fromTo(".ex-head",{opacity:1,y:0},{opacity:function(){return mob()?0:1},y:function(){return mob()?-30:0},duration:.25},.08);
-  tl.fromTo(".ex-cta",{opacity:0,y:20},{opacity:1,y:0,duration:.2},.82);
+  /* Palavras gigantes da oferta e do final */
+  $$(".gw2").forEach(function(g,i){gsap.fromTo(g,{xPercent:i%2?-30:-4},{xPercent:i%2?-4:-30,ease:"none",scrollTrigger:{trigger:g.parentNode,start:"top bottom",end:"bottom top",scrub:true}})});
+
+  /* Como funciona: 3 passos presos na tela */
+  $(".how").classList.add("live");
+  var s1=$(".s1"),s2=$(".s2"),s3=$(".s3"),bars=$$(".bars b"),plates=$$(".plate"),cards=$$(".card");
+  gsap.set([s2,s3],{autoAlpha:0});
+  gsap.set(plates,{scale:.4,autoAlpha:0});
+  gsap.set(cards,{y:60,autoAlpha:0});
+  plates.forEach(function(pl){pl.style.setProperty("--p",0)});
+  var tl=gsap.timeline({defaults:{ease:"power2.out"},scrollTrigger:{trigger:".how",start:"top top",end:"+=260%",scrub:.8,pin:".how-stage",invalidateOnRefresh:true}});
+  // passo 1
+  tl.fromTo(".s1 .gw",{xPercent:0},{xPercent:-30,ease:"none",duration:1},0)
+    .fromTo("#arc",{attr:{"stroke-dashoffset":518}},{attr:{"stroke-dashoffset":70},duration:.7},0)
+    .fromTo(".s1 .chip",{x:function(i){return i===1?80:-80},autoAlpha:0},{x:0,autoAlpha:1,stagger:.1,duration:.4},.05)
+    .fromTo(bars[0],{scaleX:0},{scaleX:1,ease:"none",duration:1},0)
+  // troca para o passo 2
+    .to(s1,{autoAlpha:0,y:-40,duration:.25},1)
+    .fromTo(s2,{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.25},1.05)
+    .fromTo(".s2 .gw",{xPercent:-4},{xPercent:-34,ease:"none",duration:1},1)
+    .to(plates,{scale:1,autoAlpha:1,stagger:.08,duration:.35,ease:"back.out(1.6)"},1.15)
+    .to(plates,{"--p":function(i,el){return +el.dataset.p},stagger:.08,duration:.4},1.35)
+    .fromTo(bars[1],{scaleX:0},{scaleX:1,ease:"none",duration:1},1)
+  // troca para o passo 3
+    .to(s2,{autoAlpha:0,y:-40,duration:.25},2)
+    .fromTo(s3,{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.25},2.05)
+    .fromTo(".s3 .gw",{xPercent:0},{xPercent:-30,ease:"none",duration:1},2)
+    .to(cards,{y:0,autoAlpha:1,stagger:.06,duration:.3},2.1)
+    .to(cards,{rotate:function(i){return [-9,0,9][i]},x:function(i){return [-1,0,1][i]*(mob()?110:178)},y:function(i){return [16,0,16][i]},duration:.45,ease:"power3.out"},2.4)
+    .fromTo(bars[2],{scaleX:0},{scaleX:1,ease:"none",duration:1},2);
 })();
 </script>
 </body>
