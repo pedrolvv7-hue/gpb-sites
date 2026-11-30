@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false, volume: 200 };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false, volume: 200, backgroundSound: true };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -103,6 +103,7 @@ function readForm() {
     vary: $('vary').checked,
     instant: $('instant').checked,
     volume: Number($('volume').value) || 200,
+    backgroundSound: $('backgroundSound').checked,
     amountsCents: [...document.querySelectorAll('.vary-amount')].map((el) => digitsToCents(el.value)),
   };
 }
@@ -182,6 +183,7 @@ function writeForm(s) {
   $('vary').checked = Boolean(s.vary);
   $('instant').checked = Boolean(s.instant);
   $('volume').value = s.volume ?? 200;
+  $('backgroundSound').checked = s.backgroundSound !== false;
   $('volumeLabel').textContent = `${$('volume').value}%`;
   renderVaryList();
   applyVaryVisibility();
@@ -287,7 +289,7 @@ form.addEventListener('submit', (e) => e.preventDefault());
 
 function setFormDisabled(disabled) {
   form.querySelectorAll('input').forEach((el) => {
-    if (el.name === 'speed' || el.name === 'sound' || el.name === 'volume') return; // podem mudar durante o envio
+    if (el.name === 'speed' || el.name === 'sound' || el.name === 'volume' || el.name === 'backgroundSound') return; // podem mudar durante o envio
     el.disabled = disabled;
   });
 }
@@ -351,6 +353,100 @@ $('clearHistoryBtn').addEventListener('click', () => {
 // ---------- som "tlim tlim" (sintetizado, sem arquivo de áudio) ----------
 let audioCtx = null;
 let lastSoundAt = 0;
+
+// ---------- som em segundo plano (Web Push) ----------
+// O iPhone não deixa o site escolher o som da notificação. Como alternativa, ao iniciar um envio
+// por Web Push montamos uma faixa de áudio com o som de venda no mesmo ritmo das notificações e
+// tocamos num elemento <audio>, que o iPhone costuma continuar tocando fora do app.
+const BG_MAX_SECONDS = 15 * 60; // faixa de até 15 min (acima disso, repete)
+const BG_LEAD_MS = 1200; // atraso médio até a notificação chegar ao aparelho
+const BG_RATE = 22050;
+const bgAudio = new Audio();
+bgAudio.preload = 'auto';
+bgAudio.setAttribute('playsinline', '');
+let bgUrl = null;
+let bgJobId = null;
+
+function silentWavUrl() {
+  return URL.createObjectURL(encodeWav(new Float32Array(BG_RATE / 10), BG_RATE));
+}
+
+function unlockBackgroundAudio() {
+  // Precisa acontecer dentro do toque em "Iniciar" para o iPhone liberar o play() depois.
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (!bgAudio.src) bgAudio.src = silentWavUrl();
+    bgAudio.play().then(() => { if (!bgJobId) bgAudio.pause(); }).catch(() => {});
+  } catch { /* opcional */ }
+}
+
+function encodeWav(samples, rate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const x = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function buildBackgroundTrack({ total, intervalMs, instant }) {
+  await loadSaleSound();
+  if (!saleBuffer) return null;
+  const rate = serverConfig.limits?.maxPushPerSecond || 50;
+  // Sons muito próximos viram ruído: no mínimo 150 ms entre um e outro.
+  const spacing = Math.max(150, instant ? 1000 / rate : intervalMs);
+  const lead = BG_LEAD_MS / 1000;
+  const clip = saleBuffer.duration;
+  let count = Math.min(total, Math.floor((BG_MAX_SECONDS - lead - clip) / (spacing / 1000)) + 1);
+  count = Math.max(1, count);
+  const seconds = lead + ((count - 1) * spacing) / 1000 + clip + 0.05;
+  const ctx = new OfflineAudioContext(1, Math.ceil(seconds * BG_RATE), BG_RATE);
+  const gain = ctx.createGain();
+  gain.gain.value = Math.max(0, Math.min(6, (settings.volume ?? 200) / 100));
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
+  limiter.attack.value = 0.001; limiter.release.value = 0.08;
+  gain.connect(limiter).connect(ctx.destination);
+  for (let i = 0; i < count; i++) {
+    const src = ctx.createBufferSource();
+    src.buffer = saleBuffer;
+    src.connect(gain);
+    src.start(lead + (i * spacing) / 1000);
+  }
+  const rendered = await ctx.startRendering();
+  return { blob: encodeWav(rendered.getChannelData(0), BG_RATE), loop: count < total };
+}
+
+async function startBackgroundSound(job, opts) {
+  if (!settings.sound || !settings.backgroundSound) return;
+  try {
+    const track = await buildBackgroundTrack(opts);
+    if (!track) return;
+    if (bgUrl) URL.revokeObjectURL(bgUrl);
+    bgUrl = URL.createObjectURL(track.blob);
+    bgJobId = job.id;
+    bgAudio.loop = track.loop;
+    bgAudio.src = bgUrl;
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Som de venda', artist: 'Cakto' }); } catch { /* opcional */ }
+    }
+    await bgAudio.play();
+  } catch (e) {
+    bgJobId = null;
+    showRunError(`O som em segundo plano não pôde tocar: ${e.message}`);
+  }
+}
+
+function stopBackgroundSound() {
+  bgJobId = null;
+  try { bgAudio.pause(); bgAudio.loop = false; } catch { /* nada */ }
+}
 
 let master = null;
 
@@ -570,6 +666,7 @@ function failRun(message) {
 
 // ---------- ações ----------
 async function start() {
+  unlockBackgroundAudio();
   unlockAudio();
   await Promise.race([loadSaleSound(), new Promise((r) => setTimeout(r, 1500))]); // garante o som certo já na 1ª
   settings = readForm();
@@ -600,6 +697,7 @@ async function start() {
       }
       applyServerJob(job);
       startPolling();
+      startBackgroundSound(job, { total, intervalMs, instant: settings.instant });
     } catch (e) {
       showRunError(e.details ? Object.values(e.details).join(' ') : e.message);
       refreshPermissionUI();
@@ -617,7 +715,7 @@ async function start() {
 }
 
 async function pause() {
-  if (run.mode === 'push') return serverAction('pause');
+  if (run.mode === 'push') { if (bgJobId) bgAudio.pause(); return serverAction('pause'); }
   run.status = 'paused';
   run.remainingMs = Math.max(0, run.nextAt - Date.now());
   run.nextAt = null;
@@ -627,7 +725,7 @@ async function pause() {
 }
 
 async function resume() {
-  if (run.mode === 'push') return serverAction('resume');
+  if (run.mode === 'push') { if (bgJobId) bgAudio.play().catch(() => {}); return serverAction('resume'); }
   if (run.mode === 'device' && Notification?.permission !== 'granted') return showRunError('A permissão de notificações foi removida. Ative novamente.');
   run.status = 'running';
   run.nextAt = Date.now() + (run.remainingMs ?? 0);
@@ -638,7 +736,7 @@ async function resume() {
 }
 
 async function cancel() {
-  if (run.mode === 'push') return serverAction('cancel');
+  if (run.mode === 'push') { stopBackgroundSound(); return serverAction('cancel'); }
   run.status = 'cancelled';
   run.nextAt = null;
   clearTimeout(mainTimer);
@@ -692,7 +790,11 @@ function applyServerJob(job) {
   }
   saveRun(true);
   render();
-  if (!['running', 'paused'].includes(job.status)) stopPolling();
+  if (!['running', 'paused'].includes(job.status)) {
+    stopPolling();
+    // Terminou: para a faixa logo depois do último som.
+    if (bgJobId === job.id) setTimeout(() => { if (bgJobId === job.id) stopBackgroundSound(); }, 1500);
+  }
 }
 
 async function pollServer() {
@@ -955,7 +1057,7 @@ $('testBtn').addEventListener('click', sendTest);
 navigator.serviceWorker?.addEventListener('message', (e) => {
   const d = e.data;
   if (d?.type !== 'push-received') return;
-  playSaleSound(); // a notificação do sistema veio silenciosa porque o app está na tela
+  if (!bgJobId) playSaleSound(); // com a faixa de fundo tocando, o som já sai por ela
   if (d.data?.jobId && d.data.jobId !== 'teste') {
     addHistory([{ key: `s-${d.data.jobId}-${d.data.seq}`, seq: d.data.seq, amountCents: d.data.amountCents, mode: 'push', at: Date.now() }]);
     if (run.mode === 'push' && run.jobId === d.data.jobId) pollServer();
