@@ -214,7 +214,12 @@ async function handleError(job: any, err: any) {
 // ---------- rotas ----------
 async function route(req: Request, path: string): Promise<{ status?: number; body: unknown }> {
   const method = req.method;
-  const body = method === 'POST' ? await req.json().catch(() => { throw new HttpError(400, 'Corpo da requisição inválido.'); }) : null;
+  // Corpo vazio (pausar, continuar, cancelar) é aceito como {}; só JSON malformado é recusado.
+  let body: any = null;
+  if (method === 'POST') {
+    const text = await req.text();
+    try { body = text.trim() ? JSON.parse(text) : {}; } catch { throw new HttpError(400, 'Corpo da requisição inválido.'); }
+  }
 
   if (path === '/dispatch' && method === 'POST') {
     if (!DISPATCH_SECRET || !safeEqual(req.headers.get('x-dispatch-secret') || '', DISPATCH_SECRET)) throw new HttpError(403, 'Proibido.');

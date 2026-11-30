@@ -762,7 +762,7 @@ async function cancel() {
 async function serverAction(action) {
   setBusy(true);
   try {
-    const { job } = await api(`/api/jobs/${encodeURIComponent(run.jobId)}/${action}`, { method: 'POST' });
+    const { job } = await api(`/api/jobs/${encodeURIComponent(run.jobId)}/${action}`, { method: 'POST', body: {} });
     applyServerJob(job);
   } catch (e) {
     showRunError(e.message);
