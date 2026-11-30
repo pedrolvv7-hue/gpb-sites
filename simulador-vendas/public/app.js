@@ -126,9 +126,17 @@ function showErrors(errors) {
   }
 }
 
+function savePrefsForSW() {
+  // O service worker lê esta preferência para silenciar a notificação do sistema com o app aberto.
+  caches.open('simulador-meta')
+    .then((c) => c.put('/__meta/prefs', new Response(JSON.stringify({ sound: settings.sound !== false }))))
+    .catch(() => {});
+}
+
 function onFormChange() {
   settings = readForm();
   storage.set(KEYS.settings, settings);
+  savePrefsForSW();
   renderSettings();
   renderControls();
 }
@@ -410,7 +418,8 @@ async function showSystemNotification(amountCents, tag) {
     tag,
     timestamp: Date.now(),
     data: { url: '/' },
-    silent: false,
+    // Com o som de venda ligado e a página na tela, só o som da venda toca.
+    silent: settings.sound !== false && !document.hidden,
   });
 }
 
@@ -745,6 +754,7 @@ async function sendTest() {
       setPermHint('Teste enviado pelo servidor. Pode levar alguns segundos para aparecer.');
     } else {
       await showSystemNotification(amountCents, `teste-${Date.now()}`);
+      playSaleSound();
     }
     addHistory([{ key: `t-${Date.now()}`, seq: 0, amountCents, mode: 'test', at: Date.now() }]);
   } catch (e) {
@@ -806,9 +816,10 @@ $('testBtn').addEventListener('click', sendTest);
 // Mensagens do service worker (push recebido com a página aberta).
 navigator.serviceWorker?.addEventListener('message', (e) => {
   const d = e.data;
-  if (d?.type === 'push-received' && d.data?.jobId && d.data.jobId !== 'teste') {
+  if (d?.type !== 'push-received') return;
+  playSaleSound(); // a notificação do sistema veio silenciosa porque o app está na tela
+  if (d.data?.jobId && d.data.jobId !== 'teste') {
     addHistory([{ key: `s-${d.data.jobId}-${d.data.seq}`, seq: d.data.seq, amountCents: d.data.amountCents, mode: 'push', at: Date.now() }]);
-    playSaleSound();
     if (run.mode === 'push' && run.jobId === d.data.jobId) pollServer();
   }
 });
@@ -857,6 +868,7 @@ async function init() {
   writeForm(settings);
   settings = readForm();
   restoreRun();
+  savePrefsForSW();
   renderHistory();
   render();
 

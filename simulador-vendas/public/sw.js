@@ -1,5 +1,5 @@
 // Service worker: cache do app (funciona offline), recebimento de Web Push e cliques.
-const VERSION = 'v1.3.1';
+const VERSION = 'v1.4.0';
 const SHELL_CACHE = `simulador-shell-${VERSION}`;
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/config.js', '/shared/rules.js', '/manifest.webmanifest',
@@ -54,9 +54,13 @@ self.addEventListener('push', (event) => {
     silent: false, // som padrão do sistema (som personalizado não é suportado)
   };
   event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Com o app aberto na tela e o som de venda ligado, a página toca o som da venda:
+    // a notificação do sistema vai silenciosa para os dois sons não se misturarem.
+    const visible = clients.some((c) => c.visibilityState === 'visible');
+    if (visible && (await readPrefs()).sound !== false) options.silent = true;
     // Toda mensagem push precisa exibir uma notificação (exigência dos navegadores).
     await self.registration.showNotification(title, options);
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of clients) c.postMessage({ type: 'push-received', data: options.data });
   })());
 });
@@ -88,6 +92,13 @@ self.addEventListener('pushsubscriptionchange', (event) => {
     });
   })());
 });
+
+async function readPrefs() {
+  try {
+    const res = await (await caches.open('simulador-meta')).match('/__meta/prefs');
+    return res ? await res.json() : {};
+  } catch { return {}; }
+}
 
 function urlBase64ToUint8Array(base64) {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4);
