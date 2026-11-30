@@ -1,0 +1,764 @@
+import {
+  LIMITS, MODE_MIN_INTERVAL_SEC, NOTIFICATION,
+  notificationBody, formatBRL, digitsToCents, validateSettings, intervalToMs,
+  formatDuration, formatSeconds,
+} from './shared/rules.js';
+
+const API = (window.SIMULADOR_CONFIG?.apiBase || '').replace(/\/$/, '');
+const KEYS = { settings: 'simulador:settings:v1', run: 'simulador:run:v1', history: 'simulador:history:v1', token: 'simulador:token:v1' };
+const HISTORY_MAX = 200;
+const MAX_BATCH_PER_TICK = 1000; // prévia em velocidade máxima
+const POLL_MS = 3000;
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- armazenamento seguro (pode falhar em aba anônima ou com armazenamento cheio) ----------
+const storage = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  },
+  del(key) { try { localStorage.removeItem(key); } catch { /* ignora */ } },
+};
+
+// ---------- estado ----------
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1' };
+let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
+let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
+let run = idleRun();
+let history = storage.get(KEYS.history, []);
+let swReg = null;
+let mainTimer = null; // ÚNICO temporizador de envio no navegador
+let uiTimer = null; // ÚNICO temporizador de interface (contagem regressiva)
+let pollTimer = null; // consulta ao servidor no modo Web Push
+let serverOffset = 0;
+let lastRunSave = 0;
+let deferredInstall = null;
+
+function idleRun() {
+  return { mode: null, status: 'idle', total: 0, sent: 0, intervalMs: 0, amountCents: 0, nextAt: null, remainingMs: null, jobId: null, error: null };
+}
+
+// ---------- utilidades ----------
+const nf = new Intl.NumberFormat('pt-BR');
+const fmtInt = (n) => nf.format(n);
+const fmtTime = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const notifSupported = 'Notification' in window && 'serviceWorker' in navigator;
+const pushSupported = notifSupported && 'PushManager' in window;
+
+function minIntervalFor(mode) {
+  return Math.max(MODE_MIN_INTERVAL_SEC[mode], Number(serverConfig.limits?.minIntervalSec?.[mode]) || 0);
+}
+
+function effectiveSpeed() {
+  return settings.speed === 'max' ? Infinity : Math.max(1, Number(settings.speed) || 1);
+}
+
+async function api(path, { method = 'GET', body, auth = true } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = storage.get(KEYS.token, null);
+  if (auth && token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error('Sem conexão com o servidor. Verifique a internet.');
+  }
+  let data = {};
+  try { data = await res.json(); } catch { /* resposta sem JSON */ }
+  if (!res.ok) {
+    const err = new Error(data.error || `Erro ${res.status} no servidor.`);
+    err.status = res.status;
+    err.details = data.details;
+    throw err;
+  }
+  if (data.serverNow) serverOffset = data.serverNow - Date.now();
+  return data;
+}
+
+function fallbackImages(root = document) {
+  root.querySelectorAll('img[data-fallback]').forEach((img) => {
+    img.addEventListener('error', () => { if (img.src !== new URL(img.dataset.fallback, location.href).href) img.src = img.dataset.fallback; }, { once: true });
+  });
+}
+
+// ---------- formulário ----------
+const form = $('settingsForm');
+const amountInput = $('amount');
+
+function readForm() {
+  const fd = new FormData(form);
+  return {
+    mode: fd.get('mode'),
+    total: Number(String($('total').value).replace(/\D/g, '')),
+    intervalValue: Number(String($('intervalValue').value).replace(',', '.')),
+    intervalUnit: fd.get('intervalUnit'),
+    amountCents: digitsToCents(amountInput.value),
+    speed: fd.get('speed'),
+  };
+}
+
+function writeForm(s) {
+  const modeInput = form.querySelector(`input[name="mode"][value="${s.mode}"]`);
+  if (modeInput) modeInput.checked = true;
+  $('total').value = s.total;
+  $('intervalValue').value = s.intervalValue;
+  form.querySelector(`input[name="intervalUnit"][value="${s.intervalUnit}"]`).checked = true;
+  form.querySelector(`input[name="speed"][value="${s.speed}"]`).checked = true;
+  amountInput.value = formatBRL(s.amountCents);
+}
+
+function currentValidation() {
+  return validateSettings(settings, { minIntervalSec: minIntervalFor(settings.mode) });
+}
+
+function showErrors(errors) {
+  for (const f of ['total', 'interval', 'amount']) {
+    $(`err-${f}`).textContent = errors[f] || '';
+    const input = f === 'interval' ? $('intervalValue') : f === 'amount' ? amountInput : $('total');
+    input.setAttribute('aria-invalid', errors[f] ? 'true' : 'false');
+  }
+}
+
+function onFormChange() {
+  settings = readForm();
+  storage.set(KEYS.settings, settings);
+  renderSettings();
+  renderControls();
+}
+
+function renderSettings() {
+  const v = currentValidation();
+  showErrors(v.errors);
+  $('previewBody').textContent = notificationBody(settings.amountCents || 0);
+  $('speedField').hidden = settings.mode !== 'preview';
+  $('intervalHint').textContent = `Mínimo neste modo: ${formatSeconds(minIntervalFor(settings.mode))}. Máximo: 1440 min.`;
+  $('intervalValue').min = settings.intervalUnit === 'min' ? minIntervalFor(settings.mode) / 60 : minIntervalFor(settings.mode);
+
+  if (v.ok) {
+    let duration = (v.value.total - 1) * v.value.intervalMs;
+    if (settings.mode === 'preview') duration = Number.isFinite(effectiveSpeed()) ? duration / effectiveSpeed() : 0;
+    $('estimate').textContent = settings.mode === 'preview' && !Number.isFinite(effectiveSpeed())
+      ? `Duração estimada: alguns segundos (${fmtInt(v.value.total)} notificações).`
+      : `Duração estimada: ${formatDuration(duration)} para ${fmtInt(v.value.total)} notificaç${v.value.total === 1 ? 'ão' : 'ões'}.`;
+  } else {
+    $('estimate').textContent = '';
+  }
+
+  const warn = $('bigWarning');
+  if (settings.mode !== 'preview' && settings.total > 500) {
+    warn.hidden = false;
+    warn.textContent = settings.mode === 'push'
+      ? 'Quantidades grandes por Web Push levam muito tempo (o servidor respeita o intervalo mínimo) e o sistema pode agrupar ou descartar notificações. Para ver milhares rapidamente, use a Prévia no site.'
+      : 'Com muitas notificações reais o sistema pode agrupar, silenciar ou bloquear os avisos. Para testar grandes quantidades, prefira a Prévia no site.';
+  } else if (settings.mode === 'push' && !serverConfig.pushEnabled) {
+    warn.hidden = false;
+    warn.textContent = 'O servidor de Web Push não está disponível ou não foi configurado. Use os outros modos ou siga as instruções do README.';
+  } else {
+    warn.hidden = true;
+  }
+}
+
+amountInput.addEventListener('input', () => {
+  const cents = digitsToCents(amountInput.value);
+  amountInput.value = formatBRL(Math.min(cents, LIMITS.amountMaxCents * 10));
+  amountInput.setSelectionRange(amountInput.value.length, amountInput.value.length);
+});
+form.addEventListener('input', onFormChange);
+form.addEventListener('change', onFormChange);
+form.addEventListener('submit', (e) => e.preventDefault());
+
+function setFormDisabled(disabled) {
+  form.querySelectorAll('input').forEach((el) => {
+    if (el.name === 'speed') return; // velocidade pode mudar durante a prévia
+    el.disabled = disabled;
+  });
+}
+
+form.querySelectorAll('input[name="speed"]').forEach((el) => el.addEventListener('change', () => {
+  // Ao mudar a velocidade durante a prévia, reprograma a próxima a partir de agora.
+  if (run.mode === 'preview' && run.status === 'running') {
+    settings = readForm();
+    run.nextAt = Date.now() + previewStepMs();
+    scheduleLocal();
+  }
+}));
+
+// ---------- histórico ----------
+const historyEl = $('history');
+
+function addHistory(entries) {
+  if (!entries.length) return;
+  const keys = new Set(history.map((h) => h.key));
+  const fresh = entries.filter((e) => !keys.has(e.key));
+  if (!fresh.length) return;
+  history = fresh.concat(history).sort((a, b) => b.at - a.at).slice(0, HISTORY_MAX);
+  storage.set(KEYS.history, history);
+  scheduleHistoryRender();
+}
+
+let historyRenderPending = false;
+function scheduleHistoryRender() {
+  if (historyRenderPending) return;
+  historyRenderPending = true;
+  requestAnimationFrame(() => { historyRenderPending = false; renderHistory(); });
+}
+
+function renderHistory() {
+  const frag = document.createDocumentFragment();
+  for (const h of history) {
+    const li = document.createElement('li');
+    if (h.summary) {
+      li.innerHTML = '<span class="summary"></span>';
+      li.firstChild.textContent = h.summary;
+    } else {
+      const seq = document.createElement('span'); seq.className = 'seq'; seq.textContent = `#${fmtInt(h.seq)}`;
+      const txt = document.createElement('span'); txt.textContent = `R$ ${formatBRL(h.amountCents)}`;
+      const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = ({ preview: 'prévia', device: 'aparelho', push: 'push', test: 'teste' })[h.mode] || h.mode;
+      txt.append(badge);
+      const when = document.createElement('span'); when.className = 'when'; when.textContent = fmtTime(h.at);
+      li.append(seq, txt, when);
+    }
+    frag.append(li);
+  }
+  historyEl.replaceChildren(frag);
+  $('historyEmpty').hidden = history.length > 0;
+}
+
+$('clearHistoryBtn').addEventListener('click', () => {
+  history = [];
+  storage.set(KEYS.history, history);
+  renderHistory();
+});
+
+// ---------- notificação dentro da página (toast) ----------
+const toastsEl = $('toasts');
+let lastToastAt = 0;
+function showToast(amountCents) {
+  const now = Date.now();
+  // Em velocidade alta, atualiza o último toast em vez de empilhar centenas.
+  if (now - lastToastAt < 400 && toastsEl.lastElementChild && !toastsEl.lastElementChild.classList.contains('out')) {
+    toastsEl.lastElementChild.querySelector('.notif-body').textContent = notificationBody(amountCents);
+    return;
+  }
+  lastToastAt = now;
+  const node = $('notifTpl').content.firstElementChild.cloneNode(true);
+  const img = node.querySelector('img');
+  img.src = NOTIFICATION.icon;
+  img.dataset.fallback = NOTIFICATION.fallbackIcon;
+  fallbackImages(node);
+  node.querySelector('.notif-title').textContent = NOTIFICATION.title;
+  node.querySelector('.notif-body').textContent = notificationBody(amountCents);
+  toastsEl.append(node);
+  while (toastsEl.children.length > 2) toastsEl.firstElementChild.remove();
+  setTimeout(() => { node.classList.add('out'); node.addEventListener('animationend', () => node.remove(), { once: true }); setTimeout(() => node.remove(), 400); }, 3000);
+}
+
+// ---------- motor local (prévia e aparelho): um único setTimeout ----------
+function previewStepMs() {
+  const sp = effectiveSpeed();
+  return Number.isFinite(sp) ? run.intervalMs / sp : 0;
+}
+
+function scheduleLocal() {
+  clearTimeout(mainTimer);
+  mainTimer = null;
+  if (run.status !== 'running' || run.mode === 'push') return;
+  const delay = Math.max(run.mode === 'preview' ? 16 : 0, run.nextAt - Date.now());
+  mainTimer = setTimeout(localTick, delay);
+}
+
+async function localTick() {
+  mainTimer = null;
+  if (run.status !== 'running') return;
+  const now = Date.now();
+  if (run.mode === 'preview') {
+    const step = previewStepMs();
+    const remaining = run.total - run.sent;
+    // Processa em lote tudo que venceu (intervalos curtos ou velocidade alta) sem criar timers extras.
+    let due = step === 0 ? MAX_BATCH_PER_TICK : Math.floor((now - run.nextAt) / step) + 1;
+    due = Math.max(1, Math.min(due, remaining, MAX_BATCH_PER_TICK));
+    const first = run.sent + 1;
+    run.sent += due;
+    const entries = [];
+    const showFrom = Math.max(first, run.sent - 4);
+    if (showFrom > first) {
+      entries.push({ key: `p-${run.startedAt}-sum-${first}`, summary: `+${fmtInt(showFrom - first)} notificações simuladas em lote`, at: now - 1 });
+    }
+    for (let seq = showFrom; seq <= run.sent; seq++) {
+      entries.push({ key: `p-${run.startedAt}-${seq}`, seq, amountCents: run.amountCents, mode: 'preview', at: now + (seq - showFrom) / 1000 });
+    }
+    addHistory(entries);
+    showToast(run.amountCents);
+    run.nextAt = step === 0 ? now : run.nextAt + due * step;
+    if (run.nextAt < now - step * 5) run.nextAt = now + step; // evita acumular atraso se a aba ficou em segundo plano
+  } else {
+    // Aparelho: uma notificação por vez, sem rajadas de recuperação.
+    try {
+      await showSystemNotification(run.amountCents, `local-${run.startedAt}-${run.sent + 1}`);
+    } catch (e) {
+      return failRun(e.message);
+    }
+    if (run.status !== 'running') return; // pausado/cancelado durante o envio
+    run.sent += 1;
+    addHistory([{ key: `d-${run.startedAt}-${run.sent}`, seq: run.sent, amountCents: run.amountCents, mode: 'device', at: now }]);
+    run.nextAt = Date.now() + run.intervalMs;
+  }
+  if (run.sent >= run.total) {
+    run.status = 'done';
+    run.nextAt = null;
+  }
+  saveRun();
+  render();
+  scheduleLocal();
+}
+
+async function showSystemNotification(amountCents, tag) {
+  if (!notifSupported) throw new Error('Este navegador não suporta notificações.');
+  if (Notification.permission !== 'granted') throw new Error('Permissão de notificações não concedida. Toque em "Ativar notificações".');
+  const reg = swReg || await navigator.serviceWorker.ready;
+  await reg.showNotification(NOTIFICATION.title, {
+    body: notificationBody(amountCents),
+    icon: NOTIFICATION.icon,
+    badge: NOTIFICATION.badge,
+    tag,
+    timestamp: Date.now(),
+    data: { url: '/' },
+  });
+}
+
+function saveRun(force = false) {
+  const now = Date.now();
+  if (!force && run.mode === 'preview' && run.status === 'running' && now - lastRunSave < 1000) return;
+  lastRunSave = now;
+  storage.set(KEYS.run, run);
+}
+
+function failRun(message) {
+  run.status = 'failed';
+  run.error = message;
+  run.nextAt = null;
+  clearTimeout(mainTimer);
+  saveRun(true);
+  render();
+}
+
+// ---------- ações ----------
+async function start() {
+  settings = readForm();
+  const v = currentValidation();
+  if (!v.ok) { showErrors(v.errors); return; }
+  const { mode, total, intervalMs, amountCents } = v.value;
+  $('runError').hidden = true;
+
+  if (mode === 'device' && Notification?.permission !== 'granted') {
+    return showRunError('Ative as notificações antes de usar o modo Aparelho.');
+  }
+  if (mode === 'push') {
+    if (!serverConfig.pushEnabled) return showRunError('O Web Push não está configurado no servidor.');
+    if (!storage.get(KEYS.token, null)) return showRunError('Toque em "Ativar notificações" para registrar este aparelho no servidor.');
+    setBusy(true);
+    try {
+      const { job } = await api('/api/jobs', { method: 'POST', body: { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents } });
+      applyServerJob(job);
+      startPolling();
+    } catch (e) {
+      if (e.status === 401 || e.status === 410) storage.del(KEYS.token);
+      showRunError(e.details ? Object.values(e.details).join(' ') : e.message);
+      refreshPermissionUI();
+    } finally {
+      setBusy(false);
+    }
+    return;
+  }
+
+  run = { ...idleRun(), mode, status: 'running', total, intervalMs, amountCents, startedAt: Date.now() };
+  run.nextAt = Date.now(); // a primeira sai imediatamente
+  saveRun(true);
+  render();
+  scheduleLocal();
+}
+
+async function pause() {
+  if (run.mode === 'push') return serverAction('pause');
+  run.status = 'paused';
+  run.remainingMs = Math.max(0, run.nextAt - Date.now());
+  run.nextAt = null;
+  clearTimeout(mainTimer);
+  saveRun(true);
+  render();
+}
+
+async function resume() {
+  if (run.mode === 'push') return serverAction('resume');
+  if (run.mode === 'device' && Notification?.permission !== 'granted') return showRunError('A permissão de notificações foi removida. Ative novamente.');
+  run.status = 'running';
+  run.nextAt = Date.now() + (run.remainingMs ?? 0);
+  run.remainingMs = null;
+  saveRun(true);
+  render();
+  scheduleLocal();
+}
+
+async function cancel() {
+  if (run.mode === 'push') return serverAction('cancel');
+  run.status = 'cancelled';
+  run.nextAt = null;
+  clearTimeout(mainTimer);
+  saveRun(true);
+  render();
+}
+
+async function serverAction(action) {
+  setBusy(true);
+  try {
+    const { job } = await api(`/api/jobs/${encodeURIComponent(run.jobId)}/${action}`, { method: 'POST' });
+    applyServerJob(job);
+  } catch (e) {
+    showRunError(e.message);
+    pollServer();
+  } finally {
+    setBusy(false);
+  }
+}
+
+function showRunError(msg) {
+  const box = $('runError');
+  box.textContent = msg;
+  box.hidden = false;
+}
+
+let busy = false;
+function setBusy(b) { busy = b; renderControls(); }
+
+$('startBtn').addEventListener('click', start);
+$('pauseBtn').addEventListener('click', pause);
+$('resumeBtn').addEventListener('click', resume);
+$('cancelBtn').addEventListener('click', () => {
+  if (run.total - run.sent > 1 && !confirm(`Cancelar os ${fmtInt(run.total - run.sent)} envios pendentes?`)) return;
+  cancel();
+});
+
+// ---------- modo Web Push: estado vem do servidor ----------
+function applyServerJob(job) {
+  if (!job) return;
+  run = {
+    mode: 'push', jobId: job.id, status: job.status, total: job.total, sent: job.sent,
+    intervalMs: job.intervalMs, amountCents: job.amountCents,
+    nextAt: job.nextAt ? job.nextAt - serverOffset : null,
+    remainingMs: job.remainingMs, error: job.status === 'failed' ? job.lastError : null,
+    warning: job.status === 'running' && job.lastError ? job.lastError : null,
+    startedAt: job.createdAt,
+  };
+  if (job.events?.length) {
+    addHistory(job.events.map((e) => ({ key: `s-${job.id}-${e.seq}`, seq: e.seq, amountCents: e.amountCents, mode: 'push', at: e.sentAt - serverOffset })));
+  }
+  saveRun(true);
+  render();
+  if (!['running', 'paused'].includes(job.status)) stopPolling();
+}
+
+async function pollServer() {
+  if (!storage.get(KEYS.token, null)) return;
+  try {
+    const { job } = await api('/api/jobs/current?history=30');
+    if (job) applyServerJob(job);
+  } catch (e) {
+    if (e.status === 401) { storage.del(KEYS.token); stopPolling(); refreshPermissionUI(); }
+    // falhas de rede: tenta de novo no próximo ciclo
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => { if (!document.hidden) pollServer(); }, POLL_MS);
+}
+function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && run.mode === 'push' && ['running', 'paused'].includes(run.status)) pollServer();
+});
+
+// ---------- renderização ----------
+const STATUS_TEXT = {
+  idle: 'Pronto para iniciar.',
+  running: 'Enviando…',
+  paused: 'Pausado.',
+  done: 'Concluído.',
+  cancelled: 'Cancelado. Os envios pendentes foram descartados.',
+  failed: 'Falhou.',
+};
+
+function render() {
+  const total = run.total || 0;
+  $('sentCount').textContent = fmtInt(run.sent);
+  $('remainingCount').textContent = fmtInt(Math.max(0, total - run.sent));
+  const pct = total ? Math.round((run.sent / total) * 1000) / 10 : 0;
+  $('progressBar').style.width = `${pct}%`;
+  $('progress').setAttribute('aria-valuenow', String(pct));
+  const modeName = ({ preview: 'prévia', device: 'aparelho', push: 'Web Push' })[run.mode];
+  let text = STATUS_TEXT[run.status] + (modeName && run.status !== 'idle' ? ` (${modeName})` : '');
+  if (run.status === 'running' && run.warning) text += ` ${run.warning}`;
+  $('runStatus').textContent = text;
+  $('runDot').className = `dot ${({ running: 'run', paused: 'warn', done: 'ok', failed: 'err', cancelled: '' })[run.status] || ''}`;
+  if (run.status === 'failed' && run.error) showRunError(run.error);
+  renderCountdown();
+  renderControls();
+  renderUiTimer();
+}
+
+function renderCountdown() {
+  let label = '--:--';
+  if (run.status === 'running' && run.nextAt != null) {
+    const ms = run.nextAt - Date.now();
+    if (run.mode === 'preview' && previewStepMs() < 1000) label = 'agora';
+    else label = ms <= 0 ? (run.mode === 'push' ? 'enviando' : 'agora') : formatDuration(ms);
+  } else if (run.status === 'paused') {
+    label = 'pausado';
+  }
+  $('nextIn').textContent = label;
+}
+
+function renderUiTimer() {
+  const need = run.status === 'running';
+  if (need && !uiTimer) uiTimer = setInterval(renderCountdown, 250);
+  if (!need && uiTimer) { clearInterval(uiTimer); uiTimer = null; }
+}
+
+function renderControls() {
+  const active = run.status === 'running' || run.status === 'paused';
+  $('startBtn').hidden = active;
+  $('pauseBtn').hidden = run.status !== 'running';
+  $('resumeBtn').hidden = run.status !== 'paused';
+  $('cancelBtn').hidden = !active;
+  $('startBtn').disabled = busy || !currentValidation().ok || (settings.mode === 'push' && !serverConfig.pushEnabled);
+  for (const id of ['pauseBtn', 'resumeBtn', 'cancelBtn']) $(id).disabled = busy;
+  setFormDisabled(active);
+}
+
+// ---------- permissão, service worker e inscrição de push ----------
+function urlBase64ToUint8Array(base64) {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+async function saveTokenForSW(token) {
+  // O service worker não acessa localStorage; guardamos o token no Cache API para renovar a inscrição.
+  try {
+    const cache = await caches.open('simulador-meta');
+    if (token) await cache.put('/__meta/token', new Response(JSON.stringify({ token, apiBase: API, vapid: serverConfig.vapidPublicKey })));
+    else await cache.delete('/__meta/token');
+  } catch { /* opcional */ }
+}
+
+async function registerPush() {
+  const reg = swReg || await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  const key = urlBase64ToUint8Array(serverConfig.vapidPublicKey);
+  if (sub) {
+    // Se a chave do servidor mudou, a inscrição antiga não serve mais.
+    const current = sub.options?.applicationServerKey;
+    if (current && new Uint8Array(current).toString() !== key.toString()) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) {
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('O serviço de push do navegador não respondeu. Tente novamente mais tarde.')), 20000));
+    try {
+      sub = await Promise.race([reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), timeout]);
+    } catch (e) {
+      if (e.name === 'NotAllowedError') throw new Error('o navegador recusou a inscrição (janela anônima ou bloqueio do navegador).');
+      if (e.name === 'AbortError') throw new Error('o serviço de push do navegador está indisponível.');
+      throw e;
+    }
+  }
+  const { token } = await api('/api/subscriptions', { method: 'POST', body: { subscription: sub.toJSON() }, auth: false });
+  storage.set(KEYS.token, token);
+  await saveTokenForSW(token);
+}
+
+async function enableNotifications() {
+  if (!notifSupported) return;
+  $('enableBtn').disabled = true;
+  try {
+    // A permissão só é pedida aqui, a partir do clique do usuário.
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { refreshPermissionUI(); return; }
+    if (pushSupported && serverConfig.pushEnabled) {
+      try { await registerPush(); } catch (e) { setPermHint(`Notificações locais ativas, mas o registro no servidor falhou: ${e.message}`); }
+    }
+  } finally {
+    $('enableBtn').disabled = false;
+    refreshPermissionUI(true);
+  }
+}
+
+async function disableNotifications() {
+  try {
+    if (storage.get(KEYS.token, null)) await api('/api/subscriptions', { method: 'DELETE' }).catch(() => {});
+    const sub = await swReg?.pushManager.getSubscription();
+    await sub?.unsubscribe();
+  } finally {
+    storage.del(KEYS.token);
+    await saveTokenForSW(null);
+    if (run.mode === 'push' && ['running', 'paused'].includes(run.status)) { run.status = 'cancelled'; saveRun(true); render(); stopPolling(); }
+    refreshPermissionUI();
+  }
+}
+
+async function sendTest() {
+  $('testBtn').disabled = true;
+  const amountCents = digitsToCents(amountInput.value) || 29700;
+  try {
+    if (storage.get(KEYS.token, null) && serverConfig.pushEnabled) {
+      await api('/api/test', { method: 'POST', body: { amountCents } });
+      setPermHint('Teste enviado pelo servidor. Pode levar alguns segundos para aparecer.');
+    } else {
+      await showSystemNotification(amountCents, `teste-${Date.now()}`);
+    }
+    addHistory([{ key: `t-${Date.now()}`, seq: 0, amountCents, mode: 'test', at: Date.now() }]);
+  } catch (e) {
+    setPermHint(`Falha no teste: ${e.message}`);
+    if (e.status === 401 || e.status === 410) { storage.del(KEYS.token); refreshPermissionUI(); }
+  } finally {
+    setTimeout(() => { $('testBtn').disabled = Notification?.permission !== 'granted'; }, 2500);
+  }
+}
+
+function setPermHint(text) { $('permHint').textContent = text; }
+
+function refreshPermissionUI(keepHint = false) {
+  const dot = $('permDot');
+  const status = $('permStatus');
+  const enable = $('enableBtn');
+  const test = $('testBtn');
+  const disable = $('disableBtn');
+  let hint = '';
+  if (!notifSupported) {
+    status.textContent = 'Este navegador não suporta notificações.';
+    dot.className = 'dot err';
+    hint = isIOS && !isStandalone
+      ? 'No iPhone/iPad: toque em Compartilhar → "Adicionar à Tela de Início" e abra o app por lá (iOS 16.4 ou superior).'
+      : 'Use a Prévia no site, ou um navegador como Chrome, Edge, Firefox ou Safari atualizado.';
+    enable.hidden = true; test.hidden = true; disable.hidden = true;
+  } else {
+    const perm = Notification.permission;
+    const token = storage.get(KEYS.token, null);
+    enable.hidden = perm === 'granted' && (token || !serverConfig.pushEnabled || !pushSupported);
+    enable.textContent = perm === 'granted' ? 'Registrar para Web Push' : 'Ativar notificações';
+    test.hidden = false;
+    test.disabled = perm !== 'granted';
+    disable.hidden = !token;
+    if (perm === 'granted') {
+      dot.className = 'dot ok';
+      status.textContent = token ? 'Ativadas (aparelho e Web Push).' : 'Ativadas neste aparelho.';
+      if (!token && serverConfig.pushEnabled && pushSupported) hint = 'Registre o aparelho para receber Web Push com o site fechado.';
+      if (!serverConfig.pushEnabled) hint = 'Servidor de Web Push indisponível: só o modo com site aberto funciona.';
+    } else if (perm === 'denied') {
+      dot.className = 'dot err';
+      status.textContent = 'Bloqueadas.';
+      hint = 'Você bloqueou as notificações. Libere nas configurações do navegador (ícone de cadeado ao lado do endereço) e recarregue a página.';
+      enable.hidden = true;
+    } else {
+      dot.className = 'dot';
+      status.textContent = 'Desativadas.';
+      hint = 'A permissão só será solicitada quando você tocar em "Ativar notificações".';
+    }
+  }
+  if (!keepHint || !$('permHint').textContent) setPermHint(hint);
+  renderControls();
+}
+
+$('enableBtn').addEventListener('click', enableNotifications);
+$('disableBtn').addEventListener('click', disableNotifications);
+$('testBtn').addEventListener('click', sendTest);
+
+// Mensagens do service worker (push recebido com a página aberta).
+navigator.serviceWorker?.addEventListener('message', (e) => {
+  const d = e.data;
+  if (d?.type === 'push-received' && d.data?.jobId && d.data.jobId !== 'teste') {
+    addHistory([{ key: `s-${d.data.jobId}-${d.data.seq}`, seq: d.data.seq, amountCents: d.data.amountCents, mode: 'push', at: Date.now() }]);
+    if (run.mode === 'push' && run.jobId === d.data.jobId) pollServer();
+  }
+});
+
+// Instalação da PWA
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice.catch(() => {});
+  deferredInstall = null;
+  $('installBtn').hidden = true;
+});
+
+// ---------- inicialização ----------
+async function loadServerConfig() {
+  try {
+    const cfg = await api('/api/config', { auth: false });
+    serverConfig = cfg;
+  } catch {
+    serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
+  }
+}
+
+function restoreRun() {
+  const saved = storage.get(KEYS.run, null);
+  if (!saved || !saved.status) return;
+  run = { ...idleRun(), ...saved };
+  if (run.mode === 'push' && !storage.get(KEYS.token, null)) { run = idleRun(); return; }
+  if (run.mode !== 'push' && run.status === 'running') {
+    // O navegador não executa nada com a página fechada: o envio local volta pausado.
+    run.status = 'paused';
+    run.remainingMs = 0;
+    run.nextAt = null;
+    showRunError('A página foi fechada ou recarregada e o envio local foi pausado. Toque em Continuar para retomar.');
+  }
+}
+
+async function init() {
+  fallbackImages();
+  writeForm(settings);
+  settings = readForm();
+  restoreRun();
+  renderHistory();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    try {
+      swReg = await navigator.serviceWorker.register('/sw.js');
+    } catch (e) {
+      console.warn('Service worker não registrado:', e);
+    }
+  }
+  await loadServerConfig();
+  renderSettings();
+  refreshPermissionUI();
+
+  const token = storage.get(KEYS.token, null);
+  if (token && serverConfig.pushEnabled) {
+    // Garante que o endpoint salvo no servidor continua válido (pode ter mudado).
+    try {
+      const sub = await swReg?.pushManager.getSubscription();
+      if (sub) await api('/api/subscriptions/renew', { method: 'POST', body: { subscription: sub.toJSON() } });
+      else storage.del(KEYS.token);
+      await saveTokenForSW(storage.get(KEYS.token, null));
+    } catch (e) {
+      if (e.status === 401) storage.del(KEYS.token);
+    }
+    refreshPermissionUI();
+    if (storage.get(KEYS.token, null)) {
+      await pollServer();
+      if (run.mode === 'push' && ['running', 'paused'].includes(run.status)) startPolling();
+    }
+  }
+}
+
+init();

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simulador de Vendas</title>
+  <meta name="description" content="Simulador de notificações de vendas para demonstrações e testes.">
+  <meta name="theme-color" content="#009f64">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/cakto-32.png">
+  <link rel="apple-touch-icon" href="/icons/cakto-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cakto">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="toasts" id="toasts" aria-live="polite" aria-label="Notificações simuladas"></div>
+
+  <header class="topbar">
+    <img class="brand-icon" src="/icons/cakto-96.png" alt="" width="36" height="36" data-fallback="/icons/generic-192.png">
+    <div class="brand-text">
+      <h1>Simulador de vendas</h1>
+      <span class="tag">Ambiente de demonstração</span>
+    </div>
+    <button class="btn ghost small" id="installBtn" hidden>Instalar app</button>
+  </header>
+
+  <main class="layout">
+    <section class="card preview-card" aria-labelledby="previewTitle">
+      <h2 id="previewTitle">Prévia da notificação</h2>
+      <div class="notif" id="previewNotif">
+        <img class="notif-icon" src="/icons/cakto-192.png" alt="" width="40" height="40" data-fallback="/icons/generic-192.png">
+        <div class="notif-content">
+          <div class="notif-meta"><strong class="notif-app">Cakto</strong><span>agora</span></div>
+          <div class="notif-title">Venda aprovada!</div>
+          <div class="notif-body" id="previewBody">Venda de R$ 297,00 realizada.</div>
+        </div>
+      </div>
+      <p class="hint">A aparência final depende do sistema (Android, iOS, Windows, macOS) e do navegador.</p>
+    </section>
+
+    <section class="card" aria-labelledby="cfgTitle">
+      <h2 id="cfgTitle">Configurações</h2>
+      <form id="settingsForm" novalidate>
+        <fieldset class="field">
+          <legend>Modo de envio</legend>
+          <div class="segmented modes" role="radiogroup">
+            <label><input type="radio" name="mode" value="preview" checked><span><b>Prévia no site</b><small>Sem permissão. Ideal para grandes quantidades.</small></span></label>
+            <label><input type="radio" name="mode" value="device"><span><b>Aparelho (site aberto)</b><small>Notificação real enquanto a página estiver aberta.</small></span></label>
+            <label><input type="radio" name="mode" value="push"><span><b>Web Push (site fechado)</b><small>Enviado pelo servidor, mesmo com o site fechado.</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <label class="field">
+            <span class="label">Quantidade</span>
+            <input id="total" name="total" type="number" inputmode="numeric" min="1" max="50000" step="1" value="10" required>
+            <small class="error" id="err-total"></small>
+          </label>
+
+          <label class="field">
+            <span class="label">Valor da venda</span>
+            <div class="money"><span>R$</span><input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" value="297,00" required></div>
+            <small class="error" id="err-amount"></small>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="label" id="intervalLabel">Intervalo entre notificações</span>
+          <div class="interval">
+            <input id="intervalValue" name="intervalValue" type="number" inputmode="decimal" min="0.1" step="any" value="5" aria-labelledby="intervalLabel" required>
+            <div class="segmented units" role="radiogroup" aria-label="Unidade">
+              <label><input type="radio" name="intervalUnit" value="sec" checked><span>segundos</span></label>
+              <label><input type="radio" name="intervalUnit" value="min"><span>minutos</span></label>
+            </div>
+          </div>
+          <small class="hint" id="intervalHint"></small>
+          <small class="error" id="err-interval"></small>
+        </div>
+
+        <div class="field" id="speedField">
+          <span class="label">Velocidade da prévia</span>
+          <div class="segmented speeds" role="radiogroup" aria-label="Velocidade">
+            <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
+            <label><input type="radio" name="speed" value="10"><span>10×</span></label>
+            <label><input type="radio" name="speed" value="100"><span>100×</span></label>
+            <label><input type="radio" name="speed" value="max"><span>Máx.</span></label>
+          </div>
+          <small class="hint">Acelera o tempo apenas na prévia, para testar milhares de notificações em segundos.</small>
+        </div>
+
+        <p class="estimate" id="estimate"></p>
+        <div class="notice warn" id="bigWarning" hidden></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="permTitle" id="permCard">
+      <h2 id="permTitle">Notificações no aparelho</h2>
+      <p class="status-line"><span class="dot" id="permDot"></span><span id="permStatus">Verificando…</span></p>
+      <p class="hint" id="permHint"></p>
+      <div class="row">
+        <button class="btn primary" id="enableBtn" type="button">Ativar notificações</button>
+        <button class="btn ghost" id="testBtn" type="button" disabled>Enviar teste</button>
+        <button class="btn ghost danger-text" id="disableBtn" type="button" hidden>Desativar</button>
+      </div>
+    </section>
+
+    <section class="card run-card" aria-labelledby="runTitle">
+      <h2 id="runTitle">Controle</h2>
+      <div class="stats">
+        <div><span class="stat-num" id="sentCount">0</span><span class="stat-label">enviadas</span></div>
+        <div><span class="stat-num" id="remainingCount">0</span><span class="stat-label">restantes</span></div>
+        <div><span class="stat-num" id="nextIn">--:--</span><span class="stat-label">próxima em</span></div>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div id="progressBar"></div></div>
+      <p class="status-line" aria-live="polite"><span class="dot" id="runDot"></span><span id="runStatus">Pronto para iniciar.</span></p>
+      <div class="notice error-box" id="runError" hidden></div>
+      <div class="row controls">
+        <button class="btn primary big" id="startBtn" type="button">Iniciar</button>
+        <button class="btn big" id="pauseBtn" type="button" hidden>Pausar</button>
+        <button class="btn primary big" id="resumeBtn" type="button" hidden>Continuar</button>
+        <button class="btn danger big" id="cancelBtn" type="button" hidden>Cancelar</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="histTitle">
+      <div class="card-head">
+        <h2 id="histTitle">Histórico</h2>
+        <button class="btn ghost small" id="clearHistoryBtn" type="button">Limpar</button>
+      </div>
+      <ol class="history" id="history"></ol>
+      <p class="empty" id="historyEmpty">Nenhuma notificação simulada ainda.</p>
+      <p class="hint">Mostra as 200 mais recentes, salvas neste aparelho.</p>
+    </section>
+
+    <section class="card info" aria-labelledby="infoTitle">
+      <h2 id="infoTitle">Limites e avisos</h2>
+      <ul>
+        <li>A configuração aceita até 50.000 notificações. Para não sobrecarregar o aparelho nem os serviços de push, cada modo tem um intervalo mínimo: prévia 0,1 s, aparelho 2 s e Web Push 10 s (ou o valor definido no servidor).</li>
+        <li>O sistema operacional e o navegador podem <b>atrasar, agrupar, silenciar ou bloquear</b> notificações (modo economia de bateria, “Não perturbe”, foco, limites do Android/iOS). Isso foge do controle do site.</li>
+        <li>No modo “Aparelho”, com a aba em segundo plano o navegador pode reduzir a frequência dos envios. Para o site fechado, use Web Push.</li>
+        <li>No iPhone/iPad (iOS 16.4+), as notificações só funcionam depois de adicionar o site à Tela de Início e abri-lo por lá.</li>
+        <li>Para testar grandes quantidades, use a “Prévia no site” com velocidade acelerada.</li>
+        <li>Ferramenta de simulação: as notificações não representam vendas reais.</li>
+      </ul>
+    </section>
+  </main>
+
+  <template id="notifTpl">
+    <div class="notif toast">
+      <img class="notif-icon" alt="" width="40" height="40">
+      <div class="notif-content">
+        <div class="notif-meta"><strong class="notif-app">Cakto</strong><span>agora</span></div>
+        <div class="notif-title"></div>
+        <div class="notif-body"></div>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
