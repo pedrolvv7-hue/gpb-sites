@@ -122,16 +122,6 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 .say p{max-width:980px;margin:0 auto;text-align:center;font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.035em;color:var(--green)}
 .say em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--caramel)}
 
-/* ---------- COMO FUNCIONA ---------- */
-.how{padding:80px 0;background:var(--cream)}
-.how h2{margin-top:14px}
-.steps3{display:grid;gap:14px;margin-top:30px}
-@media(min-width:860px){.steps3{grid-template-columns:repeat(3,1fr);gap:18px}}
-.stp{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:26px 24px}
-.stp .n{display:block;font-family:var(--display);font-style:italic;font-weight:600;font-size:2.4rem;line-height:1;color:var(--caramel);margin-bottom:12px}
-.stp h3{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:1.6rem;line-height:1.05;letter-spacing:-.02em;color:var(--green);margin:0 0 8px}
-.stp p{margin:0;color:var(--ink-2);font-size:.98rem}
-
 /* ---------- OFERTA ---------- */
 .offer-sec{padding:90px 0;background:var(--green);color:var(--cream);overflow:hidden}
 .offer-sec .gw2{position:absolute;left:0;top:20px;white-space:nowrap;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(9rem,30vw,26rem);line-height:.8;letter-spacing:-.05em;color:rgba(242,235,223,.05);pointer-events:none}
@@ -351,7 +341,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
         <p>Depois dos 40, seu corpo pede <b>estratégia, não dieta.</b> O app que calcula sua meta de proteína, mostra como dividir no dia e entrega cardápios e receitas prontos.</p>
         <div class="cta-row">
           <a class="btn" href="#oferta" data-checkout data-cta="hero">Quero acessar</a>
-          <a class="circ" href="#como" aria-label="Ver como funciona"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
       <div class="hero-side"><b>3</b>passos simples<br>para organizar sua proteína</div>
@@ -364,19 +353,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 <section class="say">
   <div class="wrap">
     <p id="say">Depois dos 40, a proteína vira <em>peça-chave</em> para preservar sua massa muscular. Mas quanto comer? Como dividir no dia? O que preparar? O PROTEÍNA&nbsp;40+ <em>responde isso por você.</em></p>
-  </div>
-</section>
-
-<!-- ================= 3. COMO FUNCIONA: 3 passos ================= -->
-<section class="how" id="como">
-  <div class="wrap">
-    <div class="crumb">Como funciona <span>/</span> 3 passos</div>
-    <h2 class="disp">Simples <span class="groovy">assim.</span></h2>
-    <div class="steps3">
-      <div class="stp"><span class="n">01</span><h3>Descubra sua meta</h3><p>Informe seus dados e seu objetivo. A calculadora mostra suas necessidades de energia e quanto de proteína você precisa por dia.</p></div>
-      <div class="stp"><span class="n">02</span><h3>Distribua no seu dia</h3><p>Veja como dividir a proteína entre café, almoço, lanche e jantar.</p></div>
-      <div class="stp"><span class="n">03</span><h3>Coloque em prática</h3><p>Siga cardápios de 1.400 a 2.300 kcal, receitas proteicas, substituições e lista de compras.</p></div>
-    </div>
   </div>
 </section>
 
@@ -617,9 +593,9 @@ var CONFIG = {
   } else $$(".rv").forEach(function(el){el.classList.add("in")});
 
   /* CTA fixo (some na oferta, no final e durante os 3 passos) */
-  var st=$("#sticky"),hero=$(".hero"),off=$("#oferta"),fin=$(".final"),how=$(".how");
+  var st=$("#sticky"),hero=$(".hero"),off=$("#oferta"),fin=$(".final");
   function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}
-  function sc(){var past=scrollY>hero.offsetHeight-80,h=how.getBoundingClientRect();st.classList.toggle("show",past&&!(inView(off)||inView(fin)))}
+  function sc(){var past=scrollY>hero.offsetHeight-80;st.classList.toggle("show",past&&!(inView(off)||inView(fin)))}
   addEventListener("scroll",sc,{passive:true});sc();
 
 })();
