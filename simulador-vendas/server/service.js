@@ -44,6 +44,7 @@ export function jobView(job, events = []) {
     remaining: job.total - job.sent,
     intervalMs: job.interval_ms,
     amountCents: job.amount_cents,
+    amountsCents: job.amounts ? JSON.parse(job.amounts) : [job.amount_cents],
     nextAt: job.next_at,
     remainingMs: job.remaining_ms,
     failures: job.failures,
@@ -107,7 +108,7 @@ export class Service {
     if (!sub.active) throw new HttpError(410, 'A inscrição deste aparelho expirou. Ative as notificações novamente.');
     const v = validateSettings({ ...body, mode: 'push' }, { minIntervalSec: this.pushMinIntervalSec });
     if (!v.ok) throw new HttpError(422, 'Configurações inválidas.', v.errors);
-    const { total, intervalMs, amountCents } = v.value;
+    const { total, intervalMs, amountCents, amounts } = v.value;
     const { s } = this.store;
     return this.store.tx(() => {
       if (s.activeJob.get(sub.id)) {
@@ -116,7 +117,7 @@ export class Service {
       const id = randomUUID();
       const t = this.now();
       // A primeira notificação sai logo no próximo ciclo do agendador.
-      s.insertJob.run(id, sub.id, total, intervalMs, amountCents, t, t, t);
+      s.insertJob.run(id, sub.id, total, intervalMs, amountCents, JSON.stringify(amounts), t, t, t);
       return jobView(s.jobById.get(id));
     });
   }

@@ -30,6 +30,20 @@ export const NOTIFICATION = Object.freeze({
   badge: '/icons/badge-96.png',
 });
 
+// Variação de valor: de 2 a 10 valores, sorteados sem repetir o mesmo mais de 3 vezes seguidas.
+export const VARIATION = Object.freeze({ min: 2, max: 10, maxSameInARow: 3 });
+
+/**
+ * Sorteia o próximo valor. last/repeat descrevem a sequência atual (último valor e quantas vezes seguidas saiu).
+ * Retorna { amount, repeat }.
+ */
+export function pickAmount(amounts, last = null, repeat = 0, rand = Math.random) {
+  let pool = amounts;
+  if (repeat >= VARIATION.maxSameInARow && new Set(amounts).size > 1) pool = amounts.filter((a) => a !== last);
+  const amount = pool[Math.floor(rand() * pool.length) % pool.length];
+  return { amount, repeat: amount === last ? repeat + 1 : 1 };
+}
+
 export function notificationBody(amountCents) {
   return `Venda de R$ ${formatBRL(amountCents)} realizada.`;
 }
@@ -98,13 +112,26 @@ export function validateSettings(input, opts = {}) {
     errors.interval = 'O intervalo máximo é 1440 minutos (24 horas).';
   }
 
-  const amountCents = Number(input?.amountCents);
-  if (!Number.isInteger(amountCents) || amountCents < LIMITS.amountMinCents || amountCents > LIMITS.amountMaxCents) {
-    errors.amount = `Informe um valor entre R$ 0,01 e R$ ${formatBRL(LIMITS.amountMaxCents)}.`;
+  const validAmount = (c) => Number.isInteger(c) && c >= LIMITS.amountMinCents && c <= LIMITS.amountMaxCents;
+  const rangeMsg = `entre R$ 0,01 e R$ ${formatBRL(LIMITS.amountMaxCents)}`;
+  let amounts = null;
+  if (Array.isArray(input?.amountsCents)) {
+    amounts = input.amountsCents.map(Number);
+    if (amounts.length < VARIATION.min || amounts.length > VARIATION.max) {
+      errors.amount = `Na variação, informe de ${VARIATION.min} a ${VARIATION.max} valores.`;
+    } else if (!amounts.every(validAmount)) {
+      errors.amount = `Cada valor deve estar ${rangeMsg}.`;
+    } else if (new Set(amounts).size < 2) {
+      errors.amount = 'Na variação, informe pelo menos 2 valores diferentes.';
+    }
+  } else {
+    const amountCents = Number(input?.amountCents);
+    if (!validAmount(amountCents)) errors.amount = `Informe um valor ${rangeMsg}.`;
+    else amounts = [amountCents];
   }
 
   const ok = Object.keys(errors).length === 0;
-  return { ok, errors, value: ok ? { mode, total, intervalMs, amountCents } : null };
+  return { ok, errors, value: ok ? { mode, total, intervalMs, amountCents: amounts[0], amounts } : null };
 }
 
 export function formatSeconds(sec) {

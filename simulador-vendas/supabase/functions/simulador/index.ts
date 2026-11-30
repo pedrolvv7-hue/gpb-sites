@@ -3,7 +3,7 @@
 // rules.js é uma cópia de public/shared/rules.js (gerada por scripts/deploy-supabase.mjs).
 import postgres from 'npm:postgres@3.4.5';
 import webpush from 'npm:web-push@3.6.7';
-import { LIMITS, NOTIFICATION, MODE_MIN_INTERVAL_SEC, notificationBody, validateSettings } from './rules.js';
+import { LIMITS, NOTIFICATION, MODE_MIN_INTERVAL_SEC, notificationBody, validateSettings, pickAmount } from './rules.js';
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const VAPID_PUBLIC = env('VAPID_PUBLIC_KEY');
@@ -54,7 +54,7 @@ function validateSubscription(sub: any) {
   return { endpoint, p256dh, auth };
 }
 
-const JOB_COLS = sql`id, status, total, sent, interval_ms, amount_cents, remaining_ms, failures, last_error,
+const JOB_COLS = sql`id, status, total, sent, interval_ms, amount_cents, amounts, remaining_ms, failures, last_error,
   extract(epoch from next_at)::float8 * 1000 as next_at,
   extract(epoch from created_at)::float8 * 1000 as created_at,
   extract(epoch from updated_at)::float8 * 1000 as updated_at`;
@@ -63,21 +63,21 @@ function jobView(j: any, events: any[] = []) {
   if (!j) return null;
   return {
     id: j.id, status: j.status, total: j.total, sent: j.sent, remaining: j.total - j.sent,
-    intervalMs: j.interval_ms, amountCents: j.amount_cents,
+    intervalMs: j.interval_ms, amountCents: j.amount_cents, amountsCents: j.amounts || [j.amount_cents],
     nextAt: j.next_at == null ? null : Math.round(j.next_at), remainingMs: j.remaining_ms,
     failures: j.failures, lastError: j.last_error, createdAt: Math.round(j.created_at), updatedAt: Math.round(j.updated_at),
     events: events.map((e) => ({ seq: e.seq, amountCents: e.amount_cents, sentAt: Math.round(e.sent_at) })),
   };
 }
 
-function payload(job: { id: string; total: number; amount_cents: number }, seq: number) {
+function payload(job: { id: string; total: number; amount_cents: number }, seq: number, amountCents = job.amount_cents) {
   return JSON.stringify({
     title: NOTIFICATION.title,
-    body: notificationBody(job.amount_cents),
+    body: notificationBody(amountCents),
     icon: NOTIFICATION.icon,
     badge: NOTIFICATION.badge,
     tag: `venda-${job.id}-${seq}`,
-    data: { jobId: job.id, seq, total: job.total, amountCents: job.amount_cents, url: '/' },
+    data: { jobId: job.id, seq, total: job.total, amountCents, url: '/' },
   });
 }
 
@@ -124,7 +124,7 @@ async function dispatch() {
       updated_at = now()
     from n, simulador.subscriptions s
     where j.id = n.id and s.id = j.subscription_id
-    returning j.id, j.subscription_id, j.total, j.sent, j.amount_cents, j.failures, j.interval_ms,
+    returning j.id, j.subscription_id, j.total, j.sent, j.amount_cents, j.amounts, j.last_amount, j.repeat_count, j.failures, j.interval_ms,
       extract(epoch from n.base)::float8 * 1000 as base_ms, n.eff, n.cnt,
       s.endpoint, s.p256dh, s.auth`;
   await Promise.allSettled(due.map((job: any) => runBatch(job)));
@@ -132,6 +132,9 @@ async function dispatch() {
 }
 
 async function runBatch(job: any) {
+  const amounts: number[] = job.amounts?.length ? job.amounts : [job.amount_cents];
+  let last: number | null = job.last_amount;
+  let repeat: number = job.repeat_count || 0;
   try {
     for (let k = 0; k < job.cnt; k++) {
       const wait = job.base_ms + k * job.eff - Date.now();
@@ -139,21 +142,24 @@ async function runBatch(job: any) {
       const [still] = await sql`select status from simulador.jobs where id = ${job.id}`;
       if (still?.status !== 'running') return; // pausado/cancelado durante o lote
       const seq = job.sent + k + 1;
+      const pick = pickAmount(amounts, last, repeat);
       try {
         await webpush.sendNotification(
           { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-          payload(job, seq),
+          payload(job, seq, pick.amount),
           { TTL: Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000))), urgency: 'high' },
         );
       } catch (err) {
         return await handleError(job, err);
       }
       await sql.begin(async (tx: any) => {
-        await tx`update simulador.jobs set sent = ${seq}, failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
-        await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${job.amount_cents}) on conflict do nothing`;
+        await tx`update simulador.jobs set sent = ${seq}, last_amount = ${pick.amount}, repeat_count = ${pick.repeat}, failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
+        await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${pick.amount}) on conflict do nothing`;
         if (seq > HISTORY_KEEP && seq % 20 === 0) await tx`delete from simulador.events where job_id = ${job.id} and seq <= ${seq - HISTORY_KEEP}`;
         if (seq >= job.total) await tx`update simulador.jobs set status = 'done', next_at = null, updated_at = now() where id = ${job.id} and status in ('running','paused')`;
       });
+      last = pick.amount;
+      repeat = pick.repeat;
     }
   } finally {
     await sql`update simulador.jobs set locked_until = null where id = ${job.id}`;
@@ -252,10 +258,10 @@ async function route(req: Request, path: string): Promise<{ status?: number; bod
     if (!sub.active) throw new HttpError(410, 'A inscrição deste aparelho expirou. Ative as notificações novamente.');
     const v = validateSettings({ ...body, mode: 'push' }, { minIntervalSec: PUSH_MIN_INTERVAL_SEC });
     if (!v.ok) throw new HttpError(422, 'Configurações inválidas.', v.errors);
-    const { total, intervalMs, amountCents } = v.value!;
+    const { total, intervalMs, amountCents, amounts } = v.value!;
     try {
-      const [job] = await sql`insert into simulador.jobs (subscription_id, status, total, interval_ms, amount_cents, next_at)
-        values (${sub.id}, 'running', ${total}, ${intervalMs}, ${amountCents}, now()) returning ${JOB_COLS}`;
+      const [job] = await sql`insert into simulador.jobs (subscription_id, status, total, interval_ms, amount_cents, amounts, next_at)
+        values (${sub.id}, 'running', ${total}, ${intervalMs}, ${amountCents}, ${sql.array(amounts, 23)}, now()) returning ${JOB_COLS}`;
       // dispara a primeira imediatamente, sem esperar o próximo ciclo do cron
       dispatchSoon();
       return { status: 201, body: { job: jobView(job) } };

@@ -43,3 +43,31 @@ test('formata durações', () => {
   assert.equal(formatDuration(3 * 3600_000 + 20 * 60_000), '3 h 20 min');
   assert.equal(formatDuration(5 * 86400_000 + 4 * 3600_000), '5 d 4 h');
 });
+
+test('variação de valor: valida a lista e nunca repete mais de 3 vezes seguidas', async () => {
+  const { pickAmount } = await import('../public/shared/rules.js');
+  const base = { mode: 'preview', total: 10, intervalValue: 1, intervalUnit: 'sec' };
+  assert.deepEqual(validateSettings({ ...base, amountsCents: [1990, 4790, 9700] }).value.amounts, [1990, 4790, 9700]);
+  assert.ok(validateSettings({ ...base, amountsCents: [1990] }).errors.amount);
+  assert.ok(validateSettings({ ...base, amountsCents: [1990, 1990] }).errors.amount);
+  assert.ok(validateSettings({ ...base, amountsCents: [1990, 0] }).errors.amount);
+  assert.ok(validateSettings({ ...base, amountsCents: Array.from({ length: 11 }, (_, i) => i + 1) }).errors.amount);
+
+  // Sorteio "viciado" que sempre escolheria o primeiro valor: mesmo assim, no máximo 3 seguidos.
+  let last = null; let repeat = 0; let run = 0; let maxRun = 0; const seen = new Set();
+  for (let i = 0; i < 1000; i++) {
+    const r = pickAmount([100, 200], last, repeat, () => 0);
+    run = r.amount === last ? run + 1 : 1;
+    maxRun = Math.max(maxRun, run);
+    ({ amount: last, repeat } = r);
+    seen.add(last);
+  }
+  assert.equal(maxRun, 3);
+  assert.deepEqual([...seen].sort(), [100, 200]);
+  for (let i = 0; i < 2000; i++) {
+    const r = pickAmount([100, 200, 300], last, repeat);
+    run = r.amount === last ? run + 1 : 1;
+    assert.ok(run <= 3);
+    ({ amount: last, repeat } = r);
+  }
+});

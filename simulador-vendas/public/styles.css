@@ -231,4 +231,10 @@ input:disabled { opacity: .6; }
 .switch small { display: block; color: var(--muted); font-size: .8rem; }
 #soundTestBtn { justify-self: start; }
 
+.vary-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.vary-row { display: flex; gap: 6px; align-items: center; }
+.vary-row .money { flex: 1; min-width: 0; }
+.vary-row .remove { flex: none; width: 40px; min-height: 44px; padding: 0; font-size: 1.2rem; line-height: 1; }
+#addAmountBtn { justify-self: start; }
+
 [hidden] { display: none !important; }

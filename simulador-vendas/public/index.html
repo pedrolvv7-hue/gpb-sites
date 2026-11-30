@@ -49,6 +49,7 @@
           <div class="notif-body" id="previewBody">Venda de R$ 297,00 realizada.</div>
         </div>
       </div>
+      <p class="hint" id="previewVary" hidden></p>
       <p class="hint">A aparência final depende do sistema (Android, iOS, Windows, macOS) e do navegador.</p>
     </section>
 
@@ -71,11 +72,18 @@
             <small class="error" id="err-total"></small>
           </label>
 
-          <label class="field">
+          <label class="field" id="singleAmountField">
             <span class="label">Valor da venda</span>
             <div class="money"><span>R$</span><input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" value="297,00" required></div>
             <small class="error" id="err-amount"></small>
           </label>
+        </div>
+
+        <div class="field">
+          <label class="switch"><input type="checkbox" name="vary" id="vary"><span class="switch-ui" aria-hidden="true"></span><span><b>Variar valor</b><small>Sorteia entre 2 ou mais valores, sem repetir o mesmo mais de 3 vezes seguidas.</small></span></label>
+          <div class="vary-list" id="varyList" hidden></div>
+          <button class="btn ghost small" id="addAmountBtn" type="button" hidden>+ Adicionar valor</button>
+          <small class="error" id="err-amounts"></small>
         </div>
 
         <div class="field">

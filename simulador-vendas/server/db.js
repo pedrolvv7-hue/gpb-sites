@@ -34,6 +34,9 @@ export function openDb(path) {
       sent            INTEGER NOT NULL DEFAULT 0,
       interval_ms     INTEGER NOT NULL,
       amount_cents    INTEGER NOT NULL,
+      amounts         TEXT,
+      last_amount     INTEGER,
+      repeat_count    INTEGER NOT NULL DEFAULT 0,
       next_at         INTEGER,
       remaining_ms    INTEGER,
       failures        INTEGER NOT NULL DEFAULT 0,
@@ -52,6 +55,10 @@ export function openDb(path) {
       PRIMARY KEY (job_id, seq)
     );
   `);
+  // Bancos criados antes da variação de valor
+  for (const col of ['amounts TEXT', 'last_amount INTEGER', 'repeat_count INTEGER NOT NULL DEFAULT 0']) {
+    try { db.exec(`ALTER TABLE jobs ADD COLUMN ${col}`); } catch { /* já existe */ }
+  }
   return new Store(db);
 }
 
@@ -73,12 +80,12 @@ export class Store {
       activeJob: p(`SELECT * FROM jobs WHERE subscription_id = ? AND status IN ${ACTIVE} ORDER BY created_at DESC LIMIT 1`),
       latestJob: p('SELECT * FROM jobs WHERE subscription_id = ? ORDER BY created_at DESC LIMIT 1'),
       jobById: p('SELECT * FROM jobs WHERE id = ?'),
-      insertJob: p(`INSERT INTO jobs (id, subscription_id, status, total, sent, interval_ms, amount_cents, next_at, created_at, updated_at)
-                    VALUES (?, ?, 'running', ?, 0, ?, ?, ?, ?, ?)`),
+      insertJob: p(`INSERT INTO jobs (id, subscription_id, status, total, sent, interval_ms, amount_cents, amounts, next_at, created_at, updated_at)
+                    VALUES (?, ?, 'running', ?, 0, ?, ?, ?, ?, ?, ?)`),
       dueJobs: p(`SELECT j.*, s.endpoint, s.p256dh, s.auth FROM jobs j JOIN subscriptions s ON s.id = j.subscription_id
                   WHERE j.status = 'running' AND j.next_at <= ? AND s.active = 1 ORDER BY j.next_at LIMIT ?`),
       reserve: p("UPDATE jobs SET next_at = ?, updated_at = ? WHERE id = ? AND status = 'running'"),
-      markSent: p('UPDATE jobs SET sent = ?, failures = 0, last_error = NULL, updated_at = ? WHERE id = ?'),
+      markSent: p('UPDATE jobs SET sent = ?, last_amount = ?, repeat_count = ?, failures = 0, last_error = NULL, updated_at = ? WHERE id = ?'),
       markDone: p("UPDATE jobs SET status = 'done', next_at = NULL, updated_at = ? WHERE id = ? AND status IN ('running','paused')"),
       markFailure: p("UPDATE jobs SET failures = failures + 1, last_error = ?, next_at = ?, updated_at = ? WHERE id = ? AND status = 'running'"),
       markFailed: p("UPDATE jobs SET status = 'failed', last_error = ?, next_at = NULL, updated_at = ? WHERE id = ? AND status IN ('running','paused')"),

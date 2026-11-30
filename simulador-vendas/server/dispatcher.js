@@ -1,18 +1,18 @@
 // Agendador: um único laço que, a cada ciclo, busca na fila os envios vencidos.
 // Não cria um temporizador por notificação; 50.000 notificações = 1 linha no banco.
-import { NOTIFICATION, notificationBody } from '../public/shared/rules.js';
+import { NOTIFICATION, notificationBody, pickAmount } from '../public/shared/rules.js';
 import { HISTORY_KEEP } from './db.js';
 
 export const MAX_CONSECUTIVE_FAILURES = 5;
 
-export function buildPayload(job, seq) {
+export function buildPayload(job, seq, amountCents = job.amount_cents) {
   return JSON.stringify({
     title: NOTIFICATION.title,
-    body: notificationBody(job.amount_cents),
+    body: notificationBody(amountCents),
     icon: NOTIFICATION.icon,
     badge: NOTIFICATION.badge,
     tag: `venda-${job.id}-${seq}`,
-    data: { jobId: job.id, seq, total: job.total, amountCents: job.amount_cents, url: '/' },
+    data: { jobId: job.id, seq, total: job.total, amountCents, url: '/' },
   });
 }
 
@@ -64,11 +64,13 @@ export class Dispatcher {
   async dispatch(job, startedAt) {
     const { s } = this.store;
     const seq = job.sent + 1;
+    const amounts = job.amounts ? JSON.parse(job.amounts) : [job.amount_cents];
+    const pick = pickAmount(amounts, job.last_amount, job.repeat_count);
     const ttl = Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000)));
     try {
       await this.send(
         { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-        buildPayload(job, seq),
+        buildPayload(job, seq, pick.amount),
         { TTL: ttl, urgency: 'high' },
       );
     } catch (err) {
@@ -76,8 +78,8 @@ export class Dispatcher {
     }
     const t = this.now();
     this.store.tx(() => {
-      s.markSent.run(seq, t, job.id);
-      s.insertEvent.run(job.id, seq, job.amount_cents, t);
+      s.markSent.run(seq, pick.amount, pick.repeat, t, job.id);
+      s.insertEvent.run(job.id, seq, pick.amount, t);
       if (seq > HISTORY_KEEP) s.trimEvents.run(job.id, seq - HISTORY_KEEP);
       if (seq >= job.total) s.markDone.run(t, job.id);
     });

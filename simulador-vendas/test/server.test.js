@@ -193,3 +193,19 @@ test('API HTTP: fluxo completo', async () => {
     server.close();
   }
 });
+
+test('Web Push com variação de valor', async () => {
+  const sub = newClient();
+  const job = service.createJob(sub, { total: 40, intervalValue: 10, intervalUnit: 'sec', amountsCents: [1990, 4790] });
+  assert.deepEqual(job.amountsCents, [1990, 4790]);
+  for (let i = 0; i < 40; i++) { await dispatcher.tick(); clock.t += 10_000; }
+  assert.equal(sent.length, 40);
+  let run = 0; let prev = null;
+  for (const n of sent) {
+    assert.ok([1990, 4790].includes(n.payload.data.amountCents));
+    assert.match(n.payload.body, /^Venda de R\$ (19,90|47,90) realizada\.$/);
+    run = n.payload.data.amountCents === prev ? run + 1 : 1;
+    assert.ok(run <= 3, 'no máximo 3 iguais seguidos');
+    prev = n.payload.data.amountCents;
+  }
+});

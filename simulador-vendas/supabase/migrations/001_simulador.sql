@@ -87,3 +87,8 @@ select cron.schedule('simulador-dispatch', '5 seconds', 'select simulador.kick()
 alter table simulador.jobs add column if not exists locked_until timestamptz;
 alter table simulador.jobs drop constraint if exists jobs_interval_ms_check;
 alter table simulador.jobs add constraint jobs_interval_ms_check check (interval_ms >= 1);
+
+-- Variação de valor: lista de valores e controle de repetição (no máximo 3 iguais seguidos).
+alter table simulador.jobs add column if not exists amounts int[];
+alter table simulador.jobs add column if not exists last_amount int;
+alter table simulador.jobs add column if not exists repeat_count int not null default 0;

@@ -1,7 +1,7 @@
 import {
   LIMITS, MODE_MIN_INTERVAL_SEC, NOTIFICATION,
   notificationBody, formatBRL, digitsToCents, validateSettings, intervalToMs,
-  formatDuration, formatSeconds,
+  formatDuration, formatSeconds, pickAmount, VARIATION,
 } from './shared/rules.js';
 
 const API = (window.SIMULADOR_CONFIG?.apiBase || '').replace(/\/$/, '');
@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700] };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -100,7 +100,72 @@ function readForm() {
     amountCents: digitsToCents(amountInput.value),
     speed: fd.get('speed'),
     sound: $('sound').checked,
+    vary: $('vary').checked,
+    amountsCents: [...document.querySelectorAll('.vary-amount')].map((el) => digitsToCents(el.value)),
   };
+}
+
+// ---------- variação de valor ----------
+function renderVaryList() {
+  const list = $('varyList');
+  const amounts = settings.amountsCents?.length >= VARIATION.min ? settings.amountsCents : [settings.amountCents || 29700, 49700];
+  list.replaceChildren(...amounts.map((cents, i) => {
+    const row = document.createElement('div');
+    row.className = 'vary-row';
+    row.innerHTML = '<div class="money"><span>R$</span><input class="vary-amount" type="text" inputmode="numeric" autocomplete="off"></div><button type="button" class="btn ghost remove" aria-label="Remover valor">×</button>';
+    const input = row.querySelector('input');
+    input.value = formatBRL(cents);
+    input.setAttribute('aria-label', `Valor ${i + 1}`);
+    const remove = row.querySelector('button');
+    remove.disabled = amounts.length <= VARIATION.min;
+    remove.addEventListener('click', () => {
+      settings = readForm();
+      settings.amountsCents.splice(i, 1);
+      renderVaryList();
+      onFormChange();
+    });
+    return row;
+  }));
+  $('addAmountBtn').disabled = amounts.length >= VARIATION.max;
+}
+
+function applyVaryVisibility() {
+  const on = $('vary').checked;
+  $('varyList').hidden = !on;
+  $('addAmountBtn').hidden = !on;
+  $('singleAmountField').hidden = on;
+}
+
+$('vary').addEventListener('change', () => {
+  if ($('vary').checked) {
+    // Começa com o valor atual + um segundo valor, se ainda não houver lista.
+    const cur = digitsToCents(amountInput.value) || 29700;
+    if (!(settings.amountsCents?.length >= VARIATION.min)) settings.amountsCents = [cur, cur === 49700 ? 29700 : 49700];
+    renderVaryList();
+  }
+  applyVaryVisibility();
+});
+
+$('addAmountBtn').addEventListener('click', () => {
+  settings = readForm();
+  if (settings.amountsCents.length >= VARIATION.max) return;
+  settings.amountsCents.push(0);
+  renderVaryList();
+  onFormChange();
+  const inputs = document.querySelectorAll('.vary-amount');
+  inputs[inputs.length - 1]?.focus();
+});
+
+$('varyList').addEventListener('input', (e) => {
+  const el = e.target.closest('.vary-amount');
+  if (!el) return;
+  el.value = formatBRL(Math.min(digitsToCents(el.value), LIMITS.amountMaxCents * 10));
+  el.setSelectionRange(el.value.length, el.value.length);
+});
+
+function settingsForValidation(s = settings) {
+  const { amountsCents, ...rest } = s;
+  return s.vary ? { ...rest, amountsCents } : rest;
 }
 
 function writeForm(s) {
@@ -112,18 +177,28 @@ function writeForm(s) {
   form.querySelector(`input[name="speed"][value="${s.speed}"]`).checked = true;
   amountInput.value = formatBRL(s.amountCents);
   $('sound').checked = s.sound !== false;
+  $('vary').checked = Boolean(s.vary);
+  renderVaryList();
+  applyVaryVisibility();
 }
 
 function currentValidation() {
-  return validateSettings(settings, { minIntervalSec: minIntervalFor(settings.mode) });
+  return validateSettings(settingsForValidation(), { minIntervalSec: minIntervalFor(settings.mode) });
 }
 
 function showErrors(errors) {
   for (const f of ['total', 'interval', 'amount']) {
-    $(`err-${f}`).textContent = errors[f] || '';
+    const target = f === 'amount' && settings.vary ? 'amounts' : f;
+    $(`err-${target}`).textContent = errors[f] || '';
+    if (f === 'amount') $(`err-${settings.vary ? 'amount' : 'amounts'}`).textContent = '';
     const input = f === 'interval' ? $('intervalValue') : f === 'amount' ? amountInput : $('total');
     input.setAttribute('aria-invalid', errors[f] ? 'true' : 'false');
   }
+  const bad = settings.vary && errors.amount;
+  document.querySelectorAll('.vary-amount').forEach((el) => {
+    const c = digitsToCents(el.value);
+    el.closest('.money').querySelector('input').setAttribute('aria-invalid', bad && (c < LIMITS.amountMinCents || c > LIMITS.amountMaxCents) ? 'true' : 'false');
+  });
 }
 
 function savePrefsForSW() {
@@ -144,7 +219,10 @@ function onFormChange() {
 function renderSettings() {
   const v = currentValidation();
   showErrors(v.errors);
-  $('previewBody').textContent = notificationBody(settings.amountCents || 0);
+  const shown = settings.vary ? settings.amountsCents.filter((c) => c > 0) : [settings.amountCents];
+  $('previewBody').textContent = notificationBody(shown[0] || 0);
+  $('previewVary').hidden = !settings.vary;
+  $('previewVary').textContent = settings.vary ? `Valores sorteados entre: ${shown.map((c) => `R$\u00a0${formatBRL(c)}`).join(' · ')}` : '';
   $('speedField').hidden = settings.mode !== 'preview';
   $('intervalHint').textContent = `Mínimo neste modo: ${formatSeconds(minIntervalFor(settings.mode))}. Máximo: 1440 min.`;
   const minS = minIntervalFor(settings.mode);
@@ -360,6 +438,14 @@ function scheduleLocal() {
   mainTimer = setTimeout(localTick, delay);
 }
 
+function nextAmount() {
+  const amounts = run.amounts?.length ? run.amounts : [run.amountCents];
+  const r = pickAmount(amounts, run.lastAmount ?? null, run.repeat || 0);
+  run.lastAmount = r.amount;
+  run.repeat = r.repeat;
+  return r.amount;
+}
+
 async function localTick() {
   mainTimer = null;
   if (run.status !== 'running') return;
@@ -371,6 +457,8 @@ async function localTick() {
     let due = step === 0 ? MAX_BATCH_PER_TICK : Math.floor((now - run.nextAt) / step) + 1;
     due = Math.max(1, Math.min(due, remaining, MAX_BATCH_PER_TICK));
     const first = run.sent + 1;
+    const picks = [];
+    for (let i = 0; i < due; i++) picks.push(nextAmount());
     run.sent += due;
     const entries = [];
     const showFrom = Math.max(first, run.sent - 4);
@@ -378,23 +466,24 @@ async function localTick() {
       entries.push({ key: `p-${run.startedAt}-sum-${first}`, summary: `+${fmtInt(showFrom - first)} notificações simuladas em lote`, at: now - 1 });
     }
     for (let seq = showFrom; seq <= run.sent; seq++) {
-      entries.push({ key: `p-${run.startedAt}-${seq}`, seq, amountCents: run.amountCents, mode: 'preview', at: now + (seq - showFrom) / 1000 });
+      entries.push({ key: `p-${run.startedAt}-${seq}`, seq, amountCents: picks[seq - first], mode: 'preview', at: now + (seq - showFrom) / 1000 });
     }
     addHistory(entries);
-    showToast(run.amountCents);
+    showToast(picks[picks.length - 1]);
     playSaleSound();
     run.nextAt = step === 0 ? now : run.nextAt + due * step;
     if (run.nextAt < now - step * 5) run.nextAt = now + step; // evita acumular atraso se a aba ficou em segundo plano
   } else {
     // Aparelho: uma notificação por vez, sem rajadas de recuperação.
+    const amount = nextAmount();
     try {
-      await showSystemNotification(run.amountCents, `local-${run.startedAt}-${run.sent + 1}`);
+      await showSystemNotification(amount, `local-${run.startedAt}-${run.sent + 1}`);
     } catch (e) {
       return failRun(e.message);
     }
     if (run.status !== 'running') return; // pausado/cancelado durante o envio
     run.sent += 1;
-    addHistory([{ key: `d-${run.startedAt}-${run.sent}`, seq: run.sent, amountCents: run.amountCents, mode: 'device', at: now }]);
+    addHistory([{ key: `d-${run.startedAt}-${run.sent}`, seq: run.sent, amountCents: amount, mode: 'device', at: now }]);
     playSaleSound();
     run.nextAt = Date.now() + run.intervalMs;
   }
@@ -445,7 +534,7 @@ async function start() {
   settings = readForm();
   const v = currentValidation();
   if (!v.ok) { showErrors(v.errors); return; }
-  const { mode, total, intervalMs, amountCents } = v.value;
+  const { mode, total, intervalMs, amountCents, amounts } = v.value;
   $('runError').hidden = true;
 
   if (mode === 'device' && Notification?.permission !== 'granted') {
@@ -455,7 +544,7 @@ async function start() {
     if (!serverConfig.pushEnabled) return showRunError('O Web Push não está configurado no servidor.');
     if (Notification?.permission !== 'granted') return showRunError('Toque em "Ativar notificações" e permita para usar o Web Push.');
     setBusy(true);
-    const body = { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents };
+    const body = { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents, ...(amounts.length > 1 ? { amountsCents: amounts } : {}) };
     try {
       if (!(await ensurePushRegistration())) throw new Error(`Não foi possível registrar este aparelho no servidor: ${lastRegisterError || 'tente novamente em instantes.'}`);
       let job;
@@ -479,7 +568,7 @@ async function start() {
     return;
   }
 
-  run = { ...idleRun(), mode, status: 'running', total, intervalMs, amountCents, startedAt: Date.now() };
+  run = { ...idleRun(), mode, status: 'running', total, intervalMs, amountCents, amounts, lastAmount: null, repeat: 0, startedAt: Date.now() };
   run.nextAt = Date.now(); // a primeira sai imediatamente
   saveRun(true);
   render();
@@ -551,7 +640,7 @@ function applyServerJob(job) {
   if (!job) return;
   run = {
     mode: 'push', jobId: job.id, status: job.status, total: job.total, sent: job.sent,
-    intervalMs: job.intervalMs, amountCents: job.amountCents,
+    intervalMs: job.intervalMs, amountCents: job.amountCents, amounts: job.amountsCents,
     nextAt: job.nextAt ? job.nextAt - serverOffset : null,
     remainingMs: job.remainingMs, error: job.status === 'failed' ? job.lastError : null,
     warning: job.status === 'running' && job.lastError ? job.lastError : null,
@@ -641,6 +730,14 @@ function renderControls() {
   $('startBtn').disabled = busy || !currentValidation().ok || (settings.mode === 'push' && !serverConfig.pushEnabled);
   for (const id of ['pauseBtn', 'resumeBtn', 'cancelBtn']) $(id).disabled = busy;
   setFormDisabled(active);
+  document.querySelectorAll('#varyList button, #addAmountBtn').forEach((b) => { if (active) b.disabled = true; });
+  if (!active && !$('vary').disabled) { renderVaryControlsState(); }
+}
+
+function renderVaryControlsState() {
+  const n = document.querySelectorAll('.vary-amount').length;
+  document.querySelectorAll('#varyList .remove').forEach((b) => { b.disabled = n <= VARIATION.min; });
+  $('addAmountBtn').disabled = n >= VARIATION.max;
 }
 
 // ---------- permissão, service worker e inscrição de push ----------
@@ -747,7 +844,7 @@ async function disableNotifications() {
 
 async function sendTest() {
   $('testBtn').disabled = true;
-  const amountCents = digitsToCents(amountInput.value) || 29700;
+  const amountCents = (settings.vary ? settings.amountsCents.find((c) => c > 0) : digitsToCents(amountInput.value)) || 29700;
   try {
     if (storage.get(KEYS.token, null) && serverConfig.pushEnabled) {
       await api('/api/test', { method: 'POST', body: { amountCents } });
