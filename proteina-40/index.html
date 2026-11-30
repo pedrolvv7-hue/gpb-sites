@@ -41,7 +41,7 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;font:700 .98rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 14px 30px -14px rgba(30,58,47,.8);-webkit-tap-highlight-color:transparent;text-align:center}
 .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,var(--green) 0%,var(--green-2) 45%,var(--caramel) 100%);background-size:220% 100%;transition:background-position .6s cubic-bezier(.2,.8,.2,1)}
 .btn:hover::before{background-position:100% 0}
-.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
+.hero .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
 @keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
 .btn:hover{transform:translateY(-3px);box-shadow:0 22px 40px -16px rgba(30,58,47,.85)}
 .btn:active{transform:scale(.97)}
@@ -119,8 +119,6 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 /* ---------- Frase que acende ao rolar ---------- */
 .say{padding:110px 0 100px;background:var(--paper)}
 .say p{max-width:980px;margin:0 auto;text-align:center;font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.035em;color:var(--green)}
-.say .w{opacity:.14;transition:opacity .2s}
-.say .w.on{opacity:1}
 .say em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--caramel)}
 
 /* ---------- COMO FUNCIONA (scroll em 3 passos) ---------- */
@@ -217,7 +215,6 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 .bonus-t em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--gold-2);font-size:1.15em}
 .books{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;perspective:900px}
 .book{position:relative;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10% 10% 9%;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--bc,#E8D3A6);background:var(--bg,#2C5444);transform:rotateY(-14deg);transform-origin:left center;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:inset 7px 0 8px -4px rgba(0,0,0,.35),inset -1px 0 0 rgba(255,255,255,.15),3px 0 0 -1px #F4EFE6,5px 1px 0 -1px #DCD3C3,7px 2px 0 -1px #F4EFE6,16px 18px 26px -10px rgba(0,0,0,.55)}
-.book:hover{transform:rotateY(-4deg) translateY(-6px)}
 .book::before{content:"";position:absolute;inset:7px 7px 7px 11px;border:1px solid currentColor;opacity:.35;border-radius:2px;pointer-events:none}
 .book small{font:700 .44rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
 .book svg{width:42%;height:auto;margin:auto 0;opacity:.95}
@@ -242,7 +239,7 @@ h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
 .guar{display:flex;gap:14px;align-items:center;margin-top:22px;padding-top:20px;border-top:1px dashed rgba(30,58,47,.2);font-size:.86rem;line-height:1.45;color:var(--ink-2)}
 .guar strong{color:var(--ink)}
 .seal{position:relative;flex:none;width:76px;height:76px}
-.seal svg{width:100%;height:100%;animation:rot 16s linear infinite}
+.seal svg{width:100%;height:100%}
 @keyframes rot{to{transform:rotate(360deg)}}
 .seal b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--display);font-weight:650;font-size:1.5rem;line-height:.8;color:var(--green)}
 .seal b small{display:block;font:800 .46rem/1 var(--sans);letter-spacing:.12em;margin-top:2px}
@@ -305,8 +302,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 .sticky .btn{width:100%}
 @media(min-width:900px){.sticky{display:none}}
 
-.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
+
 
 /* ---------- Mobile: hero empilhado ---------- */
 @media(max-width:820px){
@@ -406,10 +402,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
   </div>
 </section>
 
-<div class="mq-clip" aria-hidden="true"><div class="mq"><div class="mq-t">
-  <span>Calculadora de proteínas</span><span><em>cardápios</em></span><span>Receitas proteicas</span><span><em>suplementação</em></span><span>Guia de chás</span><span><em>lista de compras</em></span><span>Saúde da mulher 40+</span><span><em>massa muscular</em></span>
-  <span>Calculadora de proteínas</span><span><em>cardápios</em></span><span>Receitas proteicas</span><span><em>suplementação</em></span><span>Guia de chás</span><span><em>lista de compras</em></span><span>Saúde da mulher 40+</span><span><em>massa muscular</em></span>
-</div></div></div>
 
 <!-- ================= 2. O PROBLEMA EM UMA FRASE ================= -->
 <section class="say">
@@ -745,12 +737,6 @@ var CONFIG = {
   gsap.to(".t1",{xPercent:-12,ease:"none",scrollTrigger:heroST});
   gsap.to(".t2",{xPercent:16,ease:"none",scrollTrigger:heroST});
   gsap.to(".device",{yPercent:-10,ease:"none",scrollTrigger:heroST});
-
-  /* Frase acende palavra por palavra */
-  ScrollTrigger.create({trigger:".say",start:"top 75%",end:"bottom 55%",scrub:true,onUpdate:function(s){var n=Math.round(s.progress*words.length);words.forEach(function(w,i){w.classList.toggle("on",i<n)})}});
-
-  /* Palavras gigantes da oferta e do final */
-  $$(".gw2").forEach(function(g,i){gsap.fromTo(g,{xPercent:i%2?-30:-4},{xPercent:i%2?-4:-30,ease:"none",scrollTrigger:{trigger:g.parentNode,start:"top bottom",end:"bottom top",scrub:true}})});
 
   /* Como funciona: 3 passos presos na tela */
   $(".how").classList.add("live");
