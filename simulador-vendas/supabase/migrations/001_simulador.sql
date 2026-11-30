@@ -29,7 +29,7 @@ create table if not exists simulador.jobs (
   status          text not null check (status in ('running','paused','done','cancelled','failed')),
   total           int  not null check (total between 1 and 50000),
   sent            int  not null default 0,
-  interval_ms     int  not null check (interval_ms >= 1),
+  interval_ms     int  not null check (interval_ms >= 0),
   amount_cents    int  not null check (amount_cents between 1 and 100000000),
   next_at         timestamptz,
   remaining_ms    int,
@@ -86,7 +86,7 @@ select cron.schedule('simulador-dispatch', '5 seconds', 'select simulador.kick()
 -- Atualização para quem já tinha a versão anterior (intervalo mínimo de 5 s e sem lotes).
 alter table simulador.jobs add column if not exists locked_until timestamptz;
 alter table simulador.jobs drop constraint if exists jobs_interval_ms_check;
-alter table simulador.jobs add constraint jobs_interval_ms_check check (interval_ms >= 1);
+alter table simulador.jobs add constraint jobs_interval_ms_check check (interval_ms >= 0); -- 0 = instantâneo
 
 -- Variação de valor: lista de valores e controle de repetição (no máximo 3 iguais seguidos).
 alter table simulador.jobs add column if not exists amounts int[];

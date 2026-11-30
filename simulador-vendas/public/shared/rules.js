@@ -98,11 +98,15 @@ export function validateSettings(input, opts = {}) {
     errors.total = `Informe um número inteiro entre 1 e ${LIMITS.totalMax.toLocaleString('pt-BR')}.`;
   }
 
+  // Envio instantâneo: todas as notificações de uma vez (respeitando o ritmo máximo de cada modo).
+  const instant = input?.instant === true;
   const unit = UNITS.includes(input?.intervalUnit) ? input.intervalUnit : null;
   const rawInterval = Number(input?.intervalValue);
   const intervalMs = unit ? intervalToMs(rawInterval, unit) : NaN;
   const minSec = Math.max(MODE_MIN_INTERVAL_SEC[mode] ?? 0.1, Number(opts.minIntervalSec) || 0);
-  if (!unit) {
+  if (instant) {
+    // sem intervalo
+  } else if (!unit) {
     errors.interval = 'Unidade inválida.';
   } else if (!Number.isFinite(rawInterval) || rawInterval <= 0) {
     errors.interval = 'Informe um intervalo maior que zero.';
@@ -131,7 +135,7 @@ export function validateSettings(input, opts = {}) {
   }
 
   const ok = Object.keys(errors).length === 0;
-  return { ok, errors, value: ok ? { mode, total, intervalMs, amountCents: amounts[0], amounts } : null };
+  return { ok, errors, value: ok ? { mode, total, intervalMs: instant ? 0 : intervalMs, instant, amountCents: amounts[0], amounts } : null };
 }
 
 export function formatSeconds(sec) {

@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700] };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -101,6 +101,7 @@ function readForm() {
     speed: fd.get('speed'),
     sound: $('sound').checked,
     vary: $('vary').checked,
+    instant: $('instant').checked,
     amountsCents: [...document.querySelectorAll('.vary-amount')].map((el) => digitsToCents(el.value)),
   };
 }
@@ -178,6 +179,7 @@ function writeForm(s) {
   amountInput.value = formatBRL(s.amountCents);
   $('sound').checked = s.sound !== false;
   $('vary').checked = Boolean(s.vary);
+  $('instant').checked = Boolean(s.instant);
   renderVaryList();
   applyVaryVisibility();
 }
@@ -223,12 +225,19 @@ function renderSettings() {
   $('previewBody').textContent = notificationBody(shown[0] || 0);
   $('previewVary').hidden = !settings.vary;
   $('previewVary').textContent = settings.vary ? `Valores sorteados entre: ${shown.map((c) => `R$\u00a0${formatBRL(c)}`).join(' · ')}` : '';
-  $('speedField').hidden = settings.mode !== 'preview';
   $('intervalHint').textContent = `Mínimo neste modo: ${formatSeconds(minIntervalFor(settings.mode))}. Máximo: 1440 min.`;
   const minS = minIntervalFor(settings.mode);
   $('intervalValue').min = settings.intervalUnit === 'min' ? minS / 60 : settings.intervalUnit === 'ms' ? Math.round(minS * 1000) : minS;
 
-  if (v.ok) {
+  $('intervalField').hidden = settings.instant;
+  $('speedField').hidden = settings.mode !== 'preview' || settings.instant;
+  const pushRate = serverConfig.limits?.maxPushPerSecond || 50;
+  if (v.ok && settings.instant) {
+    const n = v.value.total;
+    $('estimate').textContent = settings.mode === 'push'
+      ? `Envio instantâneo: ${fmtInt(n)} notificaç${n === 1 ? 'ão' : 'ões'} em cerca de ${formatDuration((n / pushRate) * 1000 + 2000)} (o servidor envia até ${pushRate} por segundo).`
+      : `Envio instantâneo: ${fmtInt(n)} notificaç${n === 1 ? 'ão' : 'ões'} de uma vez.`;
+  } else if (v.ok) {
     let duration = (v.value.total - 1) * v.value.intervalMs;
     if (settings.mode === 'preview') duration = Number.isFinite(effectiveSpeed()) ? duration / effectiveSpeed() : 0;
     $('estimate').textContent = settings.mode === 'preview' && !Number.isFinite(effectiveSpeed())
@@ -245,7 +254,10 @@ function renderSettings() {
   } else if (settings.mode === 'push' && isIOS && !isStandalone) {
     warn.hidden = false;
     warn.textContent = 'No iPhone, o Web Push só funciona com o site adicionado à Tela de Início. Veja as instruções no topo da página.';
-  } else if (settings.mode === 'push' && v.ok && v.value.intervalMs < 1000 / (serverConfig.limits?.maxPushPerSecond || 10)) {
+  } else if (settings.instant && settings.mode !== 'preview') {
+    warn.hidden = false;
+    warn.textContent = 'Muitas notificações de uma vez: o iPhone costuma empilhar, agrupar ou descartar parte delas, e pode tocar o som só algumas vezes.';
+  } else if (settings.mode === 'push' && v.ok && v.value.intervalMs < 1000 / (serverConfig.limits?.maxPushPerSecond || 50)) {
     warn.hidden = false;
     warn.textContent = `Intervalo menor que o ritmo máximo do servidor: as notificações vão sair a até ${serverConfig.limits?.maxPushPerSecond || 10} por segundo. O iPhone costuma agrupar ou atrasar notificações muito seguidas.`;
   } else if (settings.mode !== 'preview' && settings.total > 500) {
@@ -544,7 +556,7 @@ async function start() {
     if (!serverConfig.pushEnabled) return showRunError('O Web Push não está configurado no servidor.');
     if (Notification?.permission !== 'granted') return showRunError('Toque em "Ativar notificações" e permita para usar o Web Push.');
     setBusy(true);
-    const body = { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents, ...(amounts.length > 1 ? { amountsCents: amounts } : {}) };
+    const body = { total, intervalValue: settings.intervalValue, intervalUnit: settings.intervalUnit, amountCents, ...(amounts.length > 1 ? { amountsCents: amounts } : {}), ...(settings.instant ? { instant: true } : {}) };
     try {
       if (!(await ensurePushRegistration())) throw new Error(`Não foi possível registrar este aparelho no servidor: ${lastRegisterError || 'tente novamente em instantes.'}`);
       let job;

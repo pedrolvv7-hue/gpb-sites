@@ -12,7 +12,8 @@ const DISPATCH_SECRET = env('DISPATCH_SECRET');
 const PUSH_MIN_INTERVAL_SEC = Math.max(0.01, Number(env('PUSH_MIN_INTERVAL_SEC', '0.01')) || 0.01);
 // Limite de entrega por aparelho: mesmo com intervalo de 10 ms, o servidor espaça os envios
 // para não ser bloqueado pelos serviços de push (Apple, Google). Configurável.
-const MAX_PUSH_PER_SECOND = Math.min(50, Math.max(1, Number(env('MAX_PUSH_PER_SECOND', '10')) || 10));
+const MAX_PUSH_PER_SECOND = Math.min(100, Math.max(1, Number(env('MAX_PUSH_PER_SECOND', '50')) || 50));
+const CONCURRENCY = 10; // envios simultâneos por aparelho
 const SPACING_MS = Math.ceil(1000 / MAX_PUSH_PER_SECOND);
 const MAX_PER_DISPATCH = Math.max(1, Number(env('MAX_SENDS_PER_DISPATCH', '100')) || 100);
 const ALLOWED_ORIGINS = env('ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean);
@@ -132,37 +133,51 @@ async function dispatch() {
 }
 
 async function runBatch(job: any) {
+  // Sorteia os valores do lote antes, mantendo a regra de no máximo 3 iguais seguidos.
   const amounts: number[] = job.amounts?.length ? job.amounts : [job.amount_cents];
   let last: number | null = job.last_amount;
   let repeat: number = job.repeat_count || 0;
+  const picks: number[] = [];
+  for (let k = 0; k < job.cnt; k++) {
+    const p = pickAmount(amounts, last, repeat);
+    picks.push(p.amount); last = p.amount; repeat = p.repeat;
+  }
+  // Os envios saem no horário de cada um, com até CONCURRENCY em andamento ao mesmo tempo
+  // (necessário no modo instantâneo, quando o intervalo é menor que o tempo de resposta da Apple/Google).
+  const inflight = new Set<Promise<void>>();
+  let stop = false;
   try {
-    for (let k = 0; k < job.cnt; k++) {
+    for (let k = 0; k < job.cnt && !stop; k++) {
       const wait = job.base_ms + k * job.eff - Date.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, LOOKAHEAD_MS + 1000)));
-      const [still] = await sql`select status from simulador.jobs where id = ${job.id}`;
-      if (still?.status !== 'running') return; // pausado/cancelado durante o lote
-      const seq = job.sent + k + 1;
-      const pick = pickAmount(amounts, last, repeat);
-      try {
-        await webpush.sendNotification(
-          { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-          payload(job, seq, pick.amount),
-          { TTL: Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000))), urgency: 'high' },
-        );
-      } catch (err) {
-        return await handleError(job, err);
+      if (k % 10 === 0) {
+        const [still] = await sql`select status from simulador.jobs where id = ${job.id}`;
+        if (still?.status !== 'running') break; // pausado/cancelado durante o lote
       }
-      await sql.begin(async (tx: any) => {
-        await tx`update simulador.jobs set sent = ${seq}, last_amount = ${pick.amount}, repeat_count = ${pick.repeat}, failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
-        await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${pick.amount}) on conflict do nothing`;
-        if (seq > HISTORY_KEEP && seq % 20 === 0) await tx`delete from simulador.events where job_id = ${job.id} and seq <= ${seq - HISTORY_KEEP}`;
-        if (seq >= job.total) await tx`update simulador.jobs set status = 'done', next_at = null, updated_at = now() where id = ${job.id} and status in ('running','paused')`;
-      });
-      last = pick.amount;
-      repeat = pick.repeat;
+      while (inflight.size >= CONCURRENCY) await Promise.race(inflight);
+      if (stop) break;
+      const seq = job.sent + k + 1;
+      const amount = picks[k];
+      const p: Promise<void> = webpush.sendNotification(
+        { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
+        payload(job, seq, amount),
+        { TTL: Math.max(60, Math.min(3600, Math.round(job.interval_ms / 1000))), urgency: 'high' },
+      ).then(async () => {
+        await sql.begin(async (tx: any) => {
+          await tx`update simulador.jobs set sent = greatest(sent, ${seq}), failures = 0, last_error = null, updated_at = now() where id = ${job.id}`;
+          await tx`insert into simulador.events (job_id, seq, amount_cents) values (${job.id}, ${seq}, ${amount}) on conflict do nothing`;
+          if (seq > HISTORY_KEEP && seq % 20 === 0) await tx`delete from simulador.events where job_id = ${job.id} and seq <= ${seq - HISTORY_KEEP}`;
+        });
+      }, async (err: any) => {
+        if (!stop) { stop = true; await handleError(job, err); }
+      }).finally(() => { inflight.delete(p); });
+      inflight.add(p);
     }
+    await Promise.allSettled([...inflight]);
+    await sql`update simulador.jobs set status = 'done', next_at = null, updated_at = now()
+      where id = ${job.id} and sent >= total and status in ('running','paused')`;
   } finally {
-    await sql`update simulador.jobs set locked_until = null where id = ${job.id}`;
+    await sql`update simulador.jobs set locked_until = null, last_amount = ${last}, repeat_count = ${repeat} where id = ${job.id}`;
   }
 }
 

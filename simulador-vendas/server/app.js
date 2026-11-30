@@ -90,8 +90,8 @@ export function createApp({ service, sendTest, config }) {
   });
 
   app.post('/api/jobs', auth, (req, res) => {
-    const { total, intervalValue, intervalUnit, amountCents, amountsCents } = req.body || {};
-    res.status(201).json({ job: service.createJob(req.sub, { total, intervalValue, intervalUnit, amountCents, amountsCents }), serverNow: Date.now() });
+    const { total, intervalValue, intervalUnit, amountCents, amountsCents, instant } = req.body || {};
+    res.status(201).json({ job: service.createJob(req.sub, { total, intervalValue, intervalUnit, amountCents, amountsCents, instant }), serverNow: Date.now() });
   });
 
   app.get('/api/jobs/current', auth, (req, res) => {

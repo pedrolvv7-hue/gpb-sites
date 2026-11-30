@@ -87,6 +87,10 @@
         </div>
 
         <div class="field">
+          <label class="switch"><input type="checkbox" name="instant" id="instant"><span class="switch-ui" aria-hidden="true"></span><span><b>Envio instantâneo</b><small>Manda toda a quantidade de uma vez, sem intervalo.</small></span></label>
+        </div>
+
+        <div class="field" id="intervalField">
           <span class="label" id="intervalLabel">Intervalo entre notificações</span>
           <div class="interval">
             <input id="intervalValue" name="intervalValue" type="number" inputmode="decimal" min="0.1" step="any" value="5" aria-labelledby="intervalLabel" required>
@@ -114,7 +118,17 @@
         <div class="field">
           <label class="switch"><input type="checkbox" name="sound" id="sound" checked><span class="switch-ui" aria-hidden="true"></span><span><b>Som de venda</b><small>Toca a cada notificação enquanto o site estiver aberto.</small></span></label>
           <button class="btn ghost small" id="soundTestBtn" type="button">Ouvir som</button>
-          <small class="hint">Nas notificações do sistema (tela inicial e tela bloqueada), o iPhone e o Android usam o som padrão de notificação: os navegadores não permitem som personalizado.</small>
+          <small class="hint">Com o app fechado ou o celular bloqueado, o iPhone toca o <b>som padrão de alerta</b> dele: um site não consegue trocar esse som. Mas você pode colocar este som como alerta padrão do iPhone:</small>
+          <details class="howto">
+            <summary>Usar este som na tela bloqueada do iPhone</summary>
+            <ol>
+              <li><a href="/sounds/venda.mp3" download="som-de-venda.mp3">Baixe o som</a> e salve no app Arquivos.</li>
+              <li>Abra o <b>GarageBand</b> (grátis na App Store), crie um projeto com o <b>Gravador de Áudio</b>, toque no ícone de faixas, depois no ícone de loops → <b>Arquivos</b>, e arraste o som para a faixa.</li>
+              <li>Na lista de projetos, segure o projeto → <b>Compartilhar</b> → <b>Toque</b> → <b>Exportar</b>.</li>
+              <li>Vá em <b>Ajustes → Sons e Tato → Alertas Padrão</b> e escolha o toque criado (iOS 17.2 ou superior).</li>
+            </ol>
+            <small class="hint">Isso troca o som de alerta padrão do iPhone, então outros apps que usam o som padrão também passam a tocar este. Para voltar, escolha o som original ("Rebound") em Alertas Padrão.</small>
+          </details>
         </div>
 
         <p class="estimate" id="estimate"></p>
