@@ -117,7 +117,13 @@
 
         <div class="field">
           <label class="switch"><input type="checkbox" name="sound" id="sound" checked><span class="switch-ui" aria-hidden="true"></span><span><b>Som de venda</b><small>Toca a cada notificação enquanto o site estiver aberto.</small></span></label>
+          <div class="volume-row">
+            <label for="volume" class="label">Volume do som</label>
+            <input type="range" id="volume" name="volume" min="0" max="600" step="10" value="200">
+            <output id="volumeLabel" for="volume">200%</output>
+          </div>
           <button class="btn ghost small" id="soundTestBtn" type="button">Ouvir som</button>
+          <small class="hint">Acima de 100% o som é amplificado. O máximo também depende do volume do celular: suba pelos botões laterais. No iPhone, o som toca mesmo com a chave de silencioso ligada.</small>
           <small class="hint">Com o app fechado ou o celular bloqueado, o iPhone toca o <b>som padrão de alerta</b> dele: um site não consegue trocar esse som. Mas você pode colocar este som como alerta padrão do iPhone:</small>
           <details class="howto">
             <summary>Usar este som na tela bloqueada do iPhone</summary>

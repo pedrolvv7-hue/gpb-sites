@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false, volume: 200 };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -102,6 +102,7 @@ function readForm() {
     sound: $('sound').checked,
     vary: $('vary').checked,
     instant: $('instant').checked,
+    volume: Number($('volume').value) || 200,
     amountsCents: [...document.querySelectorAll('.vary-amount')].map((el) => digitsToCents(el.value)),
   };
 }
@@ -180,6 +181,8 @@ function writeForm(s) {
   $('sound').checked = s.sound !== false;
   $('vary').checked = Boolean(s.vary);
   $('instant').checked = Boolean(s.instant);
+  $('volume').value = s.volume ?? 200;
+  $('volumeLabel').textContent = `${$('volume').value}%`;
   renderVaryList();
   applyVaryVisibility();
 }
@@ -284,7 +287,7 @@ form.addEventListener('submit', (e) => e.preventDefault());
 
 function setFormDisabled(disabled) {
   form.querySelectorAll('input').forEach((el) => {
-    if (el.name === 'speed' || el.name === 'sound') return; // podem mudar durante o envio
+    if (el.name === 'speed' || el.name === 'sound' || el.name === 'volume') return; // podem mudar durante o envio
     el.disabled = disabled;
   });
 }
@@ -349,9 +352,30 @@ $('clearHistoryBtn').addEventListener('click', () => {
 let audioCtx = null;
 let lastSoundAt = 0;
 
+let master = null;
+
+// Cadeia de saída: ganho (até 600%) seguido de um limitador, que deixa o som bem mais alto sem estourar.
+function outputNode() {
+  if (!master) {
+    const gain = audioCtx.createGain();
+    const limiter = audioCtx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.08;
+    gain.connect(limiter).connect(audioCtx.destination);
+    master = gain;
+  }
+  master.gain.value = Math.max(0, Math.min(6, (settings.volume ?? 200) / 100));
+  return master;
+}
+
 function unlockAudio() {
   // iPhone e Android só liberam áudio depois de um toque do usuário.
   try {
+    // Safari 16.4+: toca como mídia (volume de mídia, mesmo com a chave de silencioso ligada).
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     loadSaleSound();
@@ -364,7 +388,7 @@ function bell(t, freq, volume) {
   out.gain.setValueAtTime(0.0001, t);
   out.gain.exponentialRampToValueAtTime(volume, t + 0.004);
   out.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-  out.connect(audioCtx.destination);
+  out.connect(outputNode());
   for (const [ratio, amp] of [[1, 1], [2.32, 0.45], [4.25, 0.22], [6.8, 0.1]]) {
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
@@ -402,13 +426,18 @@ function playSaleSound(force = false) {
   if (saleBuffer) {
     const src = audioCtx.createBufferSource();
     src.buffer = saleBuffer;
-    src.connect(audioCtx.destination);
+    src.connect(outputNode());
     src.start(t);
     return;
   }
   bell(t, 1567.98, 0.28);
   bell(t + 0.12, 2093.0, 0.32);
 }
+
+$('volume').addEventListener('input', () => {
+  $('volumeLabel').textContent = `${$('volume').value}%`;
+});
+$('volume').addEventListener('change', async () => { unlockAudio(); await loadSaleSound(); playSaleSound(true); });
 
 $('soundTestBtn').addEventListener('click', async () => { unlockAudio(); await loadSaleSound(); playSaleSound(true); });
 document.addEventListener('pointerdown', unlockAudio, { once: true });
@@ -519,8 +548,7 @@ async function showSystemNotification(amountCents, tag) {
     tag,
     timestamp: Date.now(),
     data: { url: '/' },
-    // Com o som de venda ligado e a página na tela, só o som da venda toca.
-    silent: settings.sound !== false && !document.hidden,
+    silent: false,
   });
 }
 
@@ -543,6 +571,7 @@ function failRun(message) {
 // ---------- ações ----------
 async function start() {
   unlockAudio();
+  await Promise.race([loadSaleSound(), new Promise((r) => setTimeout(r, 1500))]); // garante o som certo já na 1ª
   settings = readForm();
   const v = currentValidation();
   if (!v.ok) { showErrors(v.errors); return; }

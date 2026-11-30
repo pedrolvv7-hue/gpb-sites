@@ -242,4 +242,8 @@ input:disabled { opacity: .6; }
 .howto ol { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; }
 .howto a { color: var(--green-strong); font-weight: 600; }
 
+.volume-row { display: grid; grid-template-columns: auto 1fr 3.5em; gap: 10px; align-items: center; }
+.volume-row input[type="range"] { width: 100%; accent-color: var(--green); min-height: 32px; }
+.volume-row output { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+
 [hidden] { display: none !important; }
