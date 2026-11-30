@@ -24,7 +24,7 @@ const storage = {
 };
 
 // ---------- estado ----------
-const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false, volume: 200, backgroundSound: true };
+const DEFAULT_SETTINGS = { mode: 'preview', total: 10, intervalValue: 5, intervalUnit: 'sec', amountCents: 29700, speed: '1', sound: true, vary: false, amountsCents: [29700, 49700], instant: false, volume: 200, backgroundTrack: false };
 let settings = { ...DEFAULT_SETTINGS, ...storage.get(KEYS.settings, {}) };
 let serverConfig = { pushEnabled: false, vapidPublicKey: null, limits: { minIntervalSec: { ...MODE_MIN_INTERVAL_SEC } } };
 let run = idleRun();
@@ -103,7 +103,7 @@ function readForm() {
     vary: $('vary').checked,
     instant: $('instant').checked,
     volume: Number($('volume').value) || 200,
-    backgroundSound: $('backgroundSound').checked,
+    backgroundTrack: $('backgroundTrack').checked,
     amountsCents: [...document.querySelectorAll('.vary-amount')].map((el) => digitsToCents(el.value)),
   };
 }
@@ -183,7 +183,7 @@ function writeForm(s) {
   $('vary').checked = Boolean(s.vary);
   $('instant').checked = Boolean(s.instant);
   $('volume').value = s.volume ?? 200;
-  $('backgroundSound').checked = s.backgroundSound !== false;
+  $('backgroundTrack').checked = s.backgroundTrack === true;
   $('volumeLabel').textContent = `${$('volume').value}%`;
   renderVaryList();
   applyVaryVisibility();
@@ -289,7 +289,7 @@ form.addEventListener('submit', (e) => e.preventDefault());
 
 function setFormDisabled(disabled) {
   form.querySelectorAll('input').forEach((el) => {
-    if (el.name === 'speed' || el.name === 'sound' || el.name === 'volume' || el.name === 'backgroundSound') return; // podem mudar durante o envio
+    if (el.name === 'speed' || el.name === 'sound' || el.name === 'volume' || el.name === 'backgroundTrack') return; // podem mudar durante o envio
     el.disabled = disabled;
   });
 }
@@ -425,7 +425,7 @@ async function buildBackgroundTrack({ total, intervalMs, instant }) {
 }
 
 async function startBackgroundSound(job, opts) {
-  if (!settings.sound || !settings.backgroundSound) return;
+  if (!settings.sound || !settings.backgroundTrack) return;
   try {
     const track = await buildBackgroundTrack(opts);
     if (!track) return;
@@ -524,8 +524,9 @@ function loadSaleSound() {
   return saleBufferLoading;
 }
 
-function playSaleSound(force = false) {
-  if (!force && (!settings.sound || document.hidden)) return;
+function playSaleSound(force = false, allowHidden = false) {
+  // allowHidden: som disparado pela chegada de uma notificação; toca enquanto o iPhone mantiver o app vivo.
+  if (!force && (!settings.sound || (document.hidden && !allowHidden))) return;
   const now = performance.now();
   if (!force && now - lastSoundAt < 150) return; // em intervalos de milissegundos, não vira um zumbido
   lastSoundAt = now;
@@ -680,7 +681,7 @@ function failRun(message) {
 
 // ---------- ações ----------
 async function start() {
-  if (settings.mode === 'push' && settings.sound && settings.backgroundSound) unlockBackgroundAudio();
+  if (settings.mode === 'push' && settings.sound && settings.backgroundTrack) unlockBackgroundAudio();
   unlockAudio();
   await Promise.race([loadSaleSound(), new Promise((r) => setTimeout(r, 1500))]); // garante o som certo já na 1ª
   settings = readForm();
@@ -1071,7 +1072,9 @@ $('testBtn').addEventListener('click', sendTest);
 navigator.serviceWorker?.addEventListener('message', (e) => {
   const d = e.data;
   if (d?.type !== 'push-received') return;
-  if (!bgJobId) playSaleSound(); // com a faixa de fundo tocando, o som já sai por ela
+  // Toca no instante em que a notificação chega (sincronizado), sem player na tela bloqueada.
+  // Com a faixa de fundo ligada, o som já sai por ela.
+  if (!bgJobId) playSaleSound(false, true);
   if (d.data?.jobId && d.data.jobId !== 'teste') {
     addHistory([{ key: `s-${d.data.jobId}-${d.data.seq}`, seq: d.data.seq, amountCents: d.data.amountCents, mode: 'push', at: Date.now() }]);
     if (run.mode === 'push' && run.jobId === d.data.jobId) pollServer();

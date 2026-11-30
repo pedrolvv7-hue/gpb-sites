@@ -1,5 +1,5 @@
 // Service worker: cache do app (funciona offline), recebimento de Web Push e cliques.
-const VERSION = 'v1.8.1';
+const VERSION = 'v1.9.0';
 const SHELL_CACHE = `simulador-shell-${VERSION}`;
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/config.js', '/shared/rules.js', '/manifest.webmanifest',
@@ -55,9 +55,10 @@ self.addEventListener('push', (event) => {
   };
   event.waitUntil((async () => {
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Avisa a página primeiro, para o som de venda sair junto com a notificação.
+    for (const c of clients) c.postMessage({ type: 'push-received', data: options.data });
     // Toda mensagem push precisa exibir uma notificação (exigência dos navegadores).
     await self.registration.showNotification(title, options);
-    for (const c of clients) c.postMessage({ type: 'push-received', data: options.data });
   })());
 });
 
