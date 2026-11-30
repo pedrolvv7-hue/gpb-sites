@@ -510,7 +510,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
         <div class="cta-row">
           <a class="btn full" href="#oferta" data-checkout data-cta="offer">Quero acessar agora</a>
         </div>
-        <div class="secure"><span><svg width="14" height="14"><use href="#lock"/></svg>Pagamento seguro</span><span><svg width="14" height="14"><use href="#gift"/></svg>Bônus inclusos</span></div>
+        <div class="secure"><span><svg width="14" height="14"><use href="#lock"/></svg>Atendimento direto no WhatsApp</span><span><svg width="14" height="14"><use href="#gift"/></svg>Bônus inclusos</span></div>
         <div class="guar g-show">
           <div class="seal">
             <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><circle cx="50" cy="50" r="49" fill="#1E3A2F"/><circle cx="50" cy="50" r="31" fill="#F2EBDF"/><text font-size="9.5" font-weight="800" letter-spacing="2.6" fill="#E8D3A6" font-family="Inter Tight,sans-serif"><textPath href="#sc">GARANTIA ✺ GARANTIA ✺ GARANTIA ✺</textPath></text></svg>
@@ -562,7 +562,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
     </div>
     <div class="trust">
       <span class="g-show"><svg width="16" height="16"><use href="#shield"/></svg><span class="g-txt">Garantia de 7 dias</span></span>
-      <span><svg width="16" height="16"><use href="#lock"/></svg>Compra segura</span>
+      <span><svg width="16" height="16"><use href="#lock"/></svg>Atendimento no WhatsApp</span>
       <span><svg width="16" height="16"><use href="#gift"/></svg>Bônus inclusos</span>
     </div>
   </div>
@@ -587,7 +587,12 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
    CONFIGURAÇÃO DA PÁGINA  (edite apenas este bloco)
    ===================================================================== */
 var CONFIG = {
-  // Link de pagamento (Hotmart, Kiwify, Cakto, Eduzz...). Enquanto vazio, os botões levam até a oferta.
+  // WhatsApp para onde TODOS os botões de acesso levam (DDI + DDD + número, só dígitos).
+  // Deixe "" para usar o link de pagamento abaixo.
+  whatsapp: "5521988183838",
+  whatsappMessage: "Olá, Tatiane! Vim pela página e quero acessar o PROTEÍNA 40+.",
+
+  // Link de pagamento (Hotmart, Kiwify, Cakto, Eduzz...). Só é usado se "whatsapp" estiver vazio.
   checkoutUrl: "",
 
   // Preço. Deixe tudo vazio para não exibir valores na página.
@@ -713,10 +718,11 @@ var CONFIG = {
   /* Seta dentro dos botões de compra */
   $$(".btn").forEach(function(b){var a=document.createElement("span");a.className="ba";a.setAttribute("aria-hidden","true");a.innerHTML='<svg width="20" height="20"><use href="#arr-ne"/></svg>';b.appendChild(a)});
 
-  /* Checkout com UTMs */
-  var href="#oferta";
-  if(CONFIG.checkoutUrl){try{var u=new URL(CONFIG.checkoutUrl),q=new URLSearchParams(location.search);["utm_source","utm_medium","utm_campaign","utm_content","utm_term","src","sck","fbclid"].forEach(function(key){if(q.get(key)&&!u.searchParams.has(key))u.searchParams.set(key,q.get(key))});href=u.toString()}catch(e){href=CONFIG.checkoutUrl}}
-  $$("[data-checkout]").forEach(function(a){a.href=href;a.addEventListener("click",function(){if(window.fbq&&CONFIG.checkoutUrl)fbq("track","InitiateCheckout",{content_name:"PROTEINA 40+"})})});
+  /* Destino dos botões: WhatsApp (se configurado) ou checkout com UTMs */
+  var href="#oferta", ext=false;
+  if(CONFIG.whatsapp){href="https://wa.me/"+CONFIG.whatsapp.replace(/\D/g,"")+(CONFIG.whatsappMessage?"?text="+encodeURIComponent(CONFIG.whatsappMessage):"");ext=true}
+  else if(CONFIG.checkoutUrl){ext=true;try{var u=new URL(CONFIG.checkoutUrl),q=new URLSearchParams(location.search);["utm_source","utm_medium","utm_campaign","utm_content","utm_term","src","sck","fbclid"].forEach(function(key){if(q.get(key)&&!u.searchParams.has(key))u.searchParams.set(key,q.get(key))});href=u.toString()}catch(e){href=CONFIG.checkoutUrl}}
+  $$("[data-checkout]").forEach(function(a){a.href=href;if(ext){a.target="_blank";a.rel="noopener"}a.addEventListener("click",function(){if(!window.fbq||!ext)return;if(CONFIG.whatsapp)fbq("track","Contact",{content_name:"PROTEINA 40+"});else fbq("track","InitiateCheckout",{content_name:"PROTEINA 40+"})})});
   if(CONFIG.metaPixelId){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq("init",CONFIG.metaPixelId);fbq("track","PageView")}
 
   /* Revelar ao rolar */
