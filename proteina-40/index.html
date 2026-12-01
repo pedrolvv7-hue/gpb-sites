@@ -3,276 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PROTEÍNA 40+ | Nutrição estratégica para mulheres 40+</title>
-<meta name="description" content="O aplicativo que ajuda a mulher 40+ a descobrir sua meta de proteína, distribuir nas refeições e colocar em prática com cardápios e receitas.">
+<title>PROTEÍNA 40+ | Corpo mais firme começando pelo café da manhã</title>
+<meta name="description" content="Receitas de café da manhã proteico, cardápios prontos e calculadora de proteínas para mulheres 40+. Acesso ao app PROTEÍNA 40+ por R$ 39,00.">
 <meta name="theme-color" content="#F2EBDF">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PROTEÍNA 40+ | Nutrição estratégica para mulheres 40+">
-<meta property="og:description" content="Descubra sua meta de proteína e organize sua alimentação com ferramentas pensadas para a mulher 40+.">
+<meta property="og:title" content="PROTEÍNA 40+ | Corpo mais firme começando pelo café da manhã">
+<meta property="og:description" content="Receitas de café da manhã proteico, cardápios prontos e calculadora de proteínas para mulheres 40+.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#F2EBDF; --cream-2:#E9DFCE; --paper:#FBF7F0;
-  --green:#1E3A2F; --green-2:#2C5444; --sage:#9DB09A; --sage-2:#C9D5C3;
-  --caramel:#B8743F; --caramel-2:#D49A63; --gold-2:#E8D3A6;
+  --green:#1E3A2F; --green-2:#2C5444; --sage:#9DB09A;
+  --caramel:#B8743F; --caramel-2:#D49A63; --cta:#A9622F; --gold-2:#E8D3A6;
   --ink:#1B1F1C; --ink-2:#5A5E58; --line:rgba(30,58,47,.14);
   --display:"Fraunces",Georgia,serif;
   --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --wrap:1180px;
+  --wrap:1120px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;overflow-x:clip}
-body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 p{margin:0 0 .9em}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 18px;position:relative}
-section{position:relative}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+section{position:relative;padding:64px 0}
+@media(min-width:900px){section{padding:96px 0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.disp{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;letter-spacing:-.025em;line-height:.96;color:var(--green);margin:0}
-.groovy{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;letter-spacing:-.02em;color:var(--caramel)}
-.crumb{display:flex;align-items:center;gap:10px;font:700 .68rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--green);white-space:nowrap}
-.crumb span{opacity:.45}
-h2.disp{font-size:clamp(2.5rem,8.4vw,5.2rem)}
+h1,h2,h3{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;letter-spacing:-.025em;color:var(--green);margin:0}
+h2{font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.02}
+h3{font-size:1.3rem;line-height:1.15;letter-spacing:-.015em}
+em.it,h1 em,h2 em{font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--caramel)}
+.kick{display:inline-block;font:700 .7rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--caramel);margin-bottom:14px}
+.lead{font-size:1.08rem;color:var(--ink-2)}
+.center{text-align:center}
+.narrow{max-width:720px;margin-left:auto;margin-right:auto}
 
-/* ---------- Botões ---------- */
-.cta-row{display:flex;align-items:center;gap:10px}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 12px 0 30px;border-radius:999px;background:#A9622F;color:#fff;text-decoration:none;font:800 1.05rem/1.1 var(--sans);letter-spacing:-.01em;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 18px 34px -14px rgba(156,87,38,.85),inset 0 1px 0 rgba(255,255,255,.25);-webkit-tap-highlight-color:transparent;text-align:center}
-.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#C17F45 0%,#A9622F 50%,#8E4E22 100%);background-size:200% 100%;transition:background-position .5s cubic-bezier(.2,.8,.2,1)}
-.btn:hover::before{background-position:100% 0}
-@keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
-.btn:hover{transform:translateY(-3px);box-shadow:0 26px 44px -16px rgba(156,87,38,.9)}
-.btn .ba{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.btn:hover .ba{transform:translateX(3px)}
-.btn:active{transform:scale(.97)}
-.btn.full{flex:1}
-.circ{width:56px;height:56px;flex:none;border-radius:50%;border:1.5px solid var(--green);display:grid;place-items:center;color:var(--green);text-decoration:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
-.circ:hover{transform:rotate(45deg);background:var(--green);color:var(--cream)}
-@media(max-width:420px){.btn{padding:0 10px 0 22px;font-size:.98rem}}
+/* ---------- Botão de compra ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 12px 0 30px;border-radius:999px;background:linear-gradient(110deg,#C17F45 0%,var(--cta) 55%,#8E4E22 100%);color:#fff;text-decoration:none;font:800 1.02rem/1.1 var(--sans);letter-spacing:.02em;text-transform:uppercase;box-shadow:0 18px 34px -14px rgba(156,87,38,.85),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .2s,box-shadow .2s,filter .2s;-webkit-tap-highlight-color:transparent;text-align:center}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 24px 40px -16px rgba(156,87,38,.9)}
+.btn:active{transform:scale(.98)}
+.btn .ba{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.btn.full{width:100%}
+@media(max-width:420px){.btn{padding:0 10px 0 20px;font-size:.95rem}}
+.micro{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:.84rem;font-weight:600;color:var(--ink-2)}
+.micro span{display:inline-flex;align-items:center;gap:6px}
+.micro svg{color:var(--caramel);flex:none}
+.on-dark .micro{color:rgba(242,235,223,.8)}
+.on-dark .micro svg{color:var(--caramel-2)}
 
-/* ---------- Navegação ---------- */
-.nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:18px 0}
+/* ---------- Topo ---------- */
+.nav{position:absolute;top:0;left:0;right:0;z-index:5;padding:16px 0}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between}
 .logo{font:800 1.05rem/1 var(--sans);letter-spacing:-.02em;text-decoration:none;color:var(--green)}
 .logo span{font-weight:400;opacity:.5;margin:0 3px}
-.pill{font:700 .8rem/1 var(--sans);padding:11px 16px;border-radius:999px;background:#A9622F;color:#fff!important;color:var(--cream);text-decoration:none;transition:transform .2s}
-.pill:hover{transform:scale(1.05)}
+.pill{font:700 .8rem/1 var(--sans);padding:11px 15px;border-radius:999px;background:var(--cta);color:#fff;text-decoration:none}
 
-/* ---------- HERO ---------- */
-.hero{min-height:100svh;padding:90px 0 36px;overflow:hidden;display:flex;flex-direction:column}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.6),transparent 70%),radial-gradient(40% 40% at 88% 18%,rgba(212,154,99,.18),transparent 70%),radial-gradient(40% 40% at 8% 82%,rgba(157,176,154,.25),transparent 70%)}
-.hero .wrap{flex:1;display:flex;flex-direction:column;width:100%}
-.stagezone{position:relative;flex:1;min-height:600px;display:flex;align-items:center;justify-content:center}
-.hero-row{position:relative;display:flex;align-items:center;justify-content:center;width:100%;margin-top:-40px}
-.t1w{position:relative;z-index:1}
-.t1{display:block;font-size:clamp(3rem,7.2vw,7.4rem);white-space:nowrap}
-.t2{position:relative;z-index:1;display:block;font-size:clamp(3.4rem,8.8vw,8.8rem);line-height:.8;white-space:nowrap}
-.clip{display:inline-block;overflow:hidden;padding:.06em .03em .12em;vertical-align:bottom}
-.ch{display:inline-block;transform:translateY(110%);animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*55ms + 200ms)}
-@keyframes rise{to{transform:none}}
-.t1w .crumb{position:absolute;left:4px;bottom:100%;margin-bottom:10px}
-.dev-wrap{position:relative;z-index:2;flex:none;margin:0 -10px}
-.device{position:relative;z-index:2;width:240px;height:490px;animation:drop 1.2s .35s cubic-bezier(.2,.9,.25,1.15) both}
-@keyframes drop{from{transform:translateY(-120px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.device .float{width:100%;height:100%;animation:bob 6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(-1deg)}}
-.phone{width:100%;height:100%;border-radius:42px;padding:10px;background:linear-gradient(145deg,#33403A,#0D1411 60%,#26302B);box-shadow:0 50px 80px -30px rgba(30,40,35,.6),0 0 0 1.5px rgba(255,255,255,.06) inset}
-.screen{position:relative;height:100%;border-radius:33px;overflow:hidden;background:linear-gradient(180deg,#FBF7F0,#EEF1E8);padding:40px 16px 16px;font-size:12px}
-.screen::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:76px;height:21px;border-radius:12px;background:#0D1411;z-index:2}
-.s-hi{font-weight:800;font-size:16px;letter-spacing:-.03em;line-height:1.1}
-.s-hi small{display:block;font-weight:500;font-size:11px;color:var(--ink-2);letter-spacing:0;margin-bottom:3px}
-.ring{position:relative;width:136px;height:136px;margin:16px auto 12px}
-.ring svg{transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12}
-.ring .bg{stroke:#DCE4D5}
-.ring .fg{stroke:url(#rg);stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:352;transition:stroke-dashoffset 2.2s cubic-bezier(.2,.8,.2,1)}
-.ring.go .fg{stroke-dashoffset:53}
-.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
-.ring .c b{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:33px;letter-spacing:-.04em;color:var(--green)}
-.ring .c small{display:block;font-size:10px;color:var(--ink-2);margin-top:4px;font-weight:600}
-.meal{display:grid;grid-template-columns:52px 1fr 12px;align-items:center;gap:8px;margin:9px 0;font-weight:600;font-size:11px}
-.meal .bar{height:7px;border-radius:9px;background:#DCE4D5;overflow:hidden}
-.meal .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--green-2),var(--sage),var(--caramel-2));transition:width 1.5s cubic-bezier(.2,.8,.2,1)}
-.meal span:last-child{color:var(--caramel);font-weight:800}
-.ill{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:9px;color:#A0A49D}
-.rain{position:absolute;left:50%;bottom:62%;width:280px;height:330px;transform:translateX(-50%);z-index:1;pointer-events:none}
-.rain i{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);animation:fall var(--t) linear infinite;animation-delay:var(--d);opacity:0}
-.rain i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(60,40,20,.25));animation:spinr var(--t) linear infinite;animation-delay:var(--d)}
-@keyframes fall{0%{transform:translateY(-40px);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translateY(var(--y,300px));opacity:0}}
-@keyframes spinr{to{transform:rotate(var(--r,360deg))}}
-.hero-copy{position:absolute;left:0;bottom:0;z-index:3;max-width:340px;opacity:0;animation:fadeup .9s 1s cubic-bezier(.2,.8,.2,1) forwards}
-.hero-copy p{font-size:.94rem;color:var(--ink-2);margin-bottom:16px}
-.hero-copy p b{color:var(--ink)}
-.hero-side{position:absolute;right:0;bottom:6px;z-index:3;text-align:right;font:600 .78rem/1.5 var(--sans);color:var(--ink-2);opacity:0;animation:fadeup .9s 1.2s forwards}
-.hero-side b{display:block;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:2.4rem;line-height:1;color:var(--green);letter-spacing:-.03em}
-@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+/* ---------- 1. Primeira dobra ---------- */
+.hero{padding:84px 0 56px;background:radial-gradient(60% 60% at 80% 30%,rgba(212,154,99,.16),transparent 70%),radial-gradient(50% 50% at 0% 90%,rgba(157,176,154,.22),transparent 70%),var(--cream)}
+@media(min-width:900px){.hero{padding:120px 0 90px}}
+.hero-grid{display:grid;gap:34px;align-items:center}
+@media(min-width:900px){.hero-grid{grid-template-columns:1.15fr .85fr;gap:50px}}
+.hero h1{font-size:clamp(2.5rem,9.6vw,4.6rem);line-height:.98;margin-bottom:18px}
+.hero .lead{margin-bottom:10px}
+.hero .by{font-size:.95rem;color:var(--ink-2);margin-bottom:22px}
+.hero .by b{color:var(--ink)}
+.price-tag{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px 18px;border-radius:18px;background:var(--paper);border:1px solid var(--line);width:fit-content;max-width:100%}
+.price-tag .lbl{font-size:.82rem;line-height:1.3;color:var(--ink-2);font-weight:600}
+.price-tag .val{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:2.3rem;line-height:1;letter-spacing:-.03em;color:var(--green);white-space:nowrap}
+/* Ilustração do app */
+.device{width:min(250px,64vw);aspect-ratio:240/490;margin:0 auto;transform:rotate(-3deg)}
+.phone{width:100%;height:100%;border-radius:40px;padding:10px;background:linear-gradient(145deg,#33403A,#0D1411 60%,#26302B);box-shadow:0 50px 80px -30px rgba(30,40,35,.6)}
+.screen{position:relative;height:100%;border-radius:31px;overflow:hidden;background:linear-gradient(180deg,#FBF7F0,#EEF1E8);padding:38px 15px 15px;font-size:12px}
+.screen::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:72px;height:20px;border-radius:12px;background:#0D1411}
+.s-hi{font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1.15}
+.s-hi small{display:block;font-weight:500;font-size:11px;color:var(--ink-2);margin-bottom:3px}
+.bf{margin:14px 0 12px;border-radius:16px;padding:14px;background:linear-gradient(150deg,#B8743F,#8E4E22);color:#FBF1E4}
+.bf small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.bf b{display:block;font-family:var(--display);font-weight:650;font-size:17px;line-height:1.1;margin:5px 0 8px}
+.bf span{display:inline-block;font-size:10px;font-weight:700;background:rgba(255,255,255,.2);padding:4px 8px;border-radius:999px}
+.bf svg{float:right;margin:-4px -2px 0 6px;opacity:.9}
+.row{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;margin:9px 0;font-weight:600;font-size:11px}
+.row .bar{height:7px;border-radius:9px;background:#DCE4D5;overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--green-2),var(--sage),var(--caramel-2))}
+.row.hl{color:var(--caramel)}
+.ill{position:absolute;bottom:11px;left:0;right:0;text-align:center;font-size:9px;color:#A0A49D}
 
-/* Faixa */
-.mq-clip{overflow:hidden;padding:20px 0;margin:-20px 0;position:relative;z-index:5}
-.mq{background:var(--green);color:var(--cream);overflow:hidden;padding:14px 0;transform:rotate(-1.6deg) scale(1.04)}
-.mq-t{display:flex;width:max-content;animation:mq 34s linear infinite}
-.mq-t span{display:inline-flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;font:800 1.05rem/1 var(--sans)}
-.mq-t span em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--gold-2);font-size:1.12em}
-.mq-t span::after{content:"✺";color:var(--caramel-2)}
-@keyframes mq{to{transform:translateX(-50%)}}
+/* ---------- 2. Identificação ---------- */
+.pain{background:var(--paper)}
+.pain-list{list-style:none;padding:0;margin:28px 0 26px;display:grid;gap:10px}
+@media(min-width:760px){.pain-list{grid-template-columns:1fr 1fr}}
+.pain-list li{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:var(--cream);border:1px solid var(--line);font-weight:600;line-height:1.4}
+.pain-list li svg{flex:none;color:var(--caramel);margin-top:1px}
+.cost{border-left:3px solid var(--caramel);padding:4px 0 4px 18px;color:var(--ink-2);font-size:1.04rem}
+.cost b{color:var(--ink)}
 
-/* ---------- Frase que acende ao rolar ---------- */
-.say{padding:110px 0 100px;background:var(--paper)}
-.say p{max-width:980px;margin:0 auto;text-align:center;font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.035em;color:var(--green)}
-.say em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--caramel)}
+/* ---------- 3. Café da manhã (destaque) ---------- */
+.bk{background:var(--green);color:var(--cream)}
+.bk h2{color:var(--cream)}
+.bk h2 em{color:var(--caramel-2)}
+.bk .kick{color:var(--caramel-2)}
+.bk .lead{color:rgba(242,235,223,.82)}
+.bk-grid{display:grid;gap:30px;align-items:center}
+@media(min-width:900px){.bk-grid{grid-template-columns:.9fr 1.1fr;gap:60px}}
+.bk-card{border-radius:28px;padding:30px 26px;background:linear-gradient(160deg,#B8743F,#8E4E22);color:#FBF1E4;box-shadow:0 40px 70px -34px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.bk-card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(251,241,228,.3);border-radius:20px;pointer-events:none}
+.bk-card small{font:700 .7rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.bk-card svg{display:block;width:96px;height:96px;margin:22px 0 16px}
+.bk-card b{display:block;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.04;letter-spacing:-.02em}
+.bk-card p{margin:12px 0 0;font-size:.95rem;opacity:.9}
+.ben{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:12px}
+.ben li{display:flex;gap:12px;align-items:flex-start;font-size:1.02rem;line-height:1.4}
+.ben li svg{flex:none;color:var(--caramel-2);margin-top:2px}
+.ben li b{color:#fff}
 
-/* ---------- OFERTA ---------- */
-.offer-sec{padding:90px 0;background:var(--green);color:var(--cream);overflow:hidden}
-.offer-sec .gw2{position:absolute;left:0;top:20px;white-space:nowrap;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(9rem,30vw,26rem);line-height:.8;letter-spacing:-.05em;color:rgba(242,235,223,.05);pointer-events:none}
-.offer-sec .wrap{z-index:1}
-.offer-sec .disp{color:var(--cream)}
-.offer-sec .crumb{color:var(--gold-2)}
-.offer-grid{display:grid;gap:28px;margin-top:30px}
-@media(min-width:980px){.offer-grid{grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}}
-.inc{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-@media(min-width:600px){.inc{grid-template-columns:1fr 1fr}}
-.inc li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:.97rem;line-height:1.3}
-.inc li svg{flex:none;color:var(--caramel-2);margin-top:1px}
-.bonus-t{margin:28px 0 12px;font-weight:800;font-size:1rem}
-.bonus-t em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--gold-2);font-size:1.15em}
-.books{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;perspective:900px}
-.book{position:relative;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10% 10% 9%;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--bc,#E8D3A6);background:var(--bg,#2C5444);transform:rotateY(-14deg);transform-origin:left center;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:inset 7px 0 8px -4px rgba(0,0,0,.35),inset -1px 0 0 rgba(255,255,255,.15),3px 0 0 -1px #F4EFE6,5px 1px 0 -1px #DCD3C3,7px 2px 0 -1px #F4EFE6,16px 18px 26px -10px rgba(0,0,0,.55)}
-.book::before{content:"";position:absolute;inset:7px 7px 7px 11px;border:1px solid currentColor;opacity:.35;border-radius:2px;pointer-events:none}
-.book small{font:700 .44rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
-.book svg{width:42%;height:auto;margin:auto 0;opacity:.95}
-.book strong{font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(.66rem,2.1vw,.92rem);line-height:1.05;letter-spacing:-.01em}
-.book strong em{display:block;font-style:italic;font-weight:500;opacity:.85}
-.book .au{margin-top:6px;font:700 .4rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.65}
+/* ---------- 4. Recursos ---------- */
+.feat-grid{display:grid;gap:12px;margin-top:32px}
+@media(min-width:700px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.feat-grid{grid-template-columns:repeat(3,1fr)}}
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px}
+.feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--cream);color:var(--green);margin-bottom:14px}
+.feat h3{margin-bottom:6px}
+.feat p{margin:0;color:var(--ink-2);font-size:.96rem}
+.feat.star{background:var(--green);border-color:var(--green);color:var(--cream)}
+.feat.star h3{color:var(--cream)}
+.feat.star p{color:rgba(242,235,223,.8)}
+.feat.star .ic{background:var(--caramel);color:#fff}
+.feat .tag{display:inline-block;font:800 .62rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;background:var(--caramel);color:#fff;padding:5px 8px;border-radius:999px;margin-bottom:10px}
+
+/* ---------- 5. Valor ---------- */
+.value{background:var(--paper)}
+.stack{max-width:680px;margin:30px auto 0;background:#fff;border:1px solid var(--line);border-radius:26px;padding:10px 22px 22px;box-shadow:0 30px 60px -40px rgba(30,40,35,.45)}
+.stack ul{list-style:none;padding:0;margin:0}
+.stack li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);font-weight:600;line-height:1.35}
+.stack li span:last-child{font-weight:700;color:var(--ink-2);white-space:nowrap}
+.stack li.hl span:first-child::after{content:"Destaque";margin-left:8px;font:800 .58rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--caramel);color:#fff;padding:4px 7px;border-radius:999px;vertical-align:middle}
+.stack .tot{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px;font-weight:700;color:var(--ink-2)}
+.stack .tot b{font-size:1.15rem;color:var(--ink);white-space:nowrap}
+.today{margin-top:16px;border-radius:20px;padding:22px 20px;background:var(--green);color:var(--cream);text-align:center}
+.today small{display:block;font:700 .72rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--caramel-2)}
+.today .big{display:block;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:clamp(3rem,13vw,4.4rem);line-height:1;letter-spacing:-.04em;margin:8px 0 4px;color:#fff}
+.today .note{font-size:.88rem;color:rgba(242,235,223,.8);margin-bottom:18px}
+.fine{max-width:680px;margin:12px auto 0;font-size:.76rem;color:#8A877F;text-align:center;line-height:1.5}
+
+/* ---------- 6. Bônus ---------- */
+.bonus-grid{display:grid;gap:14px;margin-top:30px}
+@media(min-width:760px){.bonus-grid{grid-template-columns:1fr 1fr}}
+.bonus{display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px}
+.bonus h3{font-size:1.15rem;margin-bottom:4px}
+.bonus p{margin:0;font-size:.93rem;color:var(--ink-2)}
+.book{position:relative;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;padding:12% 10%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:var(--bc);background:var(--bg);box-shadow:inset 6px 0 7px -4px rgba(0,0,0,.35),3px 0 0 -1px #F4EFE6,5px 1px 0 -1px #DCD3C3,10px 12px 18px -8px rgba(0,0,0,.4)}
+.book::before{content:"";position:absolute;inset:5px 5px 5px 8px;border:1px solid currentColor;opacity:.35;border-radius:2px}
+.book svg{width:52%;height:auto;margin-top:18%}
+.book strong{font-family:var(--display);font-weight:600;font-size:.62rem;line-height:1.05}
 .bk1{--bg:#B8743F;--bc:#F7EBDD}.bk2{--bg:#2C5444;--bc:#E8D3A6}.bk3{--bg:#E9DFCE;--bc:#1E3A2F}.bk4{--bg:#9DB09A;--bc:#173027}
-@media(max-width:600px){.books{gap:10px}.book svg{width:46%}}
-.buy{border-radius:30px;padding:30px 22px;background:var(--cream);color:var(--ink);box-shadow:0 40px 70px -30px rgba(0,0,0,.6)}
-@media(min-width:600px){.buy{padding:38px 34px}}
-.buy h3{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0;font-size:clamp(2rem,5vw,2.6rem);line-height:.92;letter-spacing:-.03em;color:var(--green);margin:0 0 18px}
-.buy h3 em{font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;color:var(--caramel)}
-.price{margin-bottom:18px}
-.price span{display:block}
-.price span:empty{display:none}
-.price .from{font-size:.95rem;color:#8E8A80;text-decoration:line-through}
-.price .inst{font-size:.95rem;font-weight:600;color:var(--ink-2)}
-.price .val{font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:clamp(3.2rem,11vw,4.4rem);line-height:1;letter-spacing:-.04em;color:var(--green)}
-.price .cash{font-size:.9rem;color:var(--ink-2);margin-top:4px}
-.secure{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:#7C7A72;font-weight:600}
-.secure span{display:inline-flex;gap:5px;align-items:center}
-.guar{display:flex;gap:14px;align-items:center;margin-top:22px;padding-top:20px;border-top:1px dashed rgba(30,58,47,.2);font-size:.86rem;line-height:1.45;color:var(--ink-2)}
-.guar strong{color:var(--ink)}
-.seal{position:relative;flex:none;width:76px;height:76px}
-.seal svg{width:100%;height:100%}
-@keyframes rot{to{transform:rotate(360deg)}}
-.seal b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--display);font-weight:650;font-size:1.5rem;line-height:.8;color:var(--green)}
-.seal b small{display:block;font:800 .46rem/1 var(--sans);letter-spacing:.12em;margin-top:2px}
 
-/* ---------- AUTORA (compacta) ---------- */
-.author-sec{padding:80px 0}
-.author{display:grid;gap:26px;align-items:center;max-width:920px;margin:0 auto}
-@media(min-width:800px){.author{grid-template-columns:auto 1fr;gap:50px}}
-.av-wrap{position:relative;margin:0 auto}
-.author:not(.has-photo){grid-template-columns:1fr;max-width:760px;text-align:center}
+/* ---------- 7. Autoridade ---------- */
+.auth{background:var(--paper)}
+.author{display:grid;gap:26px;align-items:center;max-width:900px;margin:0 auto}
+@media(min-width:800px){.author.has-photo{grid-template-columns:auto 1fr;gap:50px}}
+.author:not(.has-photo){text-align:center;max-width:760px}
 .author:not(.has-photo) .av-wrap{display:none}
-.author:not(.has-photo) .crumb,.author:not(.has-photo) .creds{justify-content:center}
-.sign{font-family:var(--display);font-style:italic;font-weight:500;font-size:1.5rem;color:var(--caramel);margin:18px 0 0}
-.av{position:relative;width:min(230px,60vw);aspect-ratio:4/5;border-radius:200px 200px 22px 22px;overflow:hidden;background:linear-gradient(170deg,var(--green-2),var(--green));box-shadow:0 30px 50px -26px rgba(30,58,47,.6)}
-.av .mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-style:italic;font-weight:600;font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;font-size:5.5rem;color:var(--caramel-2)}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.av-tag{position:absolute;right:-12px;bottom:20px;z-index:2;background:var(--caramel);color:var(--cream);font-size:.76rem;font-weight:700;padding:8px 13px;border-radius:999px;transform:rotate(-5deg)}
-.author h2{font-size:clamp(2.2rem,6vw,3.4rem);margin:12px 0 14px}
-.author p{color:var(--ink-2);margin-bottom:14px}
-.creds{display:flex;flex-wrap:wrap;gap:7px}
-.creds span{font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--green);color:var(--green)}
+.author:not(.has-photo) .creds{justify-content:center}
+.av-wrap{position:relative;margin:0 auto}
+.av{width:min(230px,60vw);aspect-ratio:4/5;border-radius:200px 200px 22px 22px;overflow:hidden;background:var(--green-2)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av-tag{position:absolute;right:-12px;bottom:20px;background:var(--caramel);color:var(--cream);font-size:.76rem;font-weight:700;padding:8px 13px;border-radius:999px;transform:rotate(-5deg)}
+.author p{color:var(--ink-2)}
+.creds{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.creds span{font-size:.8rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--green);color:var(--green)}
 
-/* ---------- FAQ ---------- */
-.faq-sec{padding:70px 0 80px;background:var(--paper)}
-.faq{max-width:780px;margin:24px auto 0;display:grid;gap:8px}
-.faq details{border-radius:16px;background:var(--cream);border:1px solid var(--line);transition:background .3s}
+/* ---------- 8. Fechamento ---------- */
+.close{background:var(--green);color:var(--cream)}
+.close h2{color:var(--cream)}
+.close h2 em{color:var(--caramel-2)}
+.close .lead{color:rgba(242,235,223,.82)}
+.close-card{max-width:560px;margin:30px auto 0;background:var(--cream);color:var(--ink);border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 40px 70px -30px rgba(0,0,0,.6)}
+.close-card .name{font:800 .78rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--caramel)}
+.close-card .big{display:block;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30;font-size:clamp(3rem,13vw,4.2rem);line-height:1;letter-spacing:-.04em;color:var(--green);margin:10px 0 4px}
+.close-card .note{font-size:.88rem;color:var(--ink-2);margin-bottom:18px}
+.guar{display:flex;gap:14px;align-items:center;text-align:left;margin-top:20px;padding-top:18px;border-top:1px dashed rgba(30,58,47,.2);font-size:.88rem;line-height:1.45;color:var(--ink-2)}
+.guar strong{color:var(--ink)}
+.seal{position:relative;flex:none;width:72px;height:72px}
+.seal svg{width:100%;height:100%}
+.seal b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--display);font-weight:650;font-size:1.45rem;line-height:.8;color:var(--green)}
+.seal b small{display:block;font:800 .44rem/1 var(--sans);letter-spacing:.12em;margin-top:2px}
+
+/* ---------- 9. FAQ ---------- */
+.faq{max-width:780px;margin:28px auto 0;display:grid;gap:8px}
+.faq details{border-radius:16px;background:var(--paper);border:1px solid var(--line)}
 .faq details[open]{background:#EFE5D5}
 .faq details.more{display:none}
 .faq.all details.more{display:block}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 16px 15px 18px;font-weight:700;font-size:.96rem;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 16px 16px 18px;font-weight:700;line-height:1.35;-webkit-tap-highlight-color:transparent}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--green);color:var(--green);font-style:normal;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
-.faq details[open] summary i{transform:rotate(135deg);background:var(--green);color:var(--cream)}
-.faq .a{padding:0 18px 15px;color:var(--ink-2);font-size:.93rem}
+.faq summary i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--green);color:var(--green);font-style:normal;transition:transform .25s,background .25s,color .25s}
+.faq details[open] summary i{transform:rotate(45deg);background:var(--green);color:var(--cream)}
+.faq .a{padding:0 18px 16px;color:var(--ink-2);font-size:.95rem}
 .faq .a p{margin:0}
-.more-btn{display:block;margin:14px auto 0;background:none;border:0;font:700 .9rem var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.faq-sec .head{text-align:center}
-.faq-sec .crumb{justify-content:center}
+.more-btn{display:block;margin:14px auto 0;background:none;border:0;font:700 .92rem var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.faq-cta{text-align:center;margin-top:34px}
 
-/* ---------- FINAL ---------- */
-.final{padding:110px 0 100px;overflow:hidden;text-align:center}
-.final .gw2{position:absolute;left:0;top:50%;margin-top:-.4em;white-space:nowrap;font-family:var(--display);font-weight:650;font-variation-settings:"SOFT" 30,"WONK" 0,"opsz" 144;font-size:clamp(9rem,32vw,28rem);line-height:.8;letter-spacing:-.05em;color:var(--cream-2);pointer-events:none}
-.final .wrap{z-index:1}
-.final h2{max-width:980px;margin:16px auto 20px}
-.final h2 .groovy{display:block;font-size:.72em;margin-top:6px}
-.final p{max-width:520px;margin:0 auto 26px;color:var(--ink-2)}
-.final .cta-row,.final .crumb{justify-content:center}
-.trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:.8rem;font-weight:600;color:var(--ink-2)}
-.trust span{display:inline-flex;gap:6px;align-items:center}
-.trust svg{color:var(--caramel)}
-
-footer{background:var(--green);color:rgba(242,235,223,.6);padding:34px 0 110px;font-size:.8rem;line-height:1.6}
-@media(min-width:900px){footer{padding-bottom:34px}}
+footer{background:var(--green);color:rgba(242,235,223,.62);padding:32px 0 110px;font-size:.8rem;line-height:1.6}
+@media(min-width:900px){footer{padding-bottom:32px}}
 footer .logo{color:var(--cream);display:inline-block;margin-bottom:12px}
-footer a{color:rgba(242,235,223,.8)}
+footer a{color:rgba(242,235,223,.85)}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 
-.sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:14px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(242,235,223,0),rgba(242,235,223,.96) 40%);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+/* Botão fixo no celular */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:12px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(242,235,223,0),rgba(242,235,223,.97) 35%);transform:translateY(110%);transition:transform .3s ease}
 .sticky.show{transform:none}
-.sticky .btn{width:100%}
+.sticky .btn{width:100%;min-height:58px}
 @media(min-width:900px){.sticky{display:none}}
 
-
-
-/* ---------- Mobile: hero empilhado ---------- */
-@media(max-width:820px){
-  .hero{padding:76px 0 26px;min-height:0}
-  .stagezone{min-height:0;display:block}
-  .hero-row{display:flex;flex-direction:column;align-items:stretch;margin-top:0}
-  .t1w{order:1}.t2{order:2}.dev-wrap{order:3}
-  .t1w{display:block;padding-top:34px;z-index:3}
-  .t1w .crumb{bottom:auto;top:0;margin:0}
-  .t1{font-size:17vw}
-  .t2{position:relative;font-size:27vw;line-height:.85;margin-top:-1vw;z-index:0}
-  .dev-wrap{margin:-7vw auto 0;width:196px}
-  .device{width:196px;height:400px}
-  .rain{width:230px;height:260px;bottom:70%}
-  .hero-copy{position:relative;max-width:none;margin-top:28px}
-  .hero-side{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv,.hero-copy,.hero-side,.ch,.device{opacity:1!important;transform:none!important}
-  .say .w{opacity:1}
-  .rain{display:none}
-}
-/* Página sem animações: tudo aparece pronto */
-.ch{transform:none!important;animation:none!important}
-.device,.device .float,.hero-copy,.hero-side{animation:none!important;opacity:1!important;transform:none!important}
-.device .float{transform:rotate(-3deg)!important}
-.ring .fg,.meal .bar i{transition:none!important}
-/* Computador: duas colunas simples (texto à esquerda, app à direita) */
-@media(min-width:821px){
-  .stagezone{display:grid;grid-template-columns:1.15fr .85fr;grid-template-areas:"t1 ph" "t2 ph" "cp ph";align-content:center;column-gap:40px}
-  .hero-row{display:contents}
-  .t1w{grid-area:t1;align-self:end}
-  .t2{grid-area:t2;font-size:clamp(3.4rem,7vw,7rem)!important;margin-top:-.22em!important}
-  .dev-wrap{grid-area:ph;margin:0!important;justify-self:center;align-self:center}
-  .hero-copy{grid-area:cp;position:static!important;max-width:460px;margin-top:26px}
-  .hero-copy p{font-size:1.02rem}
-  .hero-side{display:none}
-}
-/* Celular: título numa linha só, sem nada sobreposto */
-@media(max-width:820px){
-  .hero-row{flex-direction:row!important;flex-wrap:wrap;align-items:baseline!important;gap:0 3vw}
-  .t1w{order:1;padding-top:30px}
-  .t1{font-size:12.4vw!important}
-  .t2{order:2;position:static!important;font-size:13vw!important;margin:0!important;line-height:.9}
-  .dev-wrap{order:3;flex-basis:100%;margin:26px auto 0!important}
-  .device{margin:0 auto}
+/* Ajustes de densidade no celular */
+@media(max-width:699px){
+  .device{width:min(210px,56vw)}
+  .feat{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:16px}
+  .feat .ic{margin:0;grid-row:span 2}
+  .feat .tag{grid-column:2;width:fit-content;margin-bottom:6px}
+  .feat.star .ic{grid-row:span 3}
+  .feat h3{font-size:1.12rem;margin-bottom:3px;align-self:end}
+  .feat p{font-size:.92rem}
+  .stack{padding:4px 16px 16px}
+  .today{padding:20px 14px}
+  .today .btn{padding-left:18px;font-size:.92rem}
 }
 </style>
 </head>
@@ -280,25 +237,18 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C5444"/><stop offset=".55" stop-color="#9DB09A"/><stop offset="1" stop-color="#D49A63"/></linearGradient>
-    <linearGradient id="rg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2C5444"/><stop offset=".5" stop-color="#9DB09A"/><stop offset="1" stop-color="#B8743F"/></linearGradient>
-    <radialGradient id="g-blue" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7C86B8"/><stop offset=".5" stop-color="#36406E"/><stop offset="1" stop-color="#1E2447"/></radialGradient>
-    <linearGradient id="g-alm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D49A63"/><stop offset=".6" stop-color="#9E5E30"/><stop offset="1" stop-color="#6E3E1C"/></linearGradient>
-    <linearGradient id="g-oat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6EAD2"/><stop offset="1" stop-color="#D8C29A"/></linearGradient>
-    <linearGradient id="g-str" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0645A"/><stop offset="1" stop-color="#B8262C"/></linearGradient>
-    <linearGradient id="g-seed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9C08A"/><stop offset="1" stop-color="#5E7A45"/></linearGradient>
-    <symbol id="f-blue" viewBox="0 0 40 40"><circle cx="20" cy="21" r="17" fill="url(#g-blue)"/><path d="M15 6l2.5 3 2.5-3.5 2.5 3.5 2.5-3" fill="none" stroke="#1E2447" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="14" cy="15" rx="4" ry="2.5" fill="#fff" opacity=".35"/></symbol>
-    <symbol id="f-alm" viewBox="0 0 40 40"><path d="M20 2C30 8 34 20 30 30c-3 6-7 8-10 8s-7-2-10-8C6 20 10 8 20 2z" fill="url(#g-alm)"/><path d="M20 7c4 6 5 14 3 24M16 12c1 6 1 12-1 18" fill="none" stroke="#6E3E1C" stroke-width="1" opacity=".5"/></symbol>
-    <symbol id="f-oat" viewBox="0 0 40 40"><path d="M6 20c0-9 7-15 15-15s13 6 13 13c0 9-8 17-16 17S6 29 6 20z" fill="url(#g-oat)"/><path d="M12 22c4-2 10-2 16 1" stroke="#C9AE80" stroke-width="1.2" fill="none" opacity=".7"/></symbol>
-    <symbol id="f-str" viewBox="0 0 40 40"><path d="M20 38C10 30 5 22 6 15c1-5 6-7 14-7s13 2 14 7c1 7-4 15-14 23z" fill="url(#g-str)"/><path d="M12 8c3-4 6-3 8-1 2-2 5-3 8 1-3 2-5 3-8 2-3 1-5 0-8-2z" fill="#4E8A3C"/><g fill="#F7D774" opacity=".9"><circle cx="14" cy="17" r="1"/><circle cx="20" cy="15" r="1"/><circle cx="26" cy="17" r="1"/><circle cx="17" cy="23" r="1"/><circle cx="23" cy="23" r="1"/><circle cx="20" cy="29" r="1"/></g></symbol>
-    <symbol id="f-seed" viewBox="0 0 40 40"><path d="M20 3c8 6 11 16 9 25-1 5-5 9-9 9s-8-4-9-9C9 19 12 9 20 3z" fill="url(#g-seed)"/><path d="M20 8v26" stroke="#4A6236" stroke-width="1" opacity=".5"/></symbol>
     <symbol id="arr-ne" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14"/><path d="M8.5 12h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="gift" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 4 6.5 4.5 7 7c.3 1.4 3 1.5 5 1.5zM12 8.5c2-4.5 5.5-4 5-1.5-.3 1.4-3 1.5-5 1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9zM16 10.5h1.5a2.5 2.5 0 010 5H16M3 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="calc" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 01-18 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="cap" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.7 8.7l4.6 6.6" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="tea" viewBox="0 0 24 24"><path d="M5 9h12v5a5 5 0 01-5 5h-2a5 5 0 01-5-5V9zM17 10.5h1.5a2.5 2.5 0 010 5H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15c2-1 3-3 3-5-2 0-4 2-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></symbol>
   </defs>
 </svg>
@@ -306,141 +256,200 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="#">PROTEÍNA<span>/</span>40+</a>
-    <a class="pill" href="#oferta" data-checkout>Quero acessar</a>
+    <a class="pill" href="#oferta" data-checkout><span data-price-short>R$ 39</span> · Começar</a>
   </div>
 </header>
 
 <main>
-<!-- ================= 1. HERO ================= -->
+<!-- ================= 1. PRIMEIRA DOBRA ================= -->
 <section class="hero" id="topo">
-  <div class="wrap">
-    <div class="stagezone">
-      <h1 class="sr">PROTEÍNA 40+: o app de nutrição da mulher 40+</h1>
-      <div class="hero-row" aria-hidden="true">
-        <span class="t1w"><span class="crumb">Nutrição <span>/</span> Mulher 40+</span><span class="disp t1" data-split>PROTEÍNA</span></span>
-        <div class="dev-wrap">
-                    <div class="device"><div class="float">
-            <div class="phone"><div class="screen">
-              <div class="s-hi"><small>Olá! Acompanhe seu dia</small>Proteína de hoje</div>
-              <div class="ring" id="ring">
-                <svg width="136" height="136" viewBox="0 0 136 136"><circle class="bg" cx="68" cy="68" r="56"/><circle class="fg" cx="68" cy="68" r="56"/></svg>
-                <div class="c"><div><b><span id="cnt">0</span>%</b><small>da meta atingida</small></div></div>
-              </div>
-              <div class="meal"><span>Café</span><span class="bar"><i data-w="90%"></i></span><span>✓</span></div>
-              <div class="meal"><span>Almoço</span><span class="bar"><i data-w="100%"></i></span><span>✓</span></div>
-              <div class="meal"><span>Lanche</span><span class="bar"><i data-w="70%"></i></span><span>✓</span></div>
-              <div class="meal"><span>Jantar</span><span class="bar"><i data-w="30%"></i></span><span></span></div>
-              <div class="ill">Ilustração</div>
-            </div></div>
-          </div></div>
-        </div>
-        <span class="groovy t2" data-split>40+</span>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kick">Para mulheres 40+</span>
+      <h1>Corpo mais firme começando pelo <em>café da manhã!</em></h1>
+      <p class="lead">Descubra como organizar sua ingestão de proteínas depois dos 40 com receitas práticas, cardápios prontos e uma estratégia alimentar que cabe na sua rotina.</p>
+      <p class="by">Tudo reunido no <b>PROTEÍNA&nbsp;40+</b>, o aplicativo criado pela nutricionista Tatiane Viana.</p>
+      <div class="price-tag"><span class="val" data-price>R$ 39,00</span><span class="lbl">acesso completo<br><span data-price-note>pagamento único</span></span></div>
+      <a class="btn" href="#oferta" data-checkout data-cta="hero">Quero começar agora</a>
+      <div class="micro">
+        <span class="g-show"><svg width="16" height="16"><use href="#shield"/></svg><span class="g-txt">Garantia de 7 dias</span></span>
+        <span><svg width="16" height="16"><use href="#phone"/></svg>Acesso pelo celular</span>
+        <span><svg width="16" height="16"><use href="#gift"/></svg>Bônus inclusos</span>
       </div>
-
-      <div class="hero-copy">
-        <p>Depois dos 40, seu corpo pede <b>estratégia, não dieta.</b> O app que calcula sua meta de proteína, mostra como dividir no dia e entrega cardápios e receitas prontos.</p>
-        <div class="cta-row">
-          <a class="btn" href="#oferta" data-checkout data-cta="hero">Quero acessar</a>
-        </div>
-      </div>
-      <div class="hero-side"><b>3</b>passos simples<br>para organizar sua proteína</div>
+    </div>
+    <div aria-hidden="true">
+      <div class="device"><div class="phone"><div class="screen">
+        <div class="s-hi"><small>Bom dia!</small>Seu dia começa aqui</div>
+        <div class="bf"><svg width="34" height="34"><use href="#cup"/></svg><small>Biblioteca</small><b>Cafés da manhã proteicos</b><span>Receitas detalhadas</span></div>
+        <div class="row hl"><span>Café</span><span class="bar"><i style="width:95%"></i></span></div>
+        <div class="row"><span>Almoço</span><span class="bar"><i style="width:80%"></i></span></div>
+        <div class="row"><span>Lanche</span><span class="bar"><i style="width:55%"></i></span></div>
+        <div class="row"><span>Jantar</span><span class="bar"><i style="width:30%"></i></span></div>
+        <div class="ill">Ilustração</div>
+      </div></div></div>
     </div>
   </div>
 </section>
 
-
-<!-- ================= 2. O PROBLEMA EM UMA FRASE ================= -->
-<section class="say">
+<!-- ================= 2. IDENTIFICAÇÃO ================= -->
+<section class="pain">
   <div class="wrap">
-    <p id="say">Depois dos 40, a proteína vira <em>peça-chave</em> para preservar sua massa muscular. Mas quanto comer? Como dividir no dia? O que preparar? O PROTEÍNA&nbsp;40+ <em>responde isso por você.</em></p>
+    <div class="narrow center">
+      <span class="kick">Isso acontece com você?</span>
+      <h2>Você sabe que precisa comer mais proteína. <em>Mas sabe como fazer isso na prática?</em></h2>
+    </div>
+    <ul class="pain-list">
+      <li><svg width="22" height="22"><use href="#x"/></svg>Acorda sem saber o que preparar no café da manhã.</li>
+      <li><svg width="22" height="22"><use href="#x"/></svg>Repete sempre as mesmas refeições.</li>
+      <li><svg width="22" height="22"><use href="#x"/></svg>Não sabe quanto de proteína precisa consumir por dia.</li>
+      <li><svg width="22" height="22"><use href="#x"/></svg>Chega ao fim do dia sem ter conseguido organizar a alimentação.</li>
+      <li><svg width="22" height="22"><use href="#x"/></svg>Quer cuidar da massa muscular, mas não consegue transformar informação em rotina.</li>
+      <li><svg width="22" height="22"><use href="#x"/></svg>Sente fome à noite, depois de um dia de refeições improvisadas.</li>
+    </ul>
+    <p class="cost narrow">Na maioria das vezes, <b>o problema não é falta de força de vontade.</b> É falta de planejamento e de opções práticas. Sem uma estratégia, a proteína fica para depois, as refeições se repetem e o dia termina do mesmo jeito: desorganizado. E cada semana assim é mais uma semana adiando o cuidado com o seu corpo nesta fase.</p>
   </div>
 </section>
 
-<!-- ================= 4. OFERTA ================= -->
-<section class="offer-sec" id="oferta">
-  <div class="wrap">
-    <div class="crumb rv">Sua entrada <span>/</span> Tudo incluso</div>
-    <h2 class="disp rv" style="margin-top:14px">Tudo em <span class="groovy" style="color:var(--caramel-2)">um só app.</span></h2>
-    <div class="offer-grid">
-      <div class="rv">
-        <ul class="inc">
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Calculadora de proteínas e calorias</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Distribuição de proteínas no dia</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Cardápios de 1.400 a 2.300 kcal</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Receitas proteicas</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Guia de suplementação 40+</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Guia de chás</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Lista de compras e substituições</li>
-          <li><svg width="22" height="22"><use href="#ok"/></svg>Saúde da mulher 40+: climatério, menopausa, sono, intestino</li>
-        </ul>
-        <div class="bonus-t">+ 4 <em>bônus</em> de presente</div>
-        <div class="books">
-          <div class="book bk1"><small>Bônus 01</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 23l9 21 9-21"/><path d="M18.5 30.5l8-4M20.5 35.5l7-3.5M29.5 30.5l-9-4.5"/><path d="M13 23a11 11 0 0 1 22 0z"/><path d="M17 15.5a7 7 0 0 1 14 0"/><circle cx="24" cy="7" r="2"/></svg><strong>Sorvetes Proteicos <em>40+</em></strong><span class="au">Tatiane Viana</span></div>
-          <div class="book bk2"><small>Bônus 02</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21h24v7a11 11 0 0 1-11 11h-2a11 11 0 0 1-11-11z"/><path d="M34 24h3a4.5 4.5 0 0 1 0 9h-4"/><path d="M7 43h33"/><path d="M18 8c-2.5 3 2.5 5 0 9M25 6c-2.5 3 2.5 5 0 9"/><path d="M27 30c3-1 5-4 5-7-3 0-6 2-6.5 5"/></svg><strong>Guia de <em>Chás</em></strong><span class="au">Tatiane Viana</span></div>
-          <div class="book bk3"><small>Bônus 03</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="8" width="26" height="34" rx="3"/><path d="M19 8V5h10v3"/><path d="M16 18l2 2 3.5-4M16 27l2 2 3.5-4M16 36l2 2 3.5-4"/><path d="M25 18h7M25 27h7M25 36h5"/></svg><strong>Lista de compras <em>inteligente</em></strong><span class="au">Tatiane Viana</span></div>
-          <div class="book bk4"><small>Bônus 04</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12c-5-3-11-3-16-1v26c5-2 11-2 16 1 5-3 11-3 16-1V11c-5-2-11-2-16 1z"/><path d="M24 12v26"/><path d="M29 22c4-1 6-4 6-8-4 0-7 3-7 7"/></svg><strong>Materiais de <em>apoio</em></strong><span class="au">Tatiane Viana</span></div>
-        </div>
-      </div>
-      <div class="buy rv" style="--d:.12s">
-        <h3>Comece hoje a cuidar <em>da sua nova fase.</em></h3>
-        <div class="price" id="price" hidden><span class="from" id="p-from"></span><span class="inst" id="p-inst"></span><span class="val" id="p-val"></span><span class="cash" id="p-cash"></span></div>
-        <div class="cta-row">
-          <a class="btn full" href="#oferta" data-checkout data-cta="offer">Quero acessar agora</a>
-        </div>
-        <div class="secure"><span><svg width="14" height="14"><use href="#lock"/></svg>Atendimento direto no WhatsApp</span><span><svg width="14" height="14"><use href="#gift"/></svg>Bônus inclusos</span></div>
-        <div class="guar g-show">
-          <div class="seal">
-            <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><circle cx="50" cy="50" r="49" fill="#1E3A2F"/><circle cx="50" cy="50" r="31" fill="#F2EBDF"/><text font-size="9.5" font-weight="800" letter-spacing="2.6" fill="#E8D3A6" font-family="Inter Tight,sans-serif"><textPath href="#sc">GARANTIA ✺ GARANTIA ✺ GARANTIA ✺</textPath></text></svg>
-            <b><span id="g-days">7</span><small>DIAS</small></b>
-          </div>
-          <span><strong>Risco zero para conhecer.</strong> <span id="g-text">Você tem 7 dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições do checkout.</span></span>
-        </div>
-      </div>
+<!-- ================= 3. SOLUÇÃO PRINCIPAL: CAFÉ DA MANHÃ ================= -->
+<section class="bk">
+  <div class="wrap bk-grid">
+    <div class="bk-card">
+      <small>O coração do PROTEÍNA 40+</small>
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h26v8a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 30z"/><path d="M34 25h3a5 5 0 0 1 0 10h-4"/><path d="M5 45h34"/><path d="M15 6c-3 4 3 6 0 11M22 4c-3 4 3 6 0 11M29 6c-3 4 3 6 0 11"/></svg>
+      <b>Biblioteca de cafés da manhã proteicos</b>
+      <p>Receitas detalhadas, práticas e variadas para você começar o dia com proteína.</p>
+    </div>
+    <div>
+      <span class="kick">A solução começa cedo</span>
+      <h2>Seu café da manhã pode ser o começo de uma <em>nova estratégia alimentar.</em></h2>
+      <p class="lead" style="margin-top:16px">A primeira refeição é um ótimo ponto de partida para organizar o consumo de proteínas ao longo do dia. No PROTEÍNA&nbsp;40+, você encontra uma biblioteca de receitas de café da manhã pensadas para facilitar exatamente isso.</p>
+      <ul class="ben">
+        <li><svg width="22" height="22"><use href="#ok"/></svg><span><b>Mais variedade</b> nas suas escolhas, todos os dias.</span></li>
+        <li><svg width="22" height="22"><use href="#ok"/></svg><span><b>Planejamento fácil</b> da primeira refeição, sem pensar do zero.</span></li>
+        <li><svg width="22" height="22"><use href="#ok"/></svg><span><b>Opções para sair da repetição</b> do pão com café de sempre.</span></li>
+        <li><svg width="22" height="22"><use href="#ok"/></svg><span><b>Mais praticidade</b> para uma rotina corrida.</span></li>
+        <li><svg width="22" height="22"><use href="#ok"/></svg><span><b>Ajuda para organizar</b> a ingestão diária de proteínas.</span></li>
+      </ul>
+      <a class="btn" href="#oferta" data-checkout data-cta="breakfast">Quero começar agora</a>
     </div>
   </div>
 </section>
 
-<!-- ================= 5. AUTORA ================= -->
-<section class="author-sec">
+<!-- ================= 4. VALOR DO APLICATIVO ================= -->
+<section>
+  <div class="wrap">
+    <div class="narrow center">
+      <span class="kick">E não para no café</span>
+      <h2>Muito mais do que receitas: <em>sua alimentação organizada em um só lugar.</em></h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#calc"/></svg></div><h3>Calculadora inteligente</h3><p>Entenda suas necessidades de proteínas e calorias sem fazer contas.</p></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#menu"/></svg></div><h3>Cardápios prontos</h3><p>Opções já organizadas de acordo com diferentes necessidades calóricas. É só seguir.</p></div>
+      <div class="feat star"><span class="tag">Destaque</span><div class="ic"><svg width="22" height="22"><use href="#cup"/></svg></div><h3>Cafés da manhã proteicos</h3><p>Receitas práticas e detalhadas para variar sua primeira refeição.</p></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#clock"/></svg></div><h3>Distribuição de proteínas</h3><p>Visualize como dividir o consumo entre as refeições do dia.</p></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#cap"/></svg></div><h3>Guia de suplementação</h3><p>Informações importantes sobre suplementação para mulheres 40+, para escolher com mais consciência.</p></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#tea"/></svg></div><h3>Guia de chás</h3><p>Orientações e opções para incluir na rotina.</p></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22"><use href="#cart"/></svg></div><h3>Lista de compras e substituições</h3><p>Vá ao mercado com planejamento e troque alimentos sem perder a estratégia.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. PERCEPÇÃO DE VALOR ================= -->
+<section class="value" id="oferta">
+  <div class="wrap">
+    <div class="narrow center">
+      <span class="kick">O que você recebe</span>
+      <h2>Tudo isso por <em>menos do que você imagina.</em></h2>
+    </div>
+    <div class="stack">
+      <ul>
+        <li><span>Aplicativo PROTEÍNA 40+ com calculadora</span><span>R$ 79,00</span></li>
+        <li class="hl"><span>Biblioteca de cafés da manhã proteicos</span><span>R$ 39,00</span></li>
+        <li><span>Cardápios organizados</span><span>R$ 49,00</span></li>
+        <li><span>Guia de suplementação e materiais de apoio</span><span>R$ 19,00</span></li>
+        <li><span>Guia de chás</span><span>R$ 17,00</span></li>
+        <li><span>Bônus: Sorvetes Proteicos 40+</span><span>R$ 27,00</span></li>
+        <li><span>Lista de compras inteligente</span><span>R$ 17,00</span></li>
+      </ul>
+      <div class="tot"><span>Valor de referência da composição</span><b>R$ 247,00</b></div>
+      <div class="today">
+        <small>Hoje, acesso ao PROTEÍNA 40+ por apenas</small>
+        <span class="big" data-price>R$ 39,00</span>
+        <div class="note"><span data-price-note>pagamento único</span>, conforme as condições de acesso informadas na compra</div>
+        <a class="btn full" href="#oferta" data-checkout data-cta="offer">Quero começar agora</a>
+      </div>
+    </div>
+    <p class="fine">Os valores acima são referências para mostrar quanto cada entrega representa dentro da oferta. Os itens não são vendidos separadamente.</p>
+  </div>
+</section>
+
+<!-- ================= 6. BÔNUS ================= -->
+<section>
+  <div class="wrap">
+    <div class="narrow center">
+      <span class="kick">Incluídos no seu acesso</span>
+      <h2>E ainda tem mais: <em>presentes para facilitar sua rotina.</em></h2>
+    </div>
+    <div class="bonus-grid">
+      <div class="bonus"><div class="book bk1" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 23l9 21 9-21"/><path d="M13 23a11 11 0 0 1 22 0z"/><path d="M17 15.5a7 7 0 0 1 14 0"/></svg><strong>Sorvetes Proteicos</strong></div><div><h3>E-book Sorvetes Proteicos 40+</h3><p>Receitas para variar a alimentação e aumentar a oferta de proteínas de um jeito leve.</p></div></div>
+      <div class="bonus"><div class="book bk2" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21h24v7a11 11 0 0 1-11 11h-2a11 11 0 0 1-11-11z"/><path d="M34 24h3a4.5 4.5 0 0 1 0 9h-4"/><path d="M18 8c-2.5 3 2.5 5 0 9M25 6c-2.5 3 2.5 5 0 9"/></svg><strong>Guia de Chás</strong></div><div><h3>Guia de Chás</h3><p>Sugestões para incluir chás na rotina com mais conhecimento.</p></div></div>
+      <div class="bonus"><div class="book bk3" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="8" width="26" height="34" rx="3"/><path d="M16 18l2 2 3.5-4M16 27l2 2 3.5-4M16 36l2 2 3.5-4"/><path d="M25 18h7M25 27h7M25 36h5"/></svg><strong>Lista de Compras</strong></div><div><h3>Lista de Compras Inteligente</h3><p>Mercado mais rápido e organizado para montar refeições ricas em proteína.</p></div></div>
+      <div class="bonus"><div class="book bk4" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12c-5-3-11-3-16-1v26c5-2 11-2 16 1 5-3 11-3 16-1V11c-5-2-11-2-16 1z"/><path d="M24 12v26"/></svg><strong>Materiais de Apoio</strong></div><div><h3>Materiais de apoio</h3><p>Conteúdos complementares para manter a alimentação proteica no dia a dia.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. AUTORIDADE ================= -->
+<section class="auth">
   <div class="wrap author">
-    <div class="av-wrap rv">
-      <!-- Sua foto real: salve como img/tatiane-viana.jpg (vertical 4:5). Sem a foto, este bloco fica escondido. -->
+    <div class="av-wrap">
+      <!-- Foto real da Tatiane: salve como img/tatiane-viana.jpg (vertical 4:5). Sem a foto, o bloco fica só com o texto. -->
       <div class="av"><img src="img/tatiane-viana.jpg" alt="Tatiane Viana, nutricionista" onload="this.closest('.author').classList.add('has-photo')" onerror="this.remove()"></div>
       <span class="av-tag" id="crn">Nutricionista</span>
     </div>
-    <div class="rv" style="--d:.12s">
-      <div class="crumb">Quem criou <span>/</span> O app</div>
-      <h2 class="disp">Prazer, sou <span class="groovy">Tatiane Viana.</span></h2>
-      <p>Nutricionista, especialista em comportamento, saúde intestinal e neurociências. Criei o PROTEÍNA 40+ para que a mulher entenda as mudanças do próprio corpo e cuide da alimentação, da massa muscular e da saúde com autonomia e leveza.</p>
+    <div>
+      <span class="kick">Quem criou o app</span>
+      <h2 style="margin-bottom:16px">Por trás do PROTEÍNA 40+, existe <em>conhecimento e propósito.</em></h2>
+      <p>Eu sou a Tatiane Viana, nutricionista, especialista em comportamento, saúde intestinal e neurociências.</p>
+      <p>No consultório, vejo muitas mulheres que sabem que precisam cuidar da alimentação depois dos 40, mas não conseguem levar a informação para o prato. Por isso criei o PROTEÍNA&nbsp;40+: para ajudar você a entender suas necessidades nutricionais e transformar esse conhecimento em escolhas práticas, todos os dias.</p>
       <div class="creds"><span>Gastroenterologia Funcional</span><span>Nutrigenômica</span><span>Neurociências e Comportamento</span></div>
     </div>
   </div>
 </section>
 
-<!-- ================= 6. FAQ ================= -->
-<section class="faq-sec">
+<!-- ================= 8. FECHAMENTO ================= -->
+<section class="close">
   <div class="wrap">
-    <div class="head"><div class="crumb rv">Dúvidas <span>/</span> Respostas</div>
-    <h2 class="disp rv" style="margin-top:14px">Perguntas <span class="groovy">frequentes</span></h2></div>
-    <div class="faq" id="faq"></div>
-    <button class="more-btn" id="more" type="button">Ver mais perguntas</button>
+    <div class="narrow center">
+      <h2>Você pode continuar improvisando suas refeições ou <em>começar a organizar sua alimentação hoje.</em></h2>
+      <p class="lead" style="margin-top:16px">Tenha suas receitas de café da manhã, cardápios, calculadora e materiais de apoio reunidos em um só lugar. Tudo pensado para facilitar sua rotina e ajudar você a cuidar da sua alimentação depois dos 40.</p>
+    </div>
+    <div class="close-card">
+      <span class="name">PROTEÍNA 40+</span>
+      <span class="big" data-price>R$ 39,00</span>
+      <div class="note"><span data-price-note>pagamento único</span></div>
+      <a class="btn full" href="#oferta" data-checkout data-cta="close">Quero meu acesso agora</a>
+      <div class="guar g-show">
+        <div class="seal">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><circle cx="50" cy="50" r="49" fill="#1E3A2F"/><circle cx="50" cy="50" r="31" fill="#F2EBDF"/><text font-size="9.5" font-weight="800" letter-spacing="2.6" fill="#E8D3A6" font-family="Inter Tight,sans-serif"><textPath href="#sc">GARANTIA ✺ GARANTIA ✺ GARANTIA ✺</textPath></text></svg>
+          <b><span id="g-days">7</span><small>DIAS</small></b>
+        </div>
+        <span><strong>Garantia de <span class="g-n">7</span> dias.</strong> Conheça o app com tranquilidade. Se não for para você, solicite o reembolso dentro desse prazo, conforme as condições informadas na compra.</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ================= 7. FINAL ================= -->
-<section class="final">
-  <div class="wrap rv">
-    <div class="crumb">Uma nova fase <span>/</span> Uma nova estratégia</div>
-    <h2 class="disp">Seu corpo mudou de fase. <span class="groovy">Sua alimentação também merece evoluir.</span></h2>
-    <p>Pare de adivinhar quanto comer e o que preparar. Tenha sua meta, seu dia organizado e suas receitas em um só lugar.</p>
-    <div class="cta-row">
-      <a class="btn" href="#oferta" data-checkout data-cta="final">Quero acessar o PROTEÍNA&nbsp;40+</a>
+<!-- ================= 9. PERGUNTAS FREQUENTES ================= -->
+<section>
+  <div class="wrap">
+    <div class="narrow center">
+      <span class="kick">Dúvidas</span>
+      <h2>Perguntas <em>frequentes</em></h2>
     </div>
-    <div class="trust">
-      <span class="g-show"><svg width="16" height="16"><use href="#shield"/></svg><span class="g-txt">Garantia de 7 dias</span></span>
-      <span><svg width="16" height="16"><use href="#lock"/></svg>Atendimento no WhatsApp</span>
-      <span><svg width="16" height="16"><use href="#gift"/></svg>Bônus inclusos</span>
-    </div>
+    <div class="faq" id="faq"></div>
+    <button class="more-btn" id="more" type="button">Ver mais perguntas</button>
+    <div class="faq-cta"><a class="btn" href="#oferta" data-checkout data-cta="faq">Quero meu acesso agora</a></div>
   </div>
 </section>
 </main>
@@ -449,38 +458,35 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
   <div class="wrap">
     <span class="logo">PROTEÍNA<span>/</span>40+</span>
     <div class="links" id="links"></div>
-    <p>O PROTEÍNA 40+ é um produto digital educativo e de organização alimentar. Não substitui consulta, diagnóstico ou acompanhamento individual com nutricionista ou médico. Gestantes, lactantes e pessoas com doenças renais, hepáticas ou outras condições clínicas devem buscar orientação antes de alterar a alimentação ou iniciar suplementos. Resultados variam de pessoa para pessoa.</p>
+    <p>O PROTEÍNA 40+ é um produto digital educativo e de organização alimentar. Não substitui consulta, diagnóstico ou acompanhamento individual com nutricionista ou médico. Gestantes, lactantes e pessoas com doenças renais, hepáticas ou outras condições clínicas devem buscar orientação antes de alterar a alimentação ou iniciar suplementos. Os resultados variam de pessoa para pessoa e dependem de fatores como rotina, sono e atividade física.</p>
     <p style="margin:0">© <span id="yr"></span> Tatiane Viana · PROTEÍNA 40+</p>
   </div>
 </footer>
 
-<div class="sticky" id="sticky"><a class="btn" href="#oferta" data-checkout data-cta="sticky">Quero acessar o PROTEÍNA&nbsp;40+</a></div>
+<div class="sticky" id="sticky"><a class="btn" href="#oferta" data-checkout data-cta="sticky">Quero começar · <span data-price-short>R$ 39</span></a></div>
 
 <script>
 /* =====================================================================
    CONFIGURAÇÃO DA PÁGINA  (edite apenas este bloco)
    ===================================================================== */
 var CONFIG = {
-  // WhatsApp para onde TODOS os botões de acesso levam (DDI + DDD + número, só dígitos).
+  // WhatsApp para onde TODOS os botões de compra levam (DDI + DDD + número, só dígitos).
   // Deixe "" para usar o link de pagamento abaixo.
   whatsapp: "5521988183838",
-  whatsappMessage: "Olá, Tatiane! Vim pela página e quero acessar o PROTEÍNA 40+.",
+  whatsappMessage: "Olá, Tatiane! Vim pela página e quero meu acesso ao PROTEÍNA 40+ por R$ 39,00.",
 
   // Link de pagamento (Hotmart, Kiwify, Cakto, Eduzz...). Só é usado se "whatsapp" estiver vazio.
   checkoutUrl: "",
 
-  // Preço. Deixe tudo vazio para não exibir valores na página.
-  price: {
-    from: "",          // ex.: "De R$ 297,00"  (use apenas se esse preço anterior for real)
-    installments: "",  // ex.: "12x de"
-    value: "",         // ex.: "R$ 19,70"
-    cash: ""           // ex.: "ou R$ 197,00 à vista"
-  },
+  // Preço mostrado na página (topo, oferta, fechamento e botão fixo).
+  price: "R$ 39,00",
+  priceShort: "R$ 39",
+  priceNote: "pagamento único",
 
-  // Garantia EXATAMENTE como configurada na plataforma de pagamento (em dias). 0 esconde.
+  // Garantia em dias, como configurada na venda. 0 esconde.
   guaranteeDays: 7,
 
-  // Registro profissional. ex.: "Nutricionista · CRN-0 00000"
+  // Registro profissional exibido na foto. ex.: "Nutricionista · CRN-0 00000"
   crnLine: "Nutricionista",
 
   // Links do rodapé (deixe "" para esconder)
@@ -493,111 +499,72 @@ var CONFIG = {
   metaPixelId: "",
 
   // Respostas que dependem das condições reais do produto. Revise cada uma.
-  // Vazio = texto neutro que remete ao checkout.
   faq: {
-    access: "Após a confirmação do pagamento, você recebe no e-mail cadastrado na compra as instruções e o link para acessar o aplicativo.",
-    mobile: "Sim. O PROTEÍNA 40+ pode ser utilizado pelo celular, de onde você estiver.",
-    install: "",       // ex.: "Não. Funciona direto no navegador, e você pode adicionar um atalho na tela inicial."
-    duration: "",      // ex.: "O acesso é vitalício."
+    access: "Após a confirmação do pagamento, você recebe as instruções e o link para acessar o aplicativo.",
+    mobile: "Sim. O PROTEÍNA 40+ pode ser usado pelo celular, de onde você estiver.",
+    duration: "",   // ex.: "O acesso é vitalício."
     bonus: "Os bônus ficam disponíveis junto com o seu acesso, logo após a confirmação do pagamento."
   }
 };
 
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
-  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Título gigante: letra por letra */
-  var k=0;
-  $$("[data-split]").forEach(function(el){
-    var t=el.textContent; el.textContent="";
-    var clip=document.createElement("span"); clip.className="clip";
-    t.split("").forEach(function(c){var s=document.createElement("span");s.className="ch";s.style.setProperty("--i",k++);s.textContent=c;clip.appendChild(s)});
-    el.appendChild(clip);
-  });
+  /* Preço em todos os pontos */
+  $$("[data-price]").forEach(function(e){e.textContent=CONFIG.price});
+  $$("[data-price-short]").forEach(function(e){e.textContent=CONFIG.priceShort});
+  $$("[data-price-note]").forEach(function(e){e.textContent=CONFIG.priceNote});
 
-  /* Tela do app (estado final, sem animação) */
-  $("#ring").classList.add("go");
-  $$("#topo .meal .bar i").forEach(function(b){b.style.width=b.dataset.w});
-  $("#cnt").textContent="85";
-
-  /* Frase: separa palavras para acender ao rolar */
-  (function(){
-    var i=0;
-    function wrap(node){
-      [].slice.call(node.childNodes).forEach(function(n){
-        if(n.nodeType===3){
-          var f=document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function(t){
-            if(!t)return;
-            if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
-            var s=document.createElement("span");s.className="w";s.textContent=t;f.appendChild(s);
-          });
-          n.parentNode.replaceChild(f,n);
-        } else if(n.nodeType===1) wrap(n);
-      });
-    }
-    wrap($("#say"));
-  })();
-  var words=$$("#say .w");
-
-  /* FAQ (6 visíveis + "ver mais") */
-  var gd=CONFIG.guaranteeDays, neutral="Essa informação está descrita na página de pagamento, antes da finalização da compra.";
+  /* Perguntas frequentes */
+  var gd=CONFIG.guaranteeDays, neutral="Essa informação é apresentada no momento da compra.";
   [
-    ["O que é o PROTEÍNA 40+?","Um aplicativo criado pela nutricionista Tatiane Viana para a mulher 40+ calcular a meta de proteína, distribuir nas refeições e organizar a alimentação com cardápios, receitas, guias e conteúdos educativos."],
+    ["O que é o PROTEÍNA 40+?","É um aplicativo de nutrição para mulheres acima dos 40 anos, criado pela nutricionista Tatiane Viana. Ele reúne uma biblioteca de cafés da manhã proteicos, calculadora de proteínas e calorias, cardápios prontos, distribuição de proteínas ao longo do dia, guias de suplementação e de chás, lista de compras e conteúdos sobre a saúde da mulher 40+."],
     ["Como faço para acessar?",CONFIG.faq.access||neutral],
-    ["O acesso é pelo celular?",CONFIG.faq.mobile||neutral],
-    ["O acesso é vitalício ou por assinatura?",CONFIG.faq.duration||neutral],
+    ["Funciona pelo celular?",CONFIG.faq.mobile||neutral],
+    ["O aplicativo mostra receitas?","Sim. A biblioteca de cafés da manhã proteicos traz receitas detalhadas para variar a sua primeira refeição. Os cardápios das demais refeições são entregues prontos, como sugestões organizadas."],
+    ["Os cardápios já estão prontos?","Sim. Os cardápios são entregues prontos e organizados em diferentes faixas calóricas, de 1.400 a 2.300 kcal."],
+    ["Preciso saber calcular proteínas?","Não. A calculadora estima suas necessidades de proteínas e calorias a partir dos seus dados e do seu objetivo, e o app mostra como distribuir a proteína ao longo do dia. São estimativas educativas, que não substituem uma avaliação individual."],
     ["Como recebo os bônus?",CONFIG.faq.bonus||neutral],
-    ["Posso pedir reembolso?",gd?"Sim. Você pode solicitar o reembolso em até "+gd+" dias após a compra, conforme as condições informadas no checkout.":neutral],
-    ["Preciso ter mais de 40 anos?","Não. Os conteúdos foram pensados para a mulher 40+, mas as ferramentas podem ser úteis em outras fases. Gestantes, lactantes e pessoas com doenças renais ou outras condições clínicas devem buscar orientação individual antes de alterar o consumo de proteínas."],
-    ["Preciso instalar algum aplicativo?",CONFIG.faq.install||"As instruções enviadas após a compra explicam o passo a passo para começar a usar."],
-    ["Como funciona a calculadora?","Você informa seus dados e seu objetivo, e a calculadora estima suas necessidades energéticas e sua meta diária de proteínas. São estimativas educativas, que não substituem uma avaliação individual."],
-    ["Os cardápios têm calorias diferentes?","Sim. Estão organizados em faixas de 1.400 a 2.300 kcal, com opções de refeições."],
-    ["Posso substituir os alimentos?","Sim. O app traz uma lista de substituições para você variar as refeições e adaptar o cardápio à sua rotina."],
-    ["O app orienta sobre suplementos?","Sim, de forma educativa: principais suplementos, características, aplicações e uso responsável. Antes de iniciar qualquer suplemento, converse com seu nutricionista ou médico."]
+    ["Qual é o valor?","O acesso ao PROTEÍNA 40+ custa "+CONFIG.price+", em "+CONFIG.priceNote+", conforme as condições de acesso informadas no momento da compra."],
+    ["Posso pedir reembolso?",gd?"Sim. Você pode solicitar o reembolso em até "+gd+" dias após a compra, conforme as condições informadas no momento da compra.":neutral],
+    ["O acesso é vitalício?",CONFIG.faq.duration||neutral],
+    ["Preciso ter mais de 40 anos?","Não. O conteúdo foi pensado para a mulher 40+, mas as ferramentas podem ser úteis em outras fases. Gestantes, lactantes e pessoas com doenças renais ou outras condições clínicas devem buscar orientação individual antes de mudar o consumo de proteínas."],
+    ["O app orienta sobre suplementos?","Sim, de forma educativa. Antes de iniciar qualquer suplemento, principalmente se você usa medicamentos, converse com seu nutricionista ou médico."]
   ].forEach(function(f,i){
-    var d=document.createElement("details"); if(i>5)d.className="more";
+    var d=document.createElement("details"); if(i>8)d.className="more";
     d.innerHTML='<summary><span></span><i aria-hidden="true">+</i></summary><div class="a"><p></p></div>';
     d.querySelector("summary span").textContent=f[0];d.querySelector(".a p").textContent=f[1];
     $("#faq").appendChild(d);
   });
-  $("#more").onclick=function(){$("#faq").classList.add("all");this.remove();if(window.ScrollTrigger)ScrollTrigger.refresh()};
+  $("#more").onclick=function(){$("#faq").classList.add("all");this.remove()};
 
-  /* Garantia, preço, rodapé */
+  /* Garantia */
   if(gd){
     $$(".g-txt").forEach(function(e){e.textContent="Garantia de "+gd+" dias"});
+    $$(".g-n").forEach(function(e){e.textContent=gd});
     $("#g-days").textContent=gd;
-    $("#g-text").textContent="Você tem "+gd+" dias após a compra para conhecer o app. Se não for para você, solicite o reembolso conforme as condições do checkout.";
   } else $$(".g-show").forEach(function(e){e.style.display="none"});
-  var p=CONFIG.price;
-  if(p.value){$("#price").hidden=false;$("#p-from").textContent=p.from;$("#p-inst").textContent=p.installments;$("#p-val").textContent=p.value;$("#p-cash").textContent=p.cash;}
+
+  /* Rodapé */
   $("#crn").textContent=CONFIG.crnLine;$("#yr").textContent=new Date().getFullYear();
   [["Política de privacidade",CONFIG.privacyUrl],["Termos de uso",CONFIG.termsUrl],["Instagram",CONFIG.instagramUrl]].forEach(function(l){if(l[1]){var a=document.createElement("a");a.href=l[1];a.textContent=l[0];a.target="_blank";a.rel="noopener";$("#links").appendChild(a)}});
   if(CONFIG.supportEmail){var m=document.createElement("a");m.href="mailto:"+CONFIG.supportEmail;m.textContent="Suporte: "+CONFIG.supportEmail;$("#links").appendChild(m)}
 
-  /* Seta dentro dos botões de compra */
+  /* Seta dentro dos botões */
   $$(".btn").forEach(function(b){var a=document.createElement("span");a.className="ba";a.setAttribute("aria-hidden","true");a.innerHTML='<svg width="20" height="20"><use href="#arr-ne"/></svg>';b.appendChild(a)});
 
-  /* Destino dos botões: WhatsApp (se configurado) ou checkout com UTMs */
+  /* Destino de TODOS os botões de compra: WhatsApp (se configurado) ou checkout com UTMs */
   var href="#oferta", ext=false;
   if(CONFIG.whatsapp){href="https://wa.me/"+CONFIG.whatsapp.replace(/\D/g,"")+(CONFIG.whatsappMessage?"?text="+encodeURIComponent(CONFIG.whatsappMessage):"");ext=true}
   else if(CONFIG.checkoutUrl){ext=true;try{var u=new URL(CONFIG.checkoutUrl),q=new URLSearchParams(location.search);["utm_source","utm_medium","utm_campaign","utm_content","utm_term","src","sck","fbclid"].forEach(function(key){if(q.get(key)&&!u.searchParams.has(key))u.searchParams.set(key,q.get(key))});href=u.toString()}catch(e){href=CONFIG.checkoutUrl}}
-  $$("[data-checkout]").forEach(function(a){a.href=href;if(ext){a.target="_blank";a.rel="noopener"}a.addEventListener("click",function(){if(!window.fbq||!ext)return;if(CONFIG.whatsapp)fbq("track","Contact",{content_name:"PROTEINA 40+"});else fbq("track","InitiateCheckout",{content_name:"PROTEINA 40+"})})});
+  $$("[data-checkout]").forEach(function(a){a.href=href;if(ext){a.target="_blank";a.rel="noopener"}a.addEventListener("click",function(){if(!window.fbq||!ext)return;if(CONFIG.whatsapp)fbq("track","Contact",{content_name:"PROTEINA 40+",value:39,currency:"BRL"});else fbq("track","InitiateCheckout",{content_name:"PROTEINA 40+",value:39,currency:"BRL"})})});
   if(CONFIG.metaPixelId){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq("init",CONFIG.metaPixelId);fbq("track","PageView")}
 
-  /* Revelar ao rolar */
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});
-    $$(".rv").forEach(function(el){io.observe(el)});
-  } else $$(".rv").forEach(function(el){el.classList.add("in")});
-
-  /* CTA fixo (some na oferta, no final e durante os 3 passos) */
-  var st=$("#sticky"),hero=$(".hero"),off=$("#oferta"),fin=$(".final");
-  function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}
-  function sc(){var past=scrollY>hero.offsetHeight-80;st.classList.toggle("show",past&&!(inView(off)||inView(fin)))}
+  /* Botão fixo no celular: aparece depois do topo e some nas áreas que já têm botão de preço */
+  var st=$("#sticky"),hero=$(".hero"),hide=[$(".value"),$(".close")];
+  function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight*.85&&r.bottom>innerHeight*.15}
+  function sc(){st.classList.toggle("show",scrollY>hero.offsetHeight-60&&!hide.some(inView))}
   addEventListener("scroll",sc,{passive:true});sc();
-
 })();
 </script>
 </body>
