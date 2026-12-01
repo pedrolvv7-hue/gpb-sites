@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O Código High Ticket no WhatsApp</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --ink:#14211c; --muted:#5b6b64; --line:#dfe6e2;
+  --green:#0f5c45; --green-d:#0a3d2e; --green-l:#e7f3ee;
+  --gold:#c9a24a; --gold-l:#f7efdc; --bubble:#dcf8c6; --paper:#fbfaf7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:"Inter",sans-serif;color:var(--ink);font-size:10.8pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;background:var(--paper);position:relative;overflow:hidden;page-break-after:always;padding:20mm 18mm 18mm;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4mm;margin-bottom:8mm}
+.top b{color:var(--green);font-weight:700}
+.foot{margin-top:auto;padding-top:5mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.kicker{display:inline-block;font-size:8.5pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2mm}
+h1{font-family:"Inter Display","Inter",sans-serif;font-weight:800;font-size:25pt;line-height:1.1;color:var(--green-d);letter-spacing:-.01em;margin-bottom:5mm}
+h3{font-size:10.5pt;font-weight:700;color:var(--green-d);margin:5mm 0 2mm}
+p{margin-bottom:3mm}
+.lead{font-size:11.5pt;color:#2b3a34}
+.when{background:var(--green-l);border-left:3px solid var(--green);padding:3mm 4mm;border-radius:0 6px 6px 0;margin-bottom:4mm;font-size:10pt}
+.when b{color:var(--green)}
+.msg{position:relative;background:var(--bubble);border-radius:10px 10px 10px 2px;padding:4mm 5mm;margin:2mm 0 5mm;font-size:10.8pt;box-shadow:0 1px 0 rgba(0,0,0,.08);max-width:96%}
+.msg .lbl{display:block;font-size:7.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:1.2mm}
+.msg .ph{background:rgba(15,92,69,.12);color:var(--green-d);border-radius:3px;padding:0 2px;font-weight:600}
+.client{background:#fff;border:1px solid var(--line);border-radius:10px 10px 2px 10px;padding:3mm 4mm;margin:2mm 0 3mm auto;max-width:80%;font-style:italic;font-size:10pt}
+.client b{font-style:normal;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:1mm}
+.note{background:var(--gold-l);border-radius:6px;padding:3mm 4mm;margin:2mm 0 4mm;font-size:9.8pt}
+.note b{color:#8a6a1f}
+table{width:100%;border-collapse:collapse;margin:3mm 0 5mm;font-size:9.8pt}
+th{background:var(--green);color:#fff;text-align:left;padding:2.6mm 3.5mm;font-size:8.5pt;letter-spacing:.06em;text-transform:uppercase}
+td{padding:2.6mm 3.5mm;border-bottom:1px solid var(--line);vertical-align:top;background:#fff}
+td.s{font-weight:700;color:var(--green);white-space:nowrap;width:24mm}
+.obj td:first-child{font-weight:600;width:44mm}
+.case{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4mm 5mm 1mm;margin-bottom:4mm}
+.case h2{font-size:11.5pt;font-weight:800;color:var(--green-d);margin-bottom:2mm;display:flex;justify-content:space-between;gap:4mm}
+.case h2 span{color:var(--gold);white-space:nowrap}
+.case .msg{margin:1.5mm 0 2.5mm;font-size:9.6pt;padding:2.8mm 4mm}
+.case .client{font-size:9.5pt;padding:2.4mm 3.5mm;margin:1.5mm 0 2mm auto}
+.case p{font-size:9.6pt;margin-bottom:2mm}
+.next{font-size:9.4pt;color:var(--green);font-weight:600}
+.dense .case{padding:3mm 4.5mm .5mm;margin-bottom:3mm}.dense .case p,.dense .case .msg{font-size:9.2pt;line-height:1.42}.dense .case .client{font-size:9.1pt}.dense h1{margin-bottom:3mm}.dense .top{margin-bottom:5mm}.dense .case h2{font-size:10.8pt;margin-bottom:1.5mm}.dense .case .msg{margin:1mm 0 2mm;padding:2.4mm 3.6mm}.dense .case .client{margin:1mm 0 1.5mm auto;padding:2mm 3.2mm}.dense .case p{margin-bottom:1.5mm}.dense .foot{padding-top:2mm}
+/* cover */
+.cover{background:var(--green-d);color:#fff;padding:0}
+.cover .inner{padding:26mm 20mm;height:100%;display:flex;flex-direction:column;position:relative;z-index:2}
+.cover .tag{font-size:9pt;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.cover h1{color:#fff;font-size:46pt;line-height:1.02;margin:16mm 0 8mm;letter-spacing:-.02em}
+.cover h1 em{font-style:normal;color:var(--gold)}
+.cover .sub{font-size:16pt;line-height:1.35;color:#d7e8e0;max-width:140mm;font-weight:500}
+.cover .chat{margin-top:20mm;display:flex;flex-direction:column;gap:4mm;max-width:130mm}
+.cover .b1{align-self:flex-start;background:#fff;color:var(--ink);border-radius:12px 12px 12px 3px;padding:4mm 5mm;font-size:11pt}
+.cover .b2{align-self:flex-end;background:var(--bubble);color:var(--ink);border-radius:12px 12px 3px 12px;padding:4mm 5mm;font-size:11pt}
+.cover .b2 small{display:block;text-align:right;font-size:8pt;color:#4fa3e0;margin-top:1mm}
+.cover .bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.18);padding-top:6mm;font-size:9pt;color:#a9c7ba;letter-spacing:.06em}
+.cover .big{position:absolute;right:-30mm;top:60mm;font-family:"Inter Display";font-weight:900;font-size:360pt;line-height:1;color:rgba(255,255,255,.04);z-index:1}
+.cover .ring{position:absolute;width:150mm;height:150mm;border:1px solid rgba(201,162,74,.25);border-radius:50%;right:-50mm;bottom:-40mm;z-index:1}
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<section class="page cover">
+  <div class="big">7</div><div class="ring"></div>
+  <div class="inner">
+    <div class="tag">Ebook · Vendas pelo WhatsApp</div>
+    <h1>O Código <em>High Ticket</em> no WhatsApp</h1>
+    <p class="sub">7 Scripts Copia e Cola para Fechar Vendas Acima de R$ 5 Mil</p>
+    <div class="chat">
+      <div class="b1">Quanto custa o projeto?</div>
+      <div class="b2">O investimento é de R$ [valor], com [condições]. Inclui [entrega 1], [entrega 2] e [entrega 3]. Qual ponto você gostaria de revisar comigo?<small>✓✓</small></div>
+    </div>
+    <div class="bottom"><span>Da primeira mensagem ao fechamento</span><span>10 páginas · 7 scripts · 5 exemplos</span></div>
+  </div>
+</section>
+
+<!-- P1 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 1 de 10</b></div>
+  <span class="kicker">Introdução</span>
+  <h1>Como usar este ebook</h1>
+  <p class="lead">Uma venda de R$ 5 mil ou mais pelo WhatsApp começa com uma pergunta simples: o cliente entende por que vale a pena resolver esse problema agora? Se ele ainda está descobrindo o que precisa, envie uma pergunta. Se já sabe o que quer, dê uma resposta objetiva. Se já avaliou a proposta, facilite a decisão.</p>
+  <p>Os sete scripts acompanham essas etapas, da primeira mensagem até o fechamento. Substitua os trechos entre colchetes por informações reais e escolha o script de acordo com a última mensagem do cliente.</p>
+  <table>
+    <tr><th>Se o cliente…</th><th>Use</th></tr>
+    <tr><td>Ainda não falou com você</td><td class="s">Script 1</td></tr>
+    <tr><td>Contou que tem um problema</td><td class="s">Script 2</td></tr>
+    <tr><td>Disse o que quer conquistar</td><td class="s">Script 3</td></tr>
+    <tr><td>Quer entender sua solução</td><td class="s">Script 4</td></tr>
+    <tr><td>Perguntou o preço</td><td class="s">Script 5</td></tr>
+    <tr><td>Disse que está caro ou que precisa pensar</td><td class="s">Script 6</td></tr>
+    <tr><td>Parou de responder ou está pronto para avançar</td><td class="s">Script 7</td></tr>
+  </table>
+  <div class="note">Comece com mensagens curtas e espere a resposta antes de avançar. Quando houver interesse em fechar, deixe o escopo, o valor, as condições de pagamento e o prazo por escrito.</div>
+  <p style="font-size:9.4pt;color:var(--muted)">Os exemplos das páginas 9 e 10 são simulações de situações comuns de negociação. Os valores são ilustrativos.</p>
+  <div class="foot"><span>Introdução</span><span>01</span></div>
+</section>
+
+<!-- P2 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 2 de 10</b></div>
+  <span class="kicker">Script 1</span>
+  <h1>Abra a conversa com um motivo</h1>
+  <div class="when"><b>Quando usar:</b> no primeiro contato com alguém que pediu informações ou com uma empresa que você pesquisou.</div>
+  <div class="msg"><span class="lbl">Para alguém que pediu informações</span>Oi, <span class="ph">[nome]</span>! Aqui é <span class="ph">[seu nome]</span>, da <span class="ph">[empresa]</span>. Vi que você pediu informações sobre <span class="ph">[serviço]</span>. Pra eu te orientar, você já tem <span class="ph">[algo relevante para o projeto]</span> ou está começando do zero?</div>
+  <div class="msg"><span class="lbl">Para um primeiro contato com uma empresa</span>Oi, <span class="ph">[nome]</span>! Aqui é <span class="ph">[seu nome]</span>. Vi que vocês <span class="ph">[observação verificável]</span>. Eu trabalho com <span class="ph">[o que você entrega]</span> para <span class="ph">[tipo de negócio]</span>. Hoje, como vocês lidam com <span class="ph">[situação específica]</span>?</div>
+  <div class="note"><b>Na prática:</b> se uma clínica orienta no Instagram que os horários devem ser consultados pelo WhatsApp, você pode perguntar como a equipe organiza esses pedidos. A observação é pública. A forma como a operação funciona é algo que a clínica pode explicar.</div>
+  <h3>Se a pessoa responder “Sobre o que seria?”, esclareça em uma frase.</h3>
+  <div class="msg">Eu desenvolvo <span class="ph">[solução]</span> para ajudar <span class="ph">[tipo de cliente]</span> a <span class="ph">[resultado que a solução busca]</span>. Te chamei porque vi <span class="ph">[observação]</span> e queria entender se isso é uma prioridade pra vocês hoje.</div>
+  <div class="foot"><span>Script 1 · Abertura</span><span>02</span></div>
+</section>
+
+<!-- P3 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 3 de 10</b></div>
+  <span class="kicker">Script 2</span>
+  <h1>Descubra onde o cliente perde tempo ou dinheiro</h1>
+  <div class="when"><b>Quando usar:</b> assim que o cliente mencionar um problema que sua oferta pode resolver.</div>
+  <div class="msg">Entendi. Quando <span class="ph">[problema citado]</span> acontece, o que pesa mais pra vocês no dia a dia: <span class="ph">[consequência provável A]</span>, <span class="ph">[consequência provável B]</span> ou outra coisa?</div>
+  <h3>Depois que o cliente responder, confirme o que ouviu e faça apenas a próxima pergunta necessária.</h3>
+  <div class="msg">Então hoje <span class="ph">[resuma o impacto com as palavras do cliente]</span>. Isso acontece de vez em quando ou já virou parte da rotina?</div>
+  <p>Se o cliente souber os números, use a informação para dar contexto. Por exemplo, se a equipe diz gastar cerca de uma hora por dia confirmando horários, pergunte quanto desse tempo vai para tarefas repetitivas. A resposta ajuda a definir o que vale incluir no projeto.</p>
+  <h3>Se ele não souber, pergunte pelo último episódio.</h3>
+  <div class="msg">Sem problema. Você lembra da última vez que isso aconteceu? O que a equipe precisou fazer pra resolver?</div>
+  <div class="note"><b>O que anotar:</b> o problema, quando acontece, quem precisa lidar com ele e qual é a consequência. Essa informação volta na proposta. Se o cliente falou em retrabalho, explique como sua entrega lida com o retrabalho.</div>
+  <div class="foot"><span>Script 2 · Diagnóstico</span><span>03</span></div>
+</section>
+
+<!-- P4 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 4 de 10</b></div>
+  <span class="kicker">Script 3</span>
+  <h1>Transforme um desejo em uma meta concreta</h1>
+  <div class="when"><b>Quando usar:</b> quando o cliente diz algo amplo, como “quero vender mais”, “quero modernizar a empresa” ou “quero depender menos do WhatsApp”.</div>
+  <div class="msg">Quando você diz que quer <span class="ph">[desejo citado]</span>, o que precisaria mudar na prática pra você considerar que o projeto deu certo?</div>
+  <h3>Se a resposta ainda estiver aberta, ofereça duas possibilidades relevantes.</h3>
+  <div class="msg">Pra eu montar algo que faça sentido, qual seria a prioridade agora: <span class="ph">[resultado A]</span> ou <span class="ph">[resultado B]</span>?</div>
+  <div class="note"><b>Na prática:</b> uma escola pode pedir um site novo. Ao conversar, você descobre que a prioridade é facilitar o pedido de visitas dos pais. A partir daí, você pode propor uma página que mostra as unidades, responde às dúvidas frequentes e leva a um formulário de visita.</div>
+  <div class="msg"><span class="lbl">Mensagem para confirmar a prioridade</span>Então o principal é <span class="ph">[objetivo concreto]</span>. Vou montar a proposta pensando em <span class="ph">[como a entrega atende ao objetivo]</span>. Tem algum prazo ou algum requisito que eu preciso considerar?</div>
+  <p>A resposta pode revelar uma data de lançamento, a necessidade de aprovação por um sócio ou uma condição que muda o escopo. Descobrir isso agora evita refazer a proposta depois.</p>
+  <div class="foot"><span>Script 3 · Meta</span><span>04</span></div>
+</section>
+
+<!-- P5 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 5 de 10</b></div>
+  <span class="kicker">Script 4</span>
+  <h1>Gere interesse mostrando como a solução funcionaria</h1>
+  <div class="when"><b>Quando usar:</b> depois de entender o problema ou a meta e confirmar que existe uma oferta compatível.</div>
+  <div class="msg">Pelo que você me contou, hoje <span class="ph">[situação atual]</span> e vocês querem <span class="ph">[resultado esperado]</span>. Minha sugestão é <span class="ph">[solução em uma frase]</span>. Na prática, <span class="ph">[descreva como uma pessoa usaria a solução]</span>. Posso te mostrar um exemplo desse fluxo?</div>
+  <div class="msg"><span class="lbl">Exemplo de demonstração em texto</span>A pessoa escolhe o serviço e vê os horários disponíveis no celular. Quando confirma, a reserva aparece no painel da equipe. Se a equipe bloquear um período, aquele horário deixa de aparecer para novos agendamentos.</div>
+  <p>Você pode mostrar isso com uma prévia navegável, três imagens numeradas ou um exemplo na própria conversa. Escolha a demonstração que responde melhor à dúvida do cliente.</p>
+  <div class="msg"><span class="lbl">Depois de mostrar</span>Esse fluxo resolveria <span class="ph">[problema mencionado]</span> na rotina de vocês? Tem alguma etapa que funciona diferente por aí?</div>
+  <div class="note">Se o cliente disser que toda reserva passa por aprovação manual, descubra como a equipe faz essa triagem antes de propor confirmação automática. Um detalhe assim pode mudar o projeto e o preço.</div>
+  <div class="foot"><span>Script 4 · Demonstração</span><span>05</span></div>
+</section>
+
+<!-- P6 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 6 de 10</b></div>
+  <span class="kicker">Script 5</span>
+  <h1>Responda ao preço e apresente a proposta</h1>
+  <div class="when"><b>Quando usar:</b> quando o cliente pede o valor ou quando você já tem informações suficientes para fazer uma proposta.</div>
+  <div class="msg"><span class="lbl">Se ele perguntar o preço logo de cara</span>Para <span class="ph">[tipo de projeto]</span>, meus projetos começam em R$ <span class="ph">[valor real]</span>. O total depende de <span class="ph">[um ou dois fatores que afetam o preço]</span>. Pelo que você precisa hoje, é para <span class="ph">[pergunta de escopo]</span>?</div>
+  <p>Use um preço inicial somente se você realmente oferece uma entrega por aquele valor. Se já souber o preço completo, pode responder diretamente.</p>
+  <div class="msg"><span class="lbl">Para enviar a proposta</span><span class="ph">[Nome]</span>, preparei o projeto com foco em <span class="ph">[prioridade combinada]</span>. O investimento é de R$ <span class="ph">[valor total]</span>, com <span class="ph">[condições de pagamento]</span>. Inclui <span class="ph">[entrega 1]</span>, <span class="ph">[entrega 2]</span> e <span class="ph">[entrega 3]</span>. O prazo estimado é de <span class="ph">[prazo]</span>, contado a partir de <span class="ph">[marco inicial]</span>. <span class="ph">[Se houver, informe aqui a mensalidade ou os custos de terceiros.]</span> Te enviei a proposta com o escopo completo. Qual ponto você gostaria de revisar comigo?</div>
+  <div class="note"><b>Antes de enviar:</b> deixe claro quantas revisões estão incluídas, o que depende do cliente para começar e quais itens geram cobrança recorrente. Se o projeto tiver integração ou manutenção opcional, indique seu valor separadamente.</div>
+  <div class="foot"><span>Script 5 · Preço e proposta</span><span>06</span></div>
+</section>
+
+<!-- P7 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 7 de 10</b></div>
+  <span class="kicker">Script 6</span>
+  <h1>Entenda a objeção antes de responder</h1>
+  <div class="when"><b>Quando usar:</b> o cliente tem interesse, mas há algo travando a decisão.</div>
+  <div class="msg"><span class="lbl">Mensagem de abertura</span>Entendi, <span class="ph">[nome]</span>. Pra eu te responder direito, o que está pesando mais na decisão hoje?</div>
+  <h3>Use o que a pessoa disser para escolher a resposta.</h3>
+  <table class="obj">
+    <tr><th>Se o cliente disser…</th><th>Você pode responder…</th></tr>
+    <tr><td>“Ficou caro.”</td><td>“Entendi. A proposta inclui [entregas]. Qual delas é indispensável agora? Se [item secundário] puder ficar para depois, consigo recalcular uma primeira etapa.”</td></tr>
+    <tr><td>“Preciso pensar.”</td><td>“Claro. Ficou alguma dúvida sobre o que está incluído, o prazo ou o pagamento? Posso esclarecer por aqui pra facilitar sua avaliação.”</td></tr>
+    <tr><td>“Tenho que falar com meu sócio.”</td><td>“Posso te mandar um resumo com objetivo, entregas e investimento pra vocês avaliarem juntos. Ele costuma olhar algum ponto específico?”</td></tr>
+    <tr><td>“Recebi uma proposta mais barata.”</td><td>“Faz sentido comparar. Se quiser, te mando os itens que compõem a minha proposta pra você conferir se as duas incluem o mesmo escopo e suporte.”</td></tr>
+  </table>
+  <div class="note">Se o bloqueio for fluxo de caixa, veja se há uma condição de pagamento que você consegue cumprir. Se o orçamento total for menor, ajuste o escopo e diga exatamente o que fica para uma segunda etapa. Assim o cliente consegue avaliar a nova oferta com clareza.</div>
+  <div class="foot"><span>Script 6 · Objeções</span><span>07</span></div>
+</section>
+
+<!-- P8 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 8 de 10</b></div>
+  <span class="kicker">Script 7</span>
+  <h1>Retome a proposta e facilite o fechamento</h1>
+  <div class="when"><b>Quando usar:</b> quando o cliente deixou de responder depois de receber a proposta ou já disse que quer avançar.</div>
+  <div class="msg"><span class="lbl">Para retomar a conversa</span>Oi, <span class="ph">[nome]</span>! Você conseguiu olhar a proposta de <span class="ph">[projeto]</span>? Fiquei com uma coisa pra confirmar: <span class="ph">[pergunta específica que ajuda a decidir]</span>. Se o projeto ficou pra outro momento, pode me avisar também.</div>
+  <p>Exemplo de pergunta específica: “Vocês querem começar com uma unidade ou já incluir as duas?” Se não houver uma dúvida real de escopo, pergunte se o projeto continua entre as prioridades do mês.</p>
+  <div class="msg"><span class="lbl">Quando o cliente disser que quer seguir</span>Perfeito, <span class="ph">[nome]</span>. Ficou combinado <span class="ph">[escopo em uma frase]</span>, por R$ <span class="ph">[valor]</span>, com <span class="ph">[forma de pagamento]</span> e <span class="ph">[prazo ou data de início]</span>. Posso te enviar o contrato e os dados para começarmos?</div>
+  <div class="msg"><span class="lbl">Se a decisão ficou para depois</span>Combinado. Vocês esperam decidir em <span class="ph">[mês ou data mencionada]</span>. Posso te chamar em <span class="ph">[data]</span> pra ver se já faz sentido retomar?</div>
+  <div class="note">Quando o cliente sugerir uma data, anote e retome no dia combinado. Quando ele pedir para encerrar a conversa, agradeça e finalize.</div>
+  <div class="foot"><span>Script 7 · Fechamento</span><span>08</span></div>
+</section>
+
+<!-- P9 -->
+<section class="page dense">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 9 de 10</b></div>
+  <span class="kicker">Exemplos</span>
+  <h1 style="font-size:21pt">Três exemplos em negócios locais</h1>
+  <div class="case">
+    <h2>1. Clínica odontológica · Agenda online <span>R$ 7.200</span></h2>
+    <p><b>Situação:</b> a recepção atende duas unidades pelo mesmo WhatsApp e passa parte da manhã respondendo às mesmas perguntas sobre horários.</p>
+    <div class="client"><b>Cliente</b>“Se colocar agenda online, qualquer pessoa vai conseguir marcar qualquer procedimento?”</div>
+    <div class="msg"><span class="lbl">Resposta</span>No escopo de R$ 7.200, vocês escolhem quais tipos de consulta podem ser agendados online. A avaliação inicial pode aparecer com horários disponíveis. Procedimentos que exigem triagem seguem com a recepção. Quais tipos de consulta vocês liberariam primeiro?</div>
+    <p class="next">Próximo passo: confirmar os tipos de consulta, as regras de agendamento e as duas unidades na proposta.</p>
+  </div>
+  <div class="case">
+    <h2>2. Pet shop · Agendamento de banho e tosa <span>R$ 5.800</span></h2>
+    <p><b>Situação:</b> o dono marca pelo WhatsApp e precisa perguntar porte, tipo de pelagem e serviço antes de saber quanto tempo reservar.</p>
+    <div class="client"><b>Cliente</b>“Um banho de cachorro pequeno não ocupa o mesmo horário que uma tosa completa.”</div>
+    <div class="msg"><span class="lbl">Resposta</span>Podemos configurar a duração por porte e serviço. O tutor informa esses dados antes de ver os horários, e o painel só mostra períodos que comportam aquele atendimento. Quais são as três combinações que vocês mais recebem hoje? Posso montar a prévia com elas.</div>
+    <p class="next">Próximo passo: validar as durações reais antes de publicar a agenda.</p>
+  </div>
+  <div class="case">
+    <h2>3. Restaurante · Cardápio digital e site <span>R$ 6.400</span></h2>
+    <p><b>Situação:</b> o restaurante quer atualizar o cardápio toda semana. O dono já tem um Instagram ativo e pergunta por que precisaria de um site.</p>
+    <div class="client"><b>Cliente</b>“Eu já posto os pratos nos Stories. O que esse projeto resolve?”</div>
+    <div class="msg"><span class="lbl">Resposta</span>O projeto inclui um cardápio que sua equipe atualiza pelo painel. Quem chega pelo link da bio vê os pratos disponíveis, os preços e os botões de pedido e reserva no mesmo lugar. Qual informação vocês mais acabam repetindo no Direct?</div>
+    <p class="next">Próximo passo: usar a resposta para definir o que precisa aparecer de imediato no cardápio.</p>
+  </div>
+  <div class="foot"><span>Exemplos · Negócios locais</span><span>09</span></div>
+</section>
+
+<!-- P10 -->
+<section class="page">
+  <div class="top"><span>O Código High Ticket no WhatsApp</span><b>Página 10 de 10</b></div>
+  <span class="kicker">Exemplos</span>
+  <h1 style="font-size:21pt">Dois exemplos com decisão em mais de uma etapa</h1>
+  <div class="case">
+    <h2>4. Imobiliária · Site de imóveis e painel de contatos <span>R$ 9.500</span></h2>
+    <p><b>Situação:</b> os corretores recebem contatos pelo WhatsApp e precisam perguntar a qual anúncio a pessoa está se referindo. O gestor gosta da proposta, mas quer a aprovação da sócia.</p>
+    <div class="client"><b>Cliente</b>“Preciso falar com minha sócia. Ela vai perguntar como isso ajuda os corretores.”</div>
+    <div class="msg"><span class="lbl">Resposta</span>Pode encaminhar este resumo pra ela. O projeto de R$ 9.500 inclui o catálogo de imóveis e um painel em que cada pedido de visita chega com o código do imóvel, os dados do interessado e o corretor responsável. Se ajudar, eu mostro o caminho completo com um imóvel de exemplo.</div>
+    <p class="next">Próximo passo: mostrar um pedido entrando no painel e confirmar quem distribui os contatos entre os corretores.</p>
+  </div>
+  <div class="case">
+    <h2>5. Escola de idiomas · Página de matrículas e agendamento <span>R$ 7.800</span></h2>
+    <p><b>Situação:</b> a escola quer lançar uma campanha de matrículas em 30 dias. Já tem um formulário, mas a equipe precisa conversar com cada interessado para combinar uma aula experimental.</p>
+    <div class="client"><b>Cliente</b>“Gostei. O que preciso mandar pra dar tempo de lançar?”</div>
+    <div class="msg"><span class="lbl">Resposta</span>Pra começar, preciso da lista de cursos, dos horários de aula experimental e da identidade visual. O projeto fica em R$ 7.800, em duas parcelas de R$ 3.900, e a entrega está prevista para 20 dias corridos após receber os materiais e confirmar a entrada. Posso enviar o contrato e a lista de materiais hoje?</div>
+    <p class="next">Próximo passo: reservar tempo para a escola revisar a página e testar um agendamento antes da campanha.</p>
+  </div>
+  <div class="foot"><span>Exemplos · Decisão em etapas</span><span>10</span></div>
+</section>
+
+</body>
+</html>
