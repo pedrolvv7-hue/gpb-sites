@@ -18,8 +18,8 @@ export default function About() {
           </Reveal>
           <Reveal delay={0.2}>
             <div className="mt-10 space-y-5 text-[16px] leading-[1.8] text-ink/75">
-              <p>A Boss House Beauty é um salão especializado em curvaturas, em Sorocaba. Aqui, cabelos crespos, cacheados e ondulados são o centro do nosso trabalho, e não uma exceção na agenda.</p>
-              <p>Acreditamos que cada curvatura carrega personalidade. Por isso, o cuidado começa pela escuta: entender a sua história com o seu cabelo para valorizar a sua identidade e a sua beleza natural.</p>
+              <p>A Boss House Beauty é um salão especializado em cachos, crespos e ondulados, em Sorocaba, com um time preparado para cuidar da sua beleza com técnica e excelência.</p>
+              <p>Aqui, cada curvatura é tratada como expressão de personalidade. O cuidado começa pela escuta, para valorizar a sua identidade e a sua beleza natural. Te esperamos aqui, Boss: será um prazer cuidar de você.</p>
             </div>
           </Reveal>
           <Reveal delay={0.3}>

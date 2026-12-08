@@ -14,7 +14,7 @@ export default function Space() {
               Uma casa pensada para <em className="italic text-sand">você.</em>
             </h2>
             <p className="mt-8 max-w-md text-[16px] leading-[1.8] text-ivory/70">
-              Um ambiente acolhedor, no centro de Sorocaba, onde o tempo dedicado a você é parte do cuidado. Conforto, atenção e confiança em cada detalhe.
+              Um ambiente acolhedor, no Jardim Vergueiro, em Sorocaba, onde o tempo dedicado a você é parte do cuidado. Conforto, atenção e confiança em cada detalhe.
             </p>
             <a href={mapsRoute} target="_blank" rel="noopener noreferrer" className="btn-line mt-12">Venha nos conhecer</a>
           </Reveal>

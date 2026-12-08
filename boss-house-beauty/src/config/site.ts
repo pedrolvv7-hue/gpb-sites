@@ -1,7 +1,7 @@
 /**
  * Configuração central da Boss House Beauty.
  * Todos os links, textos institucionais e fotografias ficam aqui.
- * Itens marcados com `verificar: true` vieram de fontes públicas
+ * Itens marcados com `verificar: false` vieram de fontes públicas
  * indiretas e devem ser confirmados com as proprietárias.
  */
 
@@ -22,23 +22,23 @@ export const socials = [
 ] as const;
 
 export const address = {
-  // Fonte: bio do Linktree oficial ("agora localizado no centro de Sorocaba").
+  // Fonte: perfil comercial oficial no WhatsApp (confirmado).
   linha1: "Rua Amador Bueno, 57",
-  linha2: "Centro · Sorocaba, SP",
+  linha2: "Jardim Vergueiro · Sorocaba, SP",
   query: "Rua Amador Bueno, 57, Sorocaba, SP",
-  verificar: true,
+  verificar: false,
 };
 
 export const mapsRoute = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.query)}`;
 export const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(address.query)}&output=embed`;
 
-// Fonte: perfil público no Trinks. Confirmar antes da publicação definitiva.
+// Fonte: perfil comercial oficial no WhatsApp (confirmado).
 export const hours = {
   linhas: [
     { dias: "Terça a sábado", horario: "9h às 18h" },
     { dias: "Domingo e segunda", horario: "Fechado" },
   ],
-  verificar: true,
+  verificar: false,
 };
 
 export const nav = [

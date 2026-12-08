@@ -21,7 +21,7 @@ Na Vercel, configure **Root Directory = `boss-house-beauty`**.
 ## Pendências a confirmar com as proprietárias
 - Fotos reais do Instagram (não foi possível baixar do ambiente de desenvolvimento).
 - Logotipo oficial e paleta exata da marca.
-- Endereço (Rua Amador Bueno, 57, Centro, segundo o Linktree) e horários (terça a sábado, 9h às 18h, segundo o Trinks).
+- Endereço e horários confirmados pelo perfil comercial do WhatsApp.
 - Nomes exatos dos procedimentos, conforme a plataforma de agendamento.
 - Autorização de uso de imagem das clientes na galeria.
 - Remover `robots: noindex` em `src/app/layout.tsx` ao publicar a versão definitiva.
