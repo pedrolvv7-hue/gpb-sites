@@ -60,7 +60,7 @@ export const nav = [
 export type Shot = { src: string; alt: string; brief: string; ratio: "portrait" | "landscape" | "square" };
 
 export const photos = {
-  hero: { src: "/images/ig-banner-perfil.jpg", alt: "Mulher de perfil com cabelo crespo volumoso, imagem da campanha Boss House", brief: "Hero", ratio: "portrait" },
+  hero: { src: "/images/hero-cachos.jpg", alt: "Cliente da Boss House Beauty sorrindo com cachos volumosos", brief: "Hero", ratio: "portrait" },
   sobre: { src: "/images/ig-atendimento.jpg", alt: "Profissionais da Boss House Beauty em atendimento no salão", brief: "Equipe em atendimento", ratio: "portrait" },
 } satisfies Record<string, Shot>;
 

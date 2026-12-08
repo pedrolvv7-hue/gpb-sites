@@ -16,7 +16,7 @@ export default function Hero() {
       <motion.div className="absolute inset-0" style={{ y }}>
         <motion.div className="absolute inset-0" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 2.8, ease }}>
           {/* Enquadramento: desktop centralizado, celular desloca para o rosto (ajustar após inserir a foto). */}
-          <Photo shot={photos.hero} sizes="100vw" priority tone="dark" labelTop className="[object-position:38%_40%] md:[object-position:30%_38%]" />
+          <Photo shot={photos.hero} sizes="100vw" priority tone="dark" labelTop className="[object-position:50%_45%] md:[object-position:50%_31%]" />
         </motion.div>
       </motion.div>
       <div className="absolute inset-0 bg-ink/40" aria-hidden />

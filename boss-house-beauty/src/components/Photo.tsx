@@ -18,12 +18,12 @@ type Props = {
  * não estiver em /public/images, mostra um espaço reservado discreto
  * que descreve a imagem pretendida, sem usar fotos genéricas.
  */
-export default function Photo({ shot, sizes, priority, className = "", position = "center", tone = "light", labelTop = false }: Props) {
+export default function Photo({ shot, sizes, priority, className = "", position, tone = "light", labelTop = false }: Props) {
   const has = useHasImage(shot.src);
   if (has) {
     return (
       <Image src={shot.src} alt={shot.alt} fill sizes={sizes} priority={priority}
-        className={`object-cover ${className}`} style={{ objectPosition: position }} />
+        className={`object-cover ${className}`} style={position ? { objectPosition: position } : undefined} />
     );
   }
   const dark = tone === "dark";
