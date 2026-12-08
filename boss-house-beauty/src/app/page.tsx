@@ -7,6 +7,7 @@ import Gallery from "@/components/Gallery";
 import Space from "@/components/Space";
 import Booking from "@/components/Booking";
 import Contact from "@/components/Contact";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { availableImages } from "@/lib/assets";
@@ -16,7 +17,7 @@ export default function Home() {
     <AssetsProvider list={availableImages()}>
       <Header />
       <main>
-        <Hero /><About /><Services /><Gallery /><Space /><Booking /><Contact />
+        <Hero /><About /><Services /><Gallery /><Space /><Faq /><Booking /><Contact />
       </main>
       <Footer />
       <WhatsAppFloat />

@@ -7,12 +7,13 @@ body { @apply bg-ivory text-ink font-sans antialiased; }
 ::selection { background: #b8945f; color: #1c1714; }
 
 @layer components {
-  .eyebrow { @apply text-[11px] uppercase tracking-widest2 font-medium; }
-  .btn { @apply inline-flex items-center justify-center gap-3 px-7 py-4 text-[12px] uppercase tracking-[0.22em] font-medium transition-all duration-500 ease-out focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4; }
-  .btn-solid { @apply btn bg-ivory text-ink hover:bg-gold hover:text-ink; }
-  .btn-dark { @apply btn bg-ink text-ivory hover:bg-cocoa; }
+  .eyebrow { @apply text-[12px] uppercase tracking-[0.24em] font-semibold; }
+  .btn { @apply inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-[15px] font-semibold tracking-[0.01em] transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4; }
+  .btn-solid { @apply btn bg-ivory text-ink shadow-sm hover:bg-white hover:shadow-md; }
+  .btn-dark { @apply btn bg-cocoa text-ivory shadow-sm hover:bg-clay hover:shadow-md; }
   .btn-line { @apply btn border border-ivory/60 text-ivory hover:bg-ivory hover:text-ink; }
-  .btn-line-dark { @apply btn border border-ink/40 text-ink hover:bg-ink hover:text-ivory; }
+  .btn-line-dark { @apply btn border border-ink/25 text-ink hover:border-cocoa hover:bg-cocoa hover:text-ivory; }
+  .title { @apply font-display uppercase leading-[1.08] tracking-[0.005em] text-[clamp(2.2rem,4.6vw,3.9rem)]; }
   .container-x { @apply mx-auto w-full max-w-[1320px] px-6 md:px-10; }
 }
 

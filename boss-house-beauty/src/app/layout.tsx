@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Cormorant, Jost } from "next/font/google";
+import { Anton, Cormorant, DM_Sans } from "next/font/google";
 import "./globals.css";
 
 const serif = Cormorant({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 const display = Anton({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-display", display: "swap" });
-const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-sans", display: "swap" });
+const sans = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Boss House Beauty · Salão especializado em curvaturas em Sorocaba",

@@ -23,7 +23,7 @@ export default function Header() {
           <ul className={`flex gap-8 rounded-full px-7 py-3 transition-colors duration-700 ${solid ? "" : "bg-[#efd7cf]/85 backdrop-blur-md"}`}>
             {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className="group relative text-[12px] uppercase tracking-[0.2em] opacity-80 hover:opacity-100">
+                <a href={n.href} className="group relative text-[14px] font-medium opacity-80 hover:opacity-100">
                   {n.label}
                   <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
                 </a>
@@ -31,7 +31,7 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-        <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className={`hidden lg:inline-flex btn !py-3 !px-6 rounded-full ${solid ? "bg-sand text-ink hover:bg-gold" : "bg-clay text-ivory hover:bg-cocoa"}`}>Agendar</a>
+        <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className={`hidden lg:inline-flex btn !py-2.5 !px-6 !text-[14px] ${solid ? "bg-sand text-ink hover:bg-white" : "bg-cocoa text-ivory hover:bg-clay"}`}>Agendar</a>
         <button className="lg:hidden p-2 -mr-2" onClick={() => setOpen(true)} aria-label="Abrir menu" aria-expanded={open}><Menu size={22} strokeWidth={1.3} /></button>
       </div>
 

@@ -1,38 +1,46 @@
-import { links, photos } from "@/config/site";
+import { hours, links, photos } from "@/config/site";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
+import Arrow from "./Arrow";
+
+const facts = [
+  { n: "+4 mil", t: "transformações realizadas" },
+  { n: "3", t: "curvaturas: cachos, crespos e ondulados" },
+  { n: "Ter–Sáb", t: hours.linhas[0].horario },
+];
 
 export default function About() {
   return (
-    <section id="sobre" className="grid min-h-[90vh] grid-cols-1 bg-ivory md:grid-cols-2">
-      <div className="relative min-h-[70vh] overflow-hidden md:min-h-full">
-        <Photo shot={photos.sobre} sizes="(min-width:768px) 50vw, 100vw" className="transition-transform duration-[2s] hover:scale-[1.03]" />
-      </div>
-      <div className="flex items-center px-6 py-24 md:px-16 lg:px-24">
-        <div className="max-w-lg">
+    <section id="sobre" className="bg-ivory py-24 md:py-32">
+      <div className="container-x grid items-center gap-14 md:grid-cols-12">
+        <Reveal className="md:col-span-4">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-[28px]">
+            <Photo shot={photos.sobre} sizes="340px" />
+          </div>
+        </Reveal>
+        <div className="md:col-span-8 md:pl-6">
           <Reveal><p className="eyebrow text-clay">Sobre nós</p></Reveal>
           <Reveal delay={0.1}>
-            <h2 className="mt-6 font-serif text-[clamp(2.3rem,4.5vw,4rem)] font-normal leading-[1.05]">
-              Você finalmente encontrou <em className="italic text-clay">seu lugar.</em>
-            </h2>
+            <h2 className="title mt-4">Você finalmente encontrou <span className="text-clay">seu lugar.</span></h2>
           </Reveal>
           <Reveal delay={0.2}>
-            <div className="mt-10 space-y-5 text-[16px] leading-[1.8] text-ink/75">
+            <div className="mt-7 max-w-2xl space-y-4 text-[17px] leading-[1.75] text-ink/75">
               <p>A Boss House Beauty é um salão especializado em cachos, crespos e ondulados, em Sorocaba, com um time preparado para cuidar da sua beleza com técnica e excelência.</p>
-              <p>Aqui, cada curvatura é tratada como expressão de personalidade. O cuidado começa pela escuta, para valorizar a sua identidade e a sua beleza natural. Te esperamos aqui, Boss: será um prazer cuidar de você.</p>
+              <p>Cada curvatura é tratada como expressão de personalidade. O atendimento começa pela escuta, para valorizar a sua identidade e a sua beleza natural.</p>
             </div>
           </Reveal>
           <Reveal delay={0.25}>
-            <div className="mt-12 flex items-baseline gap-5 border-t border-ink/15 pt-8">
-              <span className="font-serif text-6xl text-clay">+4 mil</span>
-              <span className="text-[13px] uppercase tracking-[0.2em] text-ink/60">transformações</span>
-            </div>
+            <dl className="mt-10 grid gap-6 border-t border-ink/10 pt-8 sm:grid-cols-3">
+              {facts.map((f) => (
+                <div key={f.t}>
+                  <dt className="font-display text-3xl uppercase text-cocoa">{f.n}</dt>
+                  <dd className="mt-1 text-[14px] leading-snug text-ink/60">{f.t}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
           <Reveal delay={0.3}>
-            <div className="mt-12 flex items-center gap-8">
-              <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className="btn-dark">Agendar meu horário</a>
-              <a href={links.instagram} target="_blank" rel="noopener noreferrer" className="text-[12px] uppercase tracking-[0.2em] underline decoration-gold underline-offset-8 hover:text-clay">@bosshousebeauty</a>
-            </div>
+            <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className="btn-dark group mt-10">Agendar meu horário <Arrow /></a>
           </Reveal>
         </div>
       </div>

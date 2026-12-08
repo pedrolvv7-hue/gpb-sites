@@ -40,10 +40,10 @@ export default function Hero() {
         </motion.p>
         <motion.div {...up(0.9)} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
           <a href={links.agendamento} target="_blank" rel="noopener noreferrer"
-            className="btn group rounded-full bg-cocoa text-ivory hover:bg-clay">
+            className="btn-dark group">
             Agendar meu horário <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-500 group-hover:translate-x-1" />
           </a>
-          <a href="#espaco" className="btn rounded-full border border-ink/30 bg-[#efd7cf]/80 backdrop-blur-sm text-ink hover:border-ink hover:bg-ink hover:text-ivory">Conheça nosso espaço</a>
+          <a href="#espaco" className="btn-line-dark bg-[#efd7cf]/80 backdrop-blur-sm">Conheça nosso espaço</a>
         </motion.div>
       </div>
 

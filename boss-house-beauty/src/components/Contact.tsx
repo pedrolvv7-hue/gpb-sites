@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { address, hours, links, mapsEmbed, mapsRoute, socials } from "@/config/site";
 import Reveal from "./Reveal";
+import Arrow from "./Arrow";
 
 export default function Contact() {
   const channels = [
@@ -14,7 +15,7 @@ export default function Contact() {
         <div>
           <Reveal>
             <p className="eyebrow text-clay">Contato</p>
-            <h2 className="mt-6 font-serif text-[clamp(2.3rem,4.5vw,4rem)] font-normal leading-[1.05]">Vamos <em className="italic text-clay">conversar.</em></h2>
+            <h2 className="title mt-4">Vamos <span className="text-clay">conversar.</span></h2>
           </Reveal>
           <ul className="mt-14 border-t border-ink/15">
             {channels.map((c, i) => (
@@ -22,7 +23,7 @@ export default function Contact() {
                 <li className="border-b border-ink/15">
                   <a href={c.href} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between py-6">
                     <span>
-                      <span className="block font-serif text-2xl transition-colors group-hover:text-clay">{c.label}</span>
+                      <span className="block text-[20px] font-semibold transition-colors group-hover:text-clay">{c.label}</span>
                       <span className="mt-1 block text-[13px] text-ink/55">{c.handle}</span>
                     </span>
                     <ArrowUpRight strokeWidth={1.2} className="text-ink/40 transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-clay" />
@@ -37,7 +38,7 @@ export default function Contact() {
           <Reveal>
             <p className="eyebrow text-clay">Localização</p>
             <address className="mt-6 not-italic">
-              <span className="block font-serif text-3xl">{address.linha1}</span>
+              <span className="block font-display text-3xl uppercase">{address.linha1}</span>
               <span className="mt-2 block text-ink/65">{address.linha2}</span>
             </address>
             <dl className="mt-10 grid grid-cols-2 gap-y-3 text-[15px]">
@@ -45,11 +46,11 @@ export default function Contact() {
             </dl>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="relative mt-12 aspect-[4/3] overflow-hidden bg-sand">
+            <div className="relative mt-10 aspect-[16/10] overflow-hidden rounded-[28px] bg-sand">
               <iframe title="Mapa da Boss House Beauty" src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
                 className="absolute inset-0 h-full w-full grayscale-[0.85] sepia-[0.15] contrast-[0.95]" />
             </div>
-            <a href={mapsRoute} target="_blank" rel="noopener noreferrer" className="btn-dark mt-8">Traçar rota no Google Maps</a>
+            <a href={mapsRoute} target="_blank" rel="noopener noreferrer" className="btn-dark group mt-8">Traçar rota no Google Maps <Arrow /></a>
           </Reveal>
         </div>
       </div>

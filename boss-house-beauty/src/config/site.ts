@@ -66,26 +66,20 @@ export const photos = {
 } satisfies Record<string, Shot>;
 
 /** Serviços conforme os destaques oficiais do Instagram. */
-export const services: { titulo: string; texto: string; foto: Shot }[] = [
-  {
-    titulo: "Soltura",
-    texto: "Técnica para dar movimento, leveza e definição aos cachos e crespos, respeitando o volume e a forma natural de cada fio.",
-    foto: { src: "/images/ig-cachos.jpg", alt: "Cliente sorrindo com cabelo cacheado volumoso", brief: "Soltura", ratio: "portrait" },
-  },
-  {
-    titulo: "Big Chop",
-    texto: "O grande corte que marca a transição capilar: um momento de recomeço, conduzido com técnica e acolhimento.",
-    foto: { src: "/images/ig-corte.jpg", alt: "Detalhe de corte em cabelo cacheado", brief: "Big Chop", ratio: "portrait" },
-  },
-  {
-    titulo: "Kids",
-    texto: "Atendimento para as pequenas e os pequenos, para que cresçam amando a própria curvatura desde cedo.",
-    foto: { src: "/images/ig-familia-2.jpg", alt: "Pai fotografando a filha após atendimento no salão", brief: "Kids", ratio: "portrait" },
-  },
+export const services = [
+  { titulo: "Soltura", texto: "Técnica para dar movimento, leveza e definição aos cachos e crespos, respeitando o volume e a forma natural de cada fio." },
+  { titulo: "Big Chop", texto: "O grande corte da transição capilar: um recomeço conduzido com técnica, cuidado e acolhimento." },
+  { titulo: "Kids", texto: "Atendimento para crianças, para que cresçam amando a própria curvatura desde cedo." },
+  { titulo: "Coloração", texto: "Cor pensada para cabelos com curvatura, valorizando a textura e a saúde dos fios." },
 ];
 
-/** Outros serviços que aparecem nos destaques, sem foto dedicada nesta prévia. */
-export const moreServices = ["Coloração"] as const;
+export const faq = [
+  { q: "Como faço para agendar?", a: "Pela agenda online: você escolhe o serviço, a profissional e o horário disponível. Se preferir, fale com a equipe pelo WhatsApp." },
+  { q: "Quais tipos de cabelo vocês atendem?", a: "Somos especializados em cachos, crespos e ondulados." },
+  { q: "Vocês atendem crianças?", a: "Sim. Temos atendimento Kids para os pequenos." },
+  { q: "Qual é o horário de funcionamento?", a: "De terça a sábado, das 9h às 18h. Domingo e segunda o salão fica fechado." },
+  { q: "Onde fica o salão?", a: "Na Rua Amador Bueno, 57, em Sorocaba (SP), CEP 18030-105." },
+];
 
 export const gallery: Shot[] = [
   { src: "/images/ig-cachos.jpg", alt: "Cliente com cachos volumosos", brief: "", ratio: "portrait" },

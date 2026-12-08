@@ -5,18 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { gallery, links } from "@/config/site";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
-
-// Composição assimétrica estilo revista: posições definidas por índice.
-const layout = [
-  "md:col-span-5 md:row-span-2 aspect-[4/5] md:aspect-auto",
-  "md:col-span-7 aspect-[3/2]",
-  "md:col-span-3 aspect-square",
-  "md:col-span-4 md:row-span-2 aspect-[4/5] md:aspect-auto",
-  "md:col-span-8 aspect-[16/9]",
-  "md:col-span-4 aspect-[4/5]",
-  "md:col-span-4 aspect-square",
-  "md:col-span-4 aspect-[4/5]",
-];
+import Arrow from "./Arrow";
 
 export default function Gallery() {
   const [idx, setIdx] = useState<number | null>(null);
@@ -29,18 +18,16 @@ export default function Gallery() {
   }, [idx, close, step]);
 
   return (
-    <section id="resultados" className="bg-ivory py-28 md:py-40">
+    <section id="resultados" className="bg-ivory py-24 md:py-32">
       <div className="container-x">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow text-clay">Resultados</p>
-          <h2 className="mt-6 font-serif text-[clamp(2.3rem,4.5vw,4rem)] font-normal leading-[1.05]">
-            Beleza que expressa <em className="italic text-clay">identidade.</em>
-          </h2>
+          <h2 className="title mt-4">Beleza que expressa <span className="text-clay">identidade.</span></h2>
         </Reveal>
-        <div className="mt-20 grid grid-cols-2 gap-3 md:auto-rows-[220px] md:grid-cols-12 md:gap-4">
-          {gallery.map((g, i) => (
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {gallery.slice(0, 4).map((g, i) => (
             <motion.button key={g.src} onClick={() => setIdx(i)} aria-label={`Ampliar: ${g.alt}`}
-              className={`group relative overflow-hidden ${i % 3 === 0 ? "col-span-2" : ""} ${layout[i % layout.length]}`}
+              className="group relative aspect-square overflow-hidden rounded-2xl"
               initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.9, delay: (i % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}>
               <Photo shot={g} sizes="(min-width:768px) 40vw, 100vw" className="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.05]" />
@@ -48,8 +35,8 @@ export default function Gallery() {
             </motion.button>
           ))}
         </div>
-        <div className="mt-16 text-center">
-          <a href={links.instagram} target="_blank" rel="noopener noreferrer" className="btn-line-dark">Veja mais no Instagram</a>
+        <div className="mt-12 text-center">
+          <a href={links.instagram} target="_blank" rel="noopener noreferrer" className="btn-line-dark group">Veja mais no Instagram <Arrow /></a>
         </div>
       </div>
 
