@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { @apply bg-ivory text-ink font-sans antialiased; }
+::selection { background: #b8945f; color: #1c1714; }
+
+@layer components {
+  .eyebrow { @apply text-[11px] uppercase tracking-widest2 font-medium; }
+  .btn { @apply inline-flex items-center justify-center gap-3 px-7 py-4 text-[12px] uppercase tracking-[0.22em] font-medium transition-all duration-500 ease-out focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4; }
+  .btn-solid { @apply btn bg-ivory text-ink hover:bg-gold hover:text-ink; }
+  .btn-dark { @apply btn bg-ink text-ivory hover:bg-cocoa; }
+  .btn-line { @apply btn border border-ivory/60 text-ivory hover:bg-ivory hover:text-ink; }
+  .btn-line-dark { @apply btn border border-ink/40 text-ink hover:bg-ink hover:text-ivory; }
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-6 md:px-10; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
