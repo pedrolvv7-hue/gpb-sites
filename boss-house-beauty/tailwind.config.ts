@@ -6,9 +6,9 @@ export default {
       colors: {
         ink: "#1c1714",
         cocoa: "#3b2a22",
-        clay: "#9a6b4f",
+        clay: "#8b5a3c",
         gold: "#b8945f",
-        sand: "#e9dfd3",
+        sand: "#efe4d8",
         ivory: "#f7f2ec",
       },
       fontFamily: {

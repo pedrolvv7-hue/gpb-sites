@@ -24,7 +24,7 @@ export const socials = [
 export const address = {
   // Fonte: perfil comercial oficial no WhatsApp (confirmado).
   linha1: "Rua Amador Bueno, 57",
-  linha2: "Jardim Vergueiro · Sorocaba, SP",
+  linha2: "Sorocaba, SP · CEP 18030-105",
   query: "Rua Amador Bueno, 57, Sorocaba, SP",
   verificar: false,
 };
@@ -60,46 +60,43 @@ export const nav = [
 export type Shot = { src: string; alt: string; brief: string; ratio: "portrait" | "landscape" | "square" };
 
 export const photos = {
-  hero: { src: "/images/hero.jpg", alt: "Cliente da Boss House Beauty com cachos definidos", brief: "Hero: cliente com cachos, resultado final, luz natural", ratio: "landscape" },
-  sobre: { src: "/images/sobre.jpg", alt: "Equipe da Boss House Beauty no salão", brief: "Equipe ou proprietárias no salão", ratio: "portrait" },
+  hero: { src: "/images/ig-banner-perfil.jpg", alt: "Mulher de perfil com cabelo crespo volumoso, imagem da campanha Boss House", brief: "Hero", ratio: "portrait" },
+  sobre: { src: "/images/ig-atendimento.jpg", alt: "Profissionais da Boss House Beauty em atendimento no salão", brief: "Equipe em atendimento", ratio: "portrait" },
 } satisfies Record<string, Shot>;
 
-/**
- * Serviços. A especialidade confirmada publicamente é o cuidado com
- * curvaturas (crespos, cacheados e ondulados). Nomes e preços exatos
- * do cardápio devem ser copiados da plataforma oficial de agendamento.
- */
+/** Serviços conforme os destaques oficiais do Instagram. */
 export const services: { titulo: string; texto: string; foto: Shot }[] = [
   {
-    titulo: "Cabelos crespos",
-    texto: "Cuidado dedicado às curvaturas mais fechadas, respeitando volume, textura e a forma natural de cada fio.",
-    foto: { src: "/images/servico-crespos.jpg", alt: "Resultado em cabelo crespo", brief: "Resultado em cabelo crespo", ratio: "portrait" },
+    titulo: "Soltura",
+    texto: "Técnica para dar movimento, leveza e definição aos cachos e crespos, respeitando o volume e a forma natural de cada fio.",
+    foto: { src: "/images/ig-cachos.jpg", alt: "Cliente sorrindo com cabelo cacheado volumoso", brief: "Soltura", ratio: "portrait" },
   },
   {
-    titulo: "Cabelos cacheados",
-    texto: "Atendimento pensado para valorizar a definição e o movimento dos cachos, do primeiro contato ao resultado final.",
-    foto: { src: "/images/servico-cacheados.jpg", alt: "Resultado em cabelo cacheado", brief: "Resultado em cabelo cacheado", ratio: "portrait" },
+    titulo: "Big Chop",
+    texto: "O grande corte que marca a transição capilar: um momento de recomeço, conduzido com técnica e acolhimento.",
+    foto: { src: "/images/ig-corte.jpg", alt: "Detalhe de corte em cabelo cacheado", brief: "Big Chop", ratio: "portrait" },
   },
   {
-    titulo: "Cabelos ondulados",
-    texto: "Olhar atento às ondas, que pedem leveza e técnica para revelar a curvatura sem perder naturalidade.",
-    foto: { src: "/images/servico-ondulados.jpg", alt: "Resultado em cabelo ondulado", brief: "Resultado em cabelo ondulado", ratio: "portrait" },
+    titulo: "Kids",
+    texto: "Atendimento para as pequenas e os pequenos, para que cresçam amando a própria curvatura desde cedo.",
+    foto: { src: "/images/ig-familia-2.jpg", alt: "Pai fotografando a filha após atendimento no salão", brief: "Kids", ratio: "portrait" },
   },
 ];
 
+/** Outros serviços que aparecem nos destaques, sem foto dedicada nesta prévia. */
+export const moreServices = ["Coloração"] as const;
+
 export const gallery: Shot[] = [
-  { src: "/images/resultado-01.jpg", alt: "Resultado 1", brief: "Resultado vertical", ratio: "portrait" },
-  { src: "/images/resultado-02.jpg", alt: "Resultado 2", brief: "Resultado horizontal", ratio: "landscape" },
-  { src: "/images/resultado-03.jpg", alt: "Resultado 3", brief: "Detalhe de cachos", ratio: "square" },
-  { src: "/images/resultado-04.jpg", alt: "Resultado 4", brief: "Resultado vertical", ratio: "portrait" },
-  { src: "/images/resultado-05.jpg", alt: "Resultado 5", brief: "Antes e depois", ratio: "landscape" },
-  { src: "/images/resultado-06.jpg", alt: "Resultado 6", brief: "Resultado vertical", ratio: "portrait" },
-  { src: "/images/resultado-07.jpg", alt: "Resultado 7", brief: "Detalhe de textura", ratio: "square" },
-  { src: "/images/resultado-08.jpg", alt: "Resultado 8", brief: "Resultado vertical", ratio: "portrait" },
+  { src: "/images/ig-cachos.jpg", alt: "Cliente com cachos volumosos", brief: "", ratio: "portrait" },
+  { src: "/images/ig-familia.jpg", alt: "Família celebrando o resultado no salão", brief: "", ratio: "portrait" },
+  { src: "/images/ig-corte.jpg", alt: "Corte em cabelo cacheado", brief: "", ratio: "portrait" },
+  { src: "/images/ig-banner-perfil.jpg", alt: "Cabelo crespo volumoso de perfil", brief: "", ratio: "portrait" },
+  { src: "/images/ig-atendimento.jpg", alt: "Atendimento a cliente de cabelo grisalho cacheado", brief: "", ratio: "portrait" },
+  { src: "/images/ig-familia-2.jpg", alt: "Pai fotografa a filha depois do atendimento", brief: "", ratio: "portrait" },
 ];
 
 export const space: Shot[] = [
-  { src: "/images/espaco-01.jpg", alt: "Ambiente do salão", brief: "Ambiente principal do salão", ratio: "landscape" },
-  { src: "/images/espaco-02.jpg", alt: "Detalhe da decoração", brief: "Detalhe da decoração", ratio: "portrait" },
-  { src: "/images/espaco-03.jpg", alt: "Equipe em atendimento", brief: "Equipe em atendimento", ratio: "portrait" },
+  { src: "/images/ig-atendimento.jpg", alt: "Bancada de atendimento do salão", brief: "", ratio: "landscape" },
+  { src: "/images/ig-familia.jpg", alt: "Área de espera com vista para o jardim", brief: "", ratio: "portrait" },
+  { src: "/images/ig-familia-2.jpg", alt: "Clientes no salão", brief: "", ratio: "portrait" },
 ];

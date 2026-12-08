@@ -1,4 +1,4 @@
-import { links, services } from "@/config/site";
+import { links, moreServices, services } from "@/config/site";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 
@@ -35,6 +35,9 @@ export default function Services() {
             </article>
           ))}
         </div>
+        <Reveal className="mt-24 border-t border-ink/15 pt-10 md:mt-32">
+          <p className="text-[15px] text-ink/70">Também realizamos: <span className="font-serif text-2xl text-ink">{moreServices.join(" · ")}</span>. Consulte o cardápio completo na agenda online.</p>
+        </Reveal>
       </div>
     </section>
   );

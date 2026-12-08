@@ -22,6 +22,12 @@ export default function About() {
               <p>Aqui, cada curvatura é tratada como expressão de personalidade. O cuidado começa pela escuta, para valorizar a sua identidade e a sua beleza natural. Te esperamos aqui, Boss: será um prazer cuidar de você.</p>
             </div>
           </Reveal>
+          <Reveal delay={0.25}>
+            <div className="mt-12 flex items-baseline gap-5 border-t border-ink/15 pt-8">
+              <span className="font-serif text-6xl text-clay">+4 mil</span>
+              <span className="text-[13px] uppercase tracking-[0.2em] text-ink/60">transformações</span>
+            </div>
+          </Reveal>
           <Reveal delay={0.3}>
             <div className="mt-12 flex items-center gap-8">
               <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className="btn-dark">Agendar meu horário</a>
