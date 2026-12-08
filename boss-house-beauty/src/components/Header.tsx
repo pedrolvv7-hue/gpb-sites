@@ -17,13 +17,13 @@ export default function Header() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-700 ${solid ? "bg-ink/95 backdrop-blur-md py-3 shadow-[0_1px_0_rgba(247,242,236,0.08)]" : "py-6"}`}>
-      <div className="container-x flex items-center justify-between text-ivory">
+      <div className={`container-x flex items-center justify-between transition-colors duration-700 ${solid ? "text-ivory" : "text-ink"}`}>
         <a href="#inicio" aria-label="Boss House Beauty, início"><Logo /></a>
         <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex gap-9">
             {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className="group relative text-[12px] uppercase tracking-[0.2em] text-ivory/85 hover:text-ivory">
+                <a href={n.href} className="group relative text-[12px] uppercase tracking-[0.2em] opacity-80 hover:opacity-100">
                   {n.label}
                   <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
                 </a>
@@ -31,7 +31,7 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-        <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex btn-line !py-3 !px-6">Agendar</a>
+        <a href={links.agendamento} target="_blank" rel="noopener noreferrer" className={`hidden lg:inline-flex btn !py-3 !px-6 rounded-full ${solid ? "bg-sand text-ink hover:bg-gold" : "bg-clay text-ivory hover:bg-cocoa"}`}>Agendar</a>
         <button className="lg:hidden p-2 -mr-2" onClick={() => setOpen(true)} aria-label="Abrir menu" aria-expanded={open}><Menu size={22} strokeWidth={1.3} /></button>
       </div>
 

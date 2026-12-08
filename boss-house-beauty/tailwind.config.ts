@@ -13,6 +13,7 @@ export default {
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Impact", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       letterSpacing: { widest2: "0.32em" },
