@@ -20,7 +20,7 @@ export default function Header() {
       <div className={`container-x flex items-center justify-between transition-colors duration-700 ${solid ? "text-ivory" : "text-ink"}`}>
         <a href="#inicio" aria-label="Boss House Beauty, início"><Logo /></a>
         <nav aria-label="Principal" className="hidden lg:block">
-          <ul className="flex gap-9">
+          <ul className={`flex gap-8 rounded-full px-7 py-3 transition-colors duration-700 ${solid ? "" : "bg-[#efd7cf]/85 backdrop-blur-md"}`}>
             {nav.map((n) => (
               <li key={n.href}>
                 <a href={n.href} className="group relative text-[12px] uppercase tracking-[0.2em] opacity-80 hover:opacity-100">

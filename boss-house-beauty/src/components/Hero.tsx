@@ -13,18 +13,18 @@ export default function Hero() {
   const up = (d: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 1.1, ease } });
 
   return (
-    <section id="inicio" ref={ref} className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-sand text-ink">
+    <section id="inicio" ref={ref} className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-[#efd7cf] text-ink">
       {/* Fotografia: lado direito no desktop, fundo inteiro no celular */}
-      <motion.div className="absolute inset-x-0 top-0 bottom-[47%] md:bottom-0 md:left-[38%]" style={{ y }}>
+      <motion.div className="absolute inset-x-0 top-0 bottom-[47%] md:bottom-0 md:left-[36%]" style={{ y }}>
         <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 2.6, ease }}>
-          <Photo shot={photos.hero} sizes="(min-width:768px) 62vw, 100vw" priority className="[object-position:50%_62%] md:[object-position:50%_35%]" />
+          <Photo shot={photos.hero} sizes="(min-width:768px) 62vw, 100vw" priority className="[object-position:74%_20%] md:[object-position:right_center]" />
+          <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/3 bg-gradient-to-r from-[#efd7cf] to-transparent md:block" />
         </motion.div>
       </motion.div>
       {/* Fusão da foto com o fundo creme */}
-      <div aria-hidden className="absolute inset-0 hidden md:block bg-gradient-to-r from-sand from-[38%] via-sand/70 via-[50%] to-transparent to-[68%]" />
-      <div aria-hidden className="absolute inset-0 md:hidden bg-gradient-to-t from-sand from-[47%] via-sand/30 via-[55%] to-transparent to-[62%]" />
-      <div aria-hidden className="absolute inset-0 bg-ink/[0.06]" />
-      <div aria-hidden className="absolute inset-x-0 top-0 h-36 md:hidden bg-gradient-to-b from-sand/85 to-transparent" />
+      
+      <div aria-hidden className="absolute inset-0 md:hidden bg-gradient-to-t from-[#efd7cf] from-[47%] via-[#efd7cf]/30 via-[55%] to-transparent to-[62%]" />
+            <div aria-hidden className="absolute inset-x-0 top-0 h-36 md:hidden bg-gradient-to-b from-[#efd7cf]/85 to-transparent" />
 
       <div className="container-x relative z-10 flex h-full flex-col justify-end pb-12 md:justify-center md:pb-0">
         <motion.p {...up(0.4)} className="eyebrow hidden md:flex items-center gap-3 text-ink/75">
@@ -43,7 +43,7 @@ export default function Hero() {
             className="btn group rounded-full bg-cocoa text-ivory hover:bg-clay">
             Agendar meu horário <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-500 group-hover:translate-x-1" />
           </a>
-          <a href="#espaco" className="btn rounded-full border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-ivory">Conheça nosso espaço</a>
+          <a href="#espaco" className="btn rounded-full border border-ink/30 bg-[#efd7cf]/80 backdrop-blur-sm text-ink hover:border-ink hover:bg-ink hover:text-ivory">Conheça nosso espaço</a>
         </motion.div>
       </div>
 

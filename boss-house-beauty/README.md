@@ -19,7 +19,7 @@ Na Vercel, configure **Root Directory = `boss-house-beauty`**.
 - Logotipo: substituir `src/components/Logo.tsx` pelo arquivo oficial.
 
 ## Pendências a confirmar com as proprietárias
-- Fotos reais do Instagram (não foi possível baixar do ambiente de desenvolvimento).
+- A foto da página inicial (hero-fundo.jpg) é uma imagem de referência enviada para a prévia, não é da Boss House: substituir por foto própria e licenciada antes de publicar.
 - Logotipo oficial e paleta exata da marca.
 - Endereço e horários confirmados pelo perfil comercial do WhatsApp.
 - Nomes exatos dos procedimentos, conforme a plataforma de agendamento.
