@@ -112,6 +112,9 @@ def desenhar_mascote(p: QPainter, area: QRectF, fotos: dict[str, QPixmap], param
     ref = fotos["fechada"]
     dpr = ref.devicePixelRatio() or 1.0
     w, h = ref.width() / dpr, ref.height() / dpr
+    m = globals()["MARGEM"]
+    fit = min(area.width() / (w * (1 + 2 * m)), area.height() / (h * (1 + m)))
+    w, h = w * fit, h * fit
     p.save()
     p.setRenderHint(QPainter.SmoothPixmapTransform)
     p.setRenderHint(QPainter.Antialiasing)
@@ -136,9 +139,12 @@ class JanelaMascote(QWidget):
     """Janela sem bordas e com fundo 100% transparente, para captura no OBS/TikTok."""
 
     movida = Signal(QPoint)
+    alternar_menu = Signal()
+    sair = Signal()
+    zoom = Signal(int)
 
     def __init__(self):
-        super().__init__(None, Qt.FramelessWindowHint | Qt.Tool | Qt.NoDropShadowWindowHint)
+        super().__init__(None, Qt.Window | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_NoSystemBackground)
         self.setWindowTitle("Mascote Leão (captura)")
@@ -164,9 +170,22 @@ class JanelaMascote(QWidget):
         self.update()
 
     def quadro(self, params: dict):
-        self.params = params
-        if self.isVisible():
-            self.update()
+        chave = (round(params["boca"], 3), round(params["olhos"], 3), round(params["dy"], 4), round(params["rot"], 3))
+        if chave != getattr(self, "_chave", None):
+            self._chave = chave
+            self.params = params
+            if self.isVisible():
+                self.update()
+
+    def mouseDoubleClickEvent(self, e):
+        self.alternar_menu.emit()
+
+    def keyPressEvent(self, e):
+        if e.key() in (Qt.Key_M, Qt.Key_Escape, Qt.Key_F1):
+            self.alternar_menu.emit()
+
+    def wheelEvent(self, e):
+        self.zoom.emit(2 if e.angleDelta().y() > 0 else -2)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -190,7 +209,9 @@ class JanelaMascote(QWidget):
 
     def contextMenuEvent(self, e):
         m = QMenu(self)
-        m.addAction("Esconder mascote", self.hide)
+        m.addAction("Abrir / fechar menu  (M ou duplo clique)", self.alternar_menu.emit)
+        m.addSeparator()
+        m.addAction("Fechar programa", self.sair.emit)
         m.exec(e.globalPos())
 
 
@@ -369,6 +390,10 @@ class Principal(QWidget):
         self.obs = ServidorOBS()
         self.mascote = JanelaMascote()
         self.mascote.movida.connect(self._salvar_pos)
+        self.mascote.alternar_menu.connect(self.alternar_menu)
+        self.mascote.sair.connect(self.sair)
+        self.mascote.zoom.connect(lambda d: self.sl_tam.s.setValue(self.sl_tam.s.value() + d))
+        self._saindo = False
         self.originais: dict[str, QPixmap] = {}
         self.escaladas: dict[str, QPixmap] = {}
         self.rodando = False
@@ -386,6 +411,21 @@ class Principal(QWidget):
         self.timer.start(16)
         if self.cfg["servidor_obs"]:
             self.chk_obs.setChecked(True)
+        # abre o leão já reagindo à voz; o menu é aberto/fechado à parte
+        QTimer.singleShot(0, self._alternar)
+
+    def alternar_menu(self):
+        if self.isVisible():
+            self.hide()
+        else:
+            self.show()
+            self.raise_()
+            self.activateWindow()
+
+    def sair(self):
+        self._saindo = True
+        self.close()
+        QApplication.quit()
 
     # ------------------------------------------------------------ montagem da UI
     def _montar(self):
@@ -416,6 +456,14 @@ class Principal(QWidget):
         self.btn_iniciar.setCursor(Qt.PointingHandCursor)
         self.btn_iniciar.clicked.connect(self._alternar)
         esq.addWidget(self.btn_iniciar)
+        dica = QLabel("Feche este menu quando quiser: o leão continua na tela. Para abrir de novo, "
+                      "dê dois cliques no leão, aperte M com ele selecionado ou clique com o botão direito.")
+        dica.setObjectName("sub")
+        dica.setWordWrap(True)
+        esq.addWidget(dica)
+        bsair = QPushButton("Fechar programa")
+        bsair.clicked.connect(self.sair)
+        esq.addWidget(bsair)
 
         wesq = QWidget()
         wesq.setLayout(esq)
@@ -477,20 +525,7 @@ class Principal(QWidget):
         l.addWidget(self.chk_piscar)
         dir_.addWidget(f)
 
-        # Animação
-        f, l = painel("Animação")
-        self.chk_suave = QCheckBox("Animação suave (transições, respiração e balanço ao falar)")
-        self.chk_suave.setChecked(self.cfg["suave"])
-        self.chk_suave.toggled.connect(lambda v: self._set("suave", v))
-        l.addWidget(self.chk_suave)
-        self.sl_mov = LinhaSlider("Intensidade do movimento", 0, 200, self.cfg["movimento"], lambda v: f"{v}%")
-        self.sl_mov.mudou.connect(lambda v: self._set("movimento", v))
-        l.addWidget(self.sl_mov)
-        dica = QLabel("A boca abre conforme o volume da voz, os olhos piscam sozinhos e o corpo respira em repouso.")
-        dica.setObjectName("sub")
-        dica.setWordWrap(True)
-        l.addWidget(dica)
-        dir_.addWidget(f)
+
 
         # Expressões
         f, l = painel("Imagens do mascote")
@@ -533,10 +568,13 @@ class Principal(QWidget):
         # Aparência
         f, l = painel("Mascote na tela")
         gm = QGridLayout()
-        gm.addWidget(QLabel("Formato"), 0, 0)
+        rot_modo = QLabel("Formato")
+        rot_modo.setVisible(False)
+        gm.addWidget(rot_modo, 0, 0)
         self.cmb_modo = QComboBox()
         self.cmb_modo.addItem("Cena completa (com o fundo da cabana)", "cena")
         self.cmb_modo.addItem("Só o leão (fundo transparente)", "recorte")
+        self.cmb_modo.setVisible(False)
         self.cmb_modo.setCurrentIndex(max(0, self.cmb_modo.findData(self.cfg["modo"])))
         gm.addWidget(self.cmb_modo, 0, 1)
         gm.addWidget(QLabel("Posição"), 1, 0)
@@ -827,9 +865,8 @@ class Principal(QWidget):
             self.mascote.show()
         else:
             self.rodando = False
-            self.mascote.hide()
             self._atualizar_audio()
-        self.btn_iniciar.setText("Parar mascote" if self.rodando else "Iniciar mascote")
+        self.btn_iniciar.setText("Pausar reação à voz" if self.rodando else "Retomar reação à voz")
         self.btn_iniciar.setProperty("rodando", self.rodando)
         self.btn_iniciar.style().unpolish(self.btn_iniciar)
         self.btn_iniciar.style().polish(self.btn_iniciar)
@@ -870,10 +907,10 @@ class Principal(QWidget):
 
         an = self.animador
         an.piscar = self.cfg["piscar"] and ("piscando" in self.originais or "gritando" in self.originais)
-        an.intensidade = self.cfg["movimento"] / 100 if (self.cfg["suave"] and self.cfg["modo"] != "cena") else 0.0
+        an.intensidade = 0.0
         params = an.atualizar(dt, nivel, self.detector.limiar_db, estado_voz)
-        if not self.cfg["suave"]:
-            # modo clássico: troca direta de foto, sem fades nem movimento
+        if True:
+            # troca direta: troca direta de foto, sem fades nem movimento
             params["boca"] = 1.0 if estado_voz != "silencio" else 0.0
             params["olhos"] = 1.0 if (estado_voz == "gritando" or params["olhos"] > 0.5) else 0.0
 
@@ -896,6 +933,10 @@ class Principal(QWidget):
             self.lbl_status.setStyleSheet(f"color:{cor}")
 
     def closeEvent(self, e):
+        if not self._saindo:  # fechar o menu só esconde; o leão continua
+            e.ignore()
+            self.hide()
+            return
         self.audio.parar()
         self.obs.parar()
         self.mascote.close()
@@ -910,6 +951,7 @@ def main():
     icone = RAIZ / "imagens" / "transparentes" / "fechada.png"
     if icone.exists():
         app.setWindowIcon(QIcon(str(icone)))
+    app.setQuitOnLastWindowClosed(False)
     w = Principal()
     w.resize(1100, 760)
     w.show()

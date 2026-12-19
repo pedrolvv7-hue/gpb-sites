@@ -13,36 +13,27 @@ O mascote reage à sua voz pelo microfone, com detecção 100% local. Não usa w
 1. Escolha o microfone e clique em **Testar microfone**. Fale normalmente: a barra deve passar da linha branca.
    Se não passar, aumente a **Sensibilidade**. Se o leão abrir a boca com barulho de teclado, diminua.
 2. **Tempo para considerar que parou de falar**: entre 200 e 300 ms fica natural. Valores menores deixam a boca "picotada".
-3. Clique em **Iniciar mascote**. A janela do leão aparece. Arraste com o mouse para posicionar;
+3. O leão já abre reagindo à voz. Arraste com o mouse para posicionar ou escolha um canto no menu;
    a posição fica salva para as próximas lives.
 
 ## Formato e posição
 
 No painel **Mascote na tela**:
 
-* **Formato: Cena completa** (padrão): mostra a imagem inteira, com o fundo da cabana, no formato
-  retangular original (16:9). Com voz, só a expressão do leão muda, com transições suaves e piscadas.
-  O fundo fica parado, por isso nesse modo não há balanço do corpo.
-* **Formato: Só o leão**: usa os recortes sem fundo, com respiração e balanço.
+* O leão aparece com o fundo da cabana, no formato retangular original (16:9).
 * **Posição**: encaixa a janela exatamente no canto escolhido da tela, sem folga. Se você arrastar
   com o mouse, a posição passa para "Livre" e fica salva.
 * **Tamanho**: 25% equivale a mais ou menos um quarto da largura da imagem original.
 
-## Animação suave
+## Menu e animação
 
-O leão não fica só trocando fotos travadas. A cada quadro (60 por segundo) o programa mistura as fotos
-com transições suaves e aplica movimentos discretos:
-
-* **Boca**: abre conforme o volume da voz. Fala baixa abre menos e fala alta abre mais, com fade entre as fotos.
-* **Piscadas**: automáticas a cada 3 a 6 segundos, com fechar e abrir suaves e piscada dupla de vez em quando.
-  Também pisca enquanto você fala, usando a foto de olhos fechados com boca aberta.
-* **Respiração**: sobe e desce bem de leve em repouso.
-* **Fala**: pequeno pulo e balanço da cabeça acompanhando a voz.
-* **Grito ou riso**: fecha os olhos com a boca aberta quando a voz passa do limite.
-
-No painel **Animação** você ajusta a intensidade do movimento. Em 0% ele só faz as transições, e
-desligando "Animação suave" volta à troca direta de imagens. Os movimentos usam no máximo 1 a 2% de
-escala, então a aparência do leão não é deformada.
+* O leão fica numa janela própria, no formato da imagem, ocupando a janela inteira.
+* **Abrir ou fechar o menu**: dê dois cliques no leão, aperte **M** com ele selecionado ou use o botão direito.
+  Fechar o menu no X só esconde o menu; o leão continua reagindo.
+* **Fechar o programa**: botão direito no leão e "Fechar programa", ou o botão no menu.
+* **Tamanho**: gire a rodinha do mouse em cima do leão.
+* **Movimento**: só troca de imagem, sem efeitos. Boca abre e fecha com a voz e ele pisca sozinho
+  a cada 3 a 6 segundos.
 
 ## Expressões
 
