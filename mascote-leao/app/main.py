@@ -1,0 +1,774 @@
+"""Mascote Leão: mascote que reage à voz, para lives (OBS / TikTok LIVE Studio)."""
+from __future__ import annotations
+
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+from PySide6.QtCore import QPoint, QRectF, QSize, Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QAction, QColor, QFont, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QLineEdit, QMenu, QMessageBox, QPushButton, QScrollArea, QSlider, QSpinBox, QVBoxLayout, QWidget,
+)
+
+from audio import DetectorVoz, MonitorAudio, listar_microfones
+from servidor_obs import ServidorOBS
+
+RAIZ = Path(__file__).resolve().parent.parent
+PASTA_CONFIG = Path(os.environ.get("APPDATA", Path.home() / ".config")) / "MascoteLeao"
+ARQ_CONFIG = PASTA_CONFIG / "config.json"
+
+EXPRESSOES = [
+    ("fechada", "Boca fechada", "Estado padrão, em silêncio", True),
+    ("aberta", "Boca aberta", "Enquanto você fala", True),
+    ("piscando", "Piscando", "Piscadas automáticas no silêncio", False),
+    ("gritando", "Gritando / rindo", "Quando a voz fica bem alta", False),
+]
+
+PADRAO = {
+    "microfone": None,
+    "sensibilidade": 60,
+    "soltura_ms": 250,
+    "grito_db": -12,
+    "usar_grito": True,
+    "piscar": True,
+    "tamanho": 45,
+    "sempre_no_topo": True,
+    "fundo_verde": False,
+    "espelhar": False,
+    "porta_obs": 8765,
+    "servidor_obs": False,
+    "pos": None,
+    "imagens": {k: str(RAIZ / "imagens" / "transparentes" / f"{k}.png") for k, *_ in EXPRESSOES},
+}
+
+ACENTO = "#E8A33D"
+CSS = f"""
+* {{ font-family: 'Segoe UI Variable Text','Segoe UI',sans-serif; font-size: 10pt; color: #E9E6E1; }}
+QWidget#raiz {{ background: #121214; }}
+QFrame#painel {{ background: #1A1A1D; border: 1px solid #26262A; border-radius: 10px; }}
+QLabel#titulo {{ font-size: 9pt; font-weight: 600; color: #8E8A84; letter-spacing: 1px; }}
+QLabel#marca {{ font-size: 15pt; font-weight: 700; }}
+QLabel#sub {{ color: #8E8A84; font-size: 9pt; }}
+QLabel#valor {{ color: {ACENTO}; font-weight: 600; }}
+QComboBox, QLineEdit, QSpinBox {{ background: #222226; border: 1px solid #2E2E33; border-radius: 6px; padding: 6px 8px; }}
+QComboBox:hover, QLineEdit:hover {{ border-color: #3A3A40; }}
+QComboBox QAbstractItemView {{ background: #222226; selection-background-color: #34302A; border: 1px solid #2E2E33; }}
+QPushButton {{ background: #26262A; border: 1px solid #323238; border-radius: 6px; padding: 7px 12px; }}
+QPushButton:hover {{ background: #2E2E33; }}
+QPushButton:checked {{ background: #34302A; border-color: {ACENTO}; color: {ACENTO}; }}
+QPushButton#principal {{ background: {ACENTO}; color: #1A1408; border: none; font-weight: 700; font-size: 11pt; padding: 12px; }}
+QPushButton#principal:hover {{ background: #F0B354; }}
+QPushButton#principal[rodando="true"] {{ background: #2A2A2E; color: #E9E6E1; border: 1px solid #C9503F; }}
+QSlider::groove:horizontal {{ height: 4px; background: #2E2E33; border-radius: 2px; }}
+QSlider::sub-page:horizontal {{ background: {ACENTO}; border-radius: 2px; }}
+QSlider::handle:horizontal {{ background: #E9E6E1; width: 14px; height: 14px; margin: -5px 0; border-radius: 7px; }}
+QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid #3A3A40; background: #222226; }}
+QCheckBox::indicator:checked {{ background: {ACENTO}; border-color: {ACENTO}; }}
+QScrollArea {{ border: none; background: transparent; }}
+QScrollBar:vertical {{ background: transparent; width: 8px; }}
+QScrollBar::handle:vertical {{ background: #2E2E33; border-radius: 4px; min-height: 30px; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
+"""
+
+
+def carregar_config() -> dict:
+    cfg = json.loads(json.dumps(PADRAO))
+    try:
+        dados = json.loads(ARQ_CONFIG.read_text(encoding="utf-8"))
+        imgs = {**cfg["imagens"], **dados.get("imagens", {})}
+        cfg.update(dados)
+        cfg["imagens"] = imgs
+    except Exception:  # noqa: BLE001
+        pass
+    return cfg
+
+
+def salvar_config(cfg: dict):
+    PASTA_CONFIG.mkdir(parents=True, exist_ok=True)
+    ARQ_CONFIG.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- Janela do mascote
+class JanelaMascote(QWidget):
+    """Janela sem bordas e com fundo 100% transparente, para captura no OBS/TikTok."""
+
+    movida = Signal(QPoint)
+
+    def __init__(self):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.Tool | Qt.NoDropShadowWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_NoSystemBackground)
+        self.setWindowTitle("Mascote Leão (captura)")
+        self._pix: QPixmap | None = None
+        self._arrasto: QPoint | None = None
+        self.fundo_verde = False
+
+    def definir_topo(self, topo: bool):
+        visivel = self.isVisible()
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, topo)
+        if visivel:
+            self.show()
+
+    def mostrar(self, pix: QPixmap | None):
+        if pix is not self._pix:
+            self._pix = pix
+            if pix and self.size() != pix.size() / pix.devicePixelRatio():
+                self.resize(pix.size() / pix.devicePixelRatio())
+            self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setCompositionMode(QPainter.CompositionMode_Source)
+        p.fillRect(self.rect(), QColor(0, 255, 0) if self.fundo_verde else Qt.transparent)
+        p.setCompositionMode(QPainter.CompositionMode_SourceOver)
+        if self._pix:
+            p.drawPixmap(0, 0, self._pix)
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton:
+            self._arrasto = e.globalPosition().toPoint() - self.pos()
+
+    def mouseMoveEvent(self, e):
+        if self._arrasto is not None:
+            self.move(e.globalPosition().toPoint() - self._arrasto)
+
+    def mouseReleaseEvent(self, _):
+        if self._arrasto is not None:
+            self._arrasto = None
+            self.movida.emit(self.pos())
+
+    def contextMenuEvent(self, e):
+        m = QMenu(self)
+        m.addAction("Esconder mascote", self.hide)
+        m.exec(e.globalPos())
+
+
+# ---------------------------------------------------------------- Widgets visuais
+class Medidor(QWidget):
+    """Barra de nível do microfone com marcas de limiar."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedHeight(34)
+        self.nivel = -100.0
+        self.limiar = -40.0
+        self.grito = -12.0
+        self.usar_grito = True
+        self.ativo = False
+
+    @staticmethod
+    def _x(db, w):
+        return max(0.0, min(1.0, (db + 80) / 80)) * w
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), 14
+        y = 4
+        fundo = QPainterPath()
+        fundo.addRoundedRect(QRectF(0, y, w, h), 7, 7)
+        p.fillPath(fundo, QColor("#222226"))
+        nx = self._x(self.nivel, w)
+        if nx > 1:
+            barra = QPainterPath()
+            barra.addRoundedRect(QRectF(0, y, nx, h), 7, 7)
+            cor = QColor("#C9503F") if self.usar_grito and self.nivel >= self.grito else (
+                QColor(ACENTO) if self.ativo else QColor("#4A4A52"))
+            p.fillPath(barra, cor)
+        for db, cor in ((self.limiar, "#E9E6E1"),) + (((self.grito, "#C9503F"),) if self.usar_grito else ()):
+            x = self._x(db, w)
+            p.setPen(QPen(QColor(cor), 2))
+            p.drawLine(int(x), y - 3, int(x), y + h + 3)
+        p.setPen(QColor("#6B6862"))
+        f = p.font()
+        f.setPointSize(8)
+        p.setFont(f)
+        for db in (-80, -60, -40, -20, 0):
+            x = self._x(db, w)
+            x = min(max(x, 14), w - 14)
+            p.drawText(QRectF(x - 20, y + h + 2, 40, 14), Qt.AlignCenter, f"{db}")
+
+
+class Previa(QWidget):
+    """Pré-visualização em fundo xadrez (mostra que o fundo é transparente)."""
+
+    def __init__(self):
+        super().__init__()
+        self.setMinimumSize(300, 320)
+        self.pix: QPixmap | None = None
+        self.legenda = ""
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        r = self.rect()
+        tam = 12
+        for yy in range(0, r.height(), tam):
+            for xx in range(0, r.width(), tam):
+                p.fillRect(xx, yy, tam, tam, QColor("#1E1E22") if (xx // tam + yy // tam) % 2 else QColor("#18181B"))
+        if self.pix and not self.pix.isNull():
+            area = r.adjusted(16, 16, -16, -36)
+            s = self.pix.size().scaled(area.size(), Qt.KeepAspectRatio)
+            x = area.x() + (area.width() - s.width()) // 2
+            y = area.y() + (area.height() - s.height())
+            p.drawPixmap(x, y, s.width(), s.height(), self.pix)
+        else:
+            p.setPen(QColor("#6B6862"))
+            p.drawText(r, Qt.AlignCenter, "Selecione as imagens do mascote")
+        p.setPen(QColor("#8E8A84"))
+        p.drawText(r.adjusted(0, 0, 0, -10), Qt.AlignHCenter | Qt.AlignBottom, self.legenda)
+
+
+def painel(titulo: str) -> tuple[QFrame, QVBoxLayout]:
+    f = QFrame()
+    f.setObjectName("painel")
+    lay = QVBoxLayout(f)
+    lay.setContentsMargins(16, 14, 16, 16)
+    lay.setSpacing(10)
+    t = QLabel(titulo.upper())
+    t.setObjectName("titulo")
+    lay.addWidget(t)
+    return f, lay
+
+
+class LinhaSlider(QWidget):
+    mudou = Signal(int)
+
+    def __init__(self, rotulo, minimo, maximo, valor, fmt):
+        super().__init__()
+        self.fmt = fmt
+        g = QGridLayout(self)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setVerticalSpacing(4)
+        g.addWidget(QLabel(rotulo), 0, 0)
+        self.v = QLabel()
+        self.v.setObjectName("valor")
+        g.addWidget(self.v, 0, 1, Qt.AlignRight)
+        self.s = QSlider(Qt.Horizontal)
+        self.s.setRange(minimo, maximo)
+        self.s.setValue(valor)
+        g.addWidget(self.s, 1, 0, 1, 2)
+        self.s.valueChanged.connect(self._mudou)
+        self._mudou(valor)
+
+    def _mudou(self, v):
+        self.v.setText(self.fmt(v))
+        self.mudou.emit(v)
+
+
+# ---------------------------------------------------------------- Remoção de fundo (thread)
+class TrabalhoFundo(QThread):
+    progresso = Signal(str)
+    pronto = Signal(dict, str)
+
+    def __init__(self, caminhos, saida):
+        super().__init__()
+        self.caminhos, self.saida = caminhos, saida
+
+    def run(self):
+        try:
+            from fundo import remover_fundo
+            r = remover_fundo(self.caminhos, self.saida, self.progresso.emit)
+            self.pronto.emit(r, "")
+        except Exception as e:  # noqa: BLE001
+            self.pronto.emit({}, str(e))
+
+
+# ---------------------------------------------------------------- Janela principal
+class Principal(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("raiz")
+        self.setWindowTitle("Mascote Leão")
+        self.cfg = carregar_config()
+        self.audio = MonitorAudio()
+        self.detector = DetectorVoz()
+        self.obs = ServidorOBS()
+        self.mascote = JanelaMascote()
+        self.mascote.movida.connect(self._salvar_pos)
+        self.originais: dict[str, QPixmap] = {}
+        self.escaladas: dict[str, QPixmap] = {}
+        self.rodando = False
+        self.testando = False
+        self.estado_atual = ""
+        self.proxima_piscada = 0.0
+        self.fim_piscada = 0.0
+
+        self._montar()
+        self._carregar_imagens()
+        self._aplicar_detector()
+
+        self.timer = QTimer(self)
+        self.timer.setTimerType(Qt.PreciseTimer)
+        self.timer.timeout.connect(self._tick)
+        self.timer.start(16)
+        if self.cfg["servidor_obs"]:
+            self.chk_obs.setChecked(True)
+
+    # ------------------------------------------------------------ montagem da UI
+    def _montar(self):
+        raiz = QHBoxLayout(self)
+        raiz.setContentsMargins(18, 18, 18, 18)
+        raiz.setSpacing(16)
+
+        # Coluna esquerda: marca, prévia, botão principal
+        esq = QVBoxLayout()
+        esq.setSpacing(12)
+        cab = QHBoxLayout()
+        marca = QLabel("Mascote Leão")
+        marca.setObjectName("marca")
+        cab.addWidget(marca)
+        cab.addStretch()
+        self.lbl_status = QLabel("● Parado")
+        self.lbl_status.setObjectName("sub")
+        cab.addWidget(self.lbl_status)
+        esq.addLayout(cab)
+
+        fp, lp = painel("Pré-visualização")
+        self.previa = Previa()
+        lp.addWidget(self.previa, 1)
+        esq.addWidget(fp, 1)
+
+        self.btn_iniciar = QPushButton("Iniciar mascote")
+        self.btn_iniciar.setObjectName("principal")
+        self.btn_iniciar.setCursor(Qt.PointingHandCursor)
+        self.btn_iniciar.clicked.connect(self._alternar)
+        esq.addWidget(self.btn_iniciar)
+
+        wesq = QWidget()
+        wesq.setLayout(esq)
+        wesq.setMinimumWidth(360)
+        raiz.addWidget(wesq, 5)
+
+        # Coluna direita: configurações (rolável)
+        conteudo = QWidget()
+        dir_ = QVBoxLayout(conteudo)
+        dir_.setContentsMargins(0, 0, 6, 0)
+        dir_.setSpacing(12)
+
+        # Microfone
+        f, l = painel("Microfone")
+        linha = QHBoxLayout()
+        self.cmb_mic = QComboBox()
+        self.cmb_mic.setMinimumWidth(200)
+        linha.addWidget(self.cmb_mic, 1)
+        b = QPushButton("↻")
+        b.setToolTip("Atualizar lista")
+        b.setFixedWidth(36)
+        b.clicked.connect(self._listar_mics)
+        linha.addWidget(b)
+        self.btn_testar = QPushButton("Testar microfone")
+        self.btn_testar.setCheckable(True)
+        self.btn_testar.clicked.connect(self._testar)
+        linha.addWidget(self.btn_testar)
+        l.addLayout(linha)
+        self.medidor = Medidor()
+        l.addWidget(self.medidor)
+        self.lbl_voz = QLabel("Fale algo para ver a barra reagir. A linha branca é o ponto em que o leão abre a boca.")
+        self.lbl_voz.setObjectName("sub")
+        self.lbl_voz.setWordWrap(True)
+        l.addWidget(self.lbl_voz)
+        dir_.addWidget(f)
+        self._listar_mics()
+        self.cmb_mic.currentIndexChanged.connect(self._mic_mudou)
+
+        # Detecção
+        f, l = painel("Detecção de voz")
+        self.sl_sens = LinhaSlider("Sensibilidade", 0, 100, self.cfg["sensibilidade"],
+                                   lambda v: f"{v}%  ({self._sens_db(v):.0f} dB)")
+        self.sl_sens.mudou.connect(lambda v: self._set("sensibilidade", v))
+        l.addWidget(self.sl_sens)
+        self.sl_solt = LinhaSlider("Tempo para considerar que parou de falar", 60, 1200,
+                                   self.cfg["soltura_ms"], lambda v: f"{v} ms")
+        self.sl_solt.mudou.connect(lambda v: self._set("soltura_ms", v))
+        l.addWidget(self.sl_solt)
+        self.chk_grito = QCheckBox("Usar expressão de grito quando a voz ficar alta")
+        self.chk_grito.setChecked(self.cfg["usar_grito"])
+        self.chk_grito.toggled.connect(lambda v: self._set("usar_grito", v))
+        l.addWidget(self.chk_grito)
+        self.sl_grito = LinhaSlider("Volume para grito", -40, 0, self.cfg["grito_db"], lambda v: f"{v} dB")
+        self.sl_grito.mudou.connect(lambda v: self._set("grito_db", v))
+        l.addWidget(self.sl_grito)
+        self.chk_piscar = QCheckBox("Piscar automaticamente em silêncio")
+        self.chk_piscar.setChecked(self.cfg["piscar"])
+        self.chk_piscar.toggled.connect(lambda v: self._set("piscar", v))
+        l.addWidget(self.chk_piscar)
+        dir_.addWidget(f)
+
+        # Expressões
+        f, l = painel("Imagens do mascote")
+        g = QGridLayout()
+        g.setHorizontalSpacing(10)
+        g.setVerticalSpacing(8)
+        self.campos: dict[str, QLineEdit] = {}
+        for i, (chave, nome, desc, obrig) in enumerate(EXPRESSOES):
+            rot = QLabel(f"{nome}{'' if obrig else '  (opcional)'}")
+            rot.setToolTip(desc)
+            g.addWidget(rot, i, 0)
+            campo = QLineEdit(self.cfg["imagens"].get(chave) or "")
+            campo.setPlaceholderText(desc)
+            campo.setReadOnly(True)
+            self.campos[chave] = campo
+            g.addWidget(campo, i, 1)
+            bs = QPushButton("Escolher")
+            bs.clicked.connect(lambda _=False, c=chave: self._escolher(c))
+            g.addWidget(bs, i, 2)
+            if not obrig:
+                bl = QPushButton("✕")
+                bl.setFixedWidth(32)
+                bl.setToolTip("Remover")
+                bl.clicked.connect(lambda _=False, c=chave: self._definir_imagem(c, ""))
+                g.addWidget(bl, i, 3)
+        g.setColumnStretch(1, 1)
+        l.addLayout(g)
+        lf = QHBoxLayout()
+        self.btn_fundo = QPushButton("Remover fundo das imagens")
+        self.btn_fundo.setToolTip("Roda localmente. Usa o mesmo recorte em todas as expressões, sem alterar o leão.")
+        self.btn_fundo.clicked.connect(self._remover_fundo)
+        lf.addWidget(self.btn_fundo)
+        self.lbl_fundo = QLabel("Use se suas imagens tiverem cenário atrás do leão.")
+        self.lbl_fundo.setObjectName("sub")
+        self.lbl_fundo.setWordWrap(True)
+        lf.addWidget(self.lbl_fundo, 1)
+        l.addLayout(lf)
+        dir_.addWidget(f)
+
+        # Aparência
+        f, l = painel("Mascote na tela")
+        self.sl_tam = LinhaSlider("Tamanho", 10, 120, self.cfg["tamanho"], lambda v: f"{v}%")
+        self.sl_tam.mudou.connect(self._tam_mudou)
+        l.addWidget(self.sl_tam)
+        self.lbl_px = QLabel()
+        self.lbl_px.setObjectName("sub")
+        l.addWidget(self.lbl_px)
+        for attr, texto, chave in (
+            ("chk_topo", "Manter sempre no topo", "sempre_no_topo"),
+            ("chk_espelhar", "Espelhar horizontalmente", "espelhar"),
+            ("chk_verde", "Fundo verde (chroma key), só se o programa de live não aceitar transparência", "fundo_verde"),
+        ):
+            c = QCheckBox(texto)
+            c.setChecked(self.cfg[chave])
+            c.toggled.connect(lambda v, k=chave: self._aparencia(k, v))
+            setattr(self, attr, c)
+            l.addWidget(c)
+        dir_.addWidget(f)
+
+        # Transmissão
+        f, l = painel("OBS / TikTok LIVE Studio")
+        info = QLabel(
+            "<b>Captura de janela</b>: adicione uma fonte de Captura de Janela e escolha "
+            "<i>Mascote Leão (captura)</i>. No OBS use o método <i>Windows 10 (1903 e superior)</i> "
+            "para manter a transparência.<br><br>"
+            "<b>Fonte de navegador (OBS)</b>: transparência perfeita, sem janela na tela.")
+        info.setObjectName("sub")
+        info.setWordWrap(True)
+        l.addWidget(info)
+        lo = QHBoxLayout()
+        self.chk_obs = QCheckBox("Ativar fonte de navegador")
+        self.chk_obs.toggled.connect(self._alternar_obs)
+        lo.addWidget(self.chk_obs)
+        lo.addStretch()
+        lo.addWidget(QLabel("Porta"))
+        self.spn_porta = QSpinBox()
+        self.spn_porta.setRange(1024, 65535)
+        self.spn_porta.setValue(self.cfg["porta_obs"])
+        self.spn_porta.valueChanged.connect(lambda v: self._set("porta_obs", v))
+        lo.addWidget(self.spn_porta)
+        l.addLayout(lo)
+        lu = QHBoxLayout()
+        self.txt_url = QLineEdit()
+        self.txt_url.setReadOnly(True)
+        lu.addWidget(self.txt_url, 1)
+        bc = QPushButton("Copiar")
+        bc.clicked.connect(lambda: QGuiApplication.clipboard().setText(self.txt_url.text()))
+        lu.addWidget(bc)
+        l.addLayout(lu)
+        self._atualizar_url()
+        dir_.addWidget(f)
+        dir_.addStretch()
+
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setWidget(conteudo)
+        conteudo.setObjectName("raiz")
+        raiz.addWidget(sc, 6)
+
+    # ------------------------------------------------------------ helpers
+    @staticmethod
+    def _sens_db(v):
+        return -10 - v * 0.6  # 0% -> -10 dB (pouco sensível), 100% -> -70 dB
+
+    def _set(self, chave, valor):
+        self.cfg[chave] = valor
+        self._aplicar_detector()
+        salvar_config(self.cfg)
+
+    def _aplicar_detector(self):
+        d = self.detector
+        d.limiar_db = self._sens_db(self.cfg["sensibilidade"])
+        d.soltura_ms = self.cfg["soltura_ms"]
+        d.usar_grito = self.cfg["usar_grito"] and "gritando" in self.originais
+        d.limiar_grito_db = self.cfg["grito_db"]
+        self.medidor.limiar, self.medidor.grito, self.medidor.usar_grito = d.limiar_db, d.limiar_grito_db, d.usar_grito
+        if hasattr(self, "sl_grito"):
+            self.sl_grito.setEnabled(d.usar_grito)
+
+    def _listar_mics(self):
+        atual = self.cfg.get("microfone")
+        self.cmb_mic.blockSignals(True)
+        self.cmb_mic.clear()
+        self.cmb_mic.addItem("Microfone padrão do Windows", None)
+        try:
+            for idx, nome in listar_microfones():
+                self.cmb_mic.addItem(nome, nome)
+        except Exception as e:  # noqa: BLE001
+            self.lbl_voz.setText(f"Não foi possível listar microfones: {e}")
+        i = self.cmb_mic.findData(atual)
+        self.cmb_mic.setCurrentIndex(max(i, 0))
+        self.cmb_mic.blockSignals(False)
+
+    def _indice_mic(self):
+        nome = self.cmb_mic.currentData()
+        if nome is None:
+            return None
+        for idx, n in listar_microfones():
+            if n == nome:
+                return idx
+        return None
+
+    def _mic_mudou(self):
+        self._set("microfone", self.cmb_mic.currentData())
+        if self.audio.ativo:
+            self._abrir_audio()
+
+    def _abrir_audio(self):
+        self.audio.iniciar(self._indice_mic())
+        if self.audio.erro:
+            self.lbl_voz.setText(f"Erro ao abrir o microfone: {self.audio.erro}")
+        return not self.audio.erro
+
+    def _atualizar_audio(self):
+        precisa = self.rodando or self.testando
+        if precisa and not self.audio.ativo:
+            self._abrir_audio()
+        elif not precisa and self.audio.ativo:
+            self.audio.parar()
+
+    # ------------------------------------------------------------ imagens
+    def _escolher(self, chave):
+        arq, _ = QFileDialog.getOpenFileName(self, "Escolher imagem", str(RAIZ / "imagens"),
+                                             "Imagens (*.png *.webp *.jpg *.jpeg *.gif *.bmp)")
+        if arq:
+            self._definir_imagem(chave, arq)
+
+    def _definir_imagem(self, chave, caminho):
+        self.cfg["imagens"][chave] = caminho
+        self.campos[chave].setText(caminho)
+        salvar_config(self.cfg)
+        self._carregar_imagens()
+
+    def _carregar_imagens(self):
+        self.originais = {}
+        for chave, *_ in EXPRESSOES:
+            c = self.cfg["imagens"].get(chave)
+            if c and Path(c).exists():
+                px = QPixmap(c)
+                if not px.isNull():
+                    self.originais[chave] = px
+        self._aplicar_detector()
+        self._escalar()
+        self.obs.definir_imagens({k: self.cfg["imagens"][k] for k in self.originais})
+        self.estado_atual = ""
+
+    def _escalar(self):
+        """Redimensiona uma vez (não a cada quadro) para gastar o mínimo de CPU."""
+        self.escaladas = {}
+        fator = self.cfg["tamanho"] / 100
+        dpr = self.mascote.devicePixelRatioF() or 1.0
+        for k, px in self.originais.items():
+            alvo = QSize(max(1, int(px.width() * fator * dpr)), max(1, int(px.height() * fator * dpr)))
+            img = px.toImage()
+            if self.cfg["espelhar"]:
+                img = img.mirrored(True, False)
+            e = QPixmap.fromImage(img.scaled(alvo, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            e.setDevicePixelRatio(dpr)
+            self.escaladas[k] = e
+        ref = self.originais.get("fechada")
+        if ref:
+            self.lbl_px.setText(f"{int(ref.width() * fator)} × {int(ref.height() * fator)} px na tela")
+        self.estado_atual = ""
+
+    def _tam_mudou(self, v):
+        self.cfg["tamanho"] = v
+        salvar_config(self.cfg)
+        self._escalar()
+
+    def _aparencia(self, chave, v):
+        self.cfg[chave] = v
+        salvar_config(self.cfg)
+        if chave == "espelhar":
+            self._escalar()
+        elif chave == "sempre_no_topo":
+            self.mascote.definir_topo(v)
+        elif chave == "fundo_verde":
+            self.mascote.fundo_verde = v
+            self.mascote.update()
+
+    def _remover_fundo(self):
+        caminhos = {k: self.cfg["imagens"][k] for k in self.originais}
+        if not caminhos:
+            return
+        try:
+            import rembg  # noqa: F401
+        except ImportError:
+            QMessageBox.information(self, "Remover fundo", "Para usar esta função rode instalar.bat novamente "
+                                    "(ele instala o removedor de fundo local).")
+            return
+        self.btn_fundo.setEnabled(False)
+        self.lbl_fundo.setText("Preparando (na primeira vez baixa o modelo, ~170 MB)...")
+        saida = PASTA_CONFIG / "imagens" / time.strftime("%Y%m%d-%H%M%S")
+        self._trab = TrabalhoFundo(caminhos, str(saida))
+        self._trab.progresso.connect(self.lbl_fundo.setText)
+        self._trab.pronto.connect(self._fundo_pronto)
+        self._trab.start()
+
+    def _fundo_pronto(self, resultado, erro):
+        self.btn_fundo.setEnabled(True)
+        if erro:
+            self.lbl_fundo.setText(f"Erro: {erro}")
+            return
+        for k, c in resultado.items():
+            self.cfg["imagens"][k] = c
+            self.campos[k].setText(c)
+        salvar_config(self.cfg)
+        self._carregar_imagens()
+        self.lbl_fundo.setText("Pronto. Fundo removido de todas as expressões.")
+
+    # ------------------------------------------------------------ início / parada
+    def _testar(self, ligado):
+        self.testando = ligado
+        self.btn_testar.setText("Parar teste" if ligado else "Testar microfone")
+        self._atualizar_audio()
+
+    def _alternar(self):
+        if not self.rodando:
+            if not {"fechada", "aberta"} <= self.originais.keys():
+                QMessageBox.warning(self, "Imagens", "Selecione pelo menos as imagens de boca fechada e boca aberta.")
+                return
+            self.rodando = True
+            self._atualizar_audio()
+            if not self.audio.ativo:
+                self.rodando = False
+                return
+            self.mascote.definir_topo(self.cfg["sempre_no_topo"])
+            self.mascote.fundo_verde = self.cfg["fundo_verde"]
+            self.estado_atual = ""
+            self._tick()
+            pos = self.cfg.get("pos")
+            if pos:
+                self.mascote.move(*pos)
+            else:
+                tela = QGuiApplication.primaryScreen().availableGeometry()
+                self.mascote.move(tela.right() - self.mascote.width() - 40, tela.bottom() - self.mascote.height())
+            self.mascote.show()
+        else:
+            self.rodando = False
+            self.mascote.hide()
+            self._atualizar_audio()
+        self.btn_iniciar.setText("Parar mascote" if self.rodando else "Iniciar mascote")
+        self.btn_iniciar.setProperty("rodando", self.rodando)
+        self.btn_iniciar.style().unpolish(self.btn_iniciar)
+        self.btn_iniciar.style().polish(self.btn_iniciar)
+
+    def _salvar_pos(self, p: QPoint):
+        self.cfg["pos"] = [p.x(), p.y()]
+        salvar_config(self.cfg)
+
+    def _alternar_obs(self, v):
+        self.cfg["servidor_obs"] = v
+        salvar_config(self.cfg)
+        if v:
+            erro = self.obs.iniciar(self.cfg["porta_obs"])
+            if erro:
+                QMessageBox.warning(self, "Fonte de navegador", f"Não foi possível usar a porta: {erro}")
+                self.chk_obs.setChecked(False)
+                return
+        else:
+            self.obs.parar()
+        self.spn_porta.setEnabled(not v)
+        self._atualizar_url()
+
+    def _atualizar_url(self):
+        self.txt_url.setText(f"http://127.0.0.1:{self.cfg['porta_obs']}/")
+
+    # ------------------------------------------------------------ loop (~60 fps, custo mínimo)
+    def _tick(self):
+        agora = time.perf_counter() * 1000
+        nivel = self.audio.nivel_db() if self.audio.ativo else -100.0
+        estado_voz = self.detector.atualizar(nivel, agora)
+
+        if estado_voz == "gritando":
+            exp = "gritando"
+        elif estado_voz == "falando":
+            exp = "aberta"
+        else:
+            exp = "fechada"
+            if self.cfg["piscar"] and "piscando" in self.originais:
+                if agora >= self.proxima_piscada:
+                    self.fim_piscada = agora + 140
+                    self.proxima_piscada = agora + random.uniform(2500, 6000)
+                if agora < self.fim_piscada:
+                    exp = "piscando"
+        if exp not in self.originais:
+            exp = "aberta" if exp == "gritando" else "fechada"
+
+        self.medidor.nivel = nivel
+        self.medidor.ativo = estado_voz != "silencio"
+        self.medidor.update()
+
+        if exp != self.estado_atual:
+            self.estado_atual = exp
+            self.mascote.mostrar(self.escaladas.get(exp))
+            self.previa.pix = self.originais.get(exp)
+            if self.cfg["espelhar"] and self.previa.pix:
+                self.previa.pix = QPixmap.fromImage(self.previa.pix.toImage().mirrored(True, False))
+            self.obs.publicar(exp)
+        nomes = {"fechada": "Em silêncio", "aberta": "Falando", "gritando": "Gritando", "piscando": "Piscando"}
+        legenda = nomes.get(exp, "") if (self.rodando or self.testando) else "Pré-visualização"
+        if legenda != self.previa.legenda or self.medidor.ativo:
+            self.previa.legenda = legenda
+            self.previa.update()
+        txt = "● Ao vivo" if self.rodando else ("● Testando" if self.testando else "● Parado")
+        cor = "#6CC07A" if self.rodando else (ACENTO if self.testando else "#8E8A84")
+        if self.lbl_status.text() != txt:
+            self.lbl_status.setText(txt)
+            self.lbl_status.setStyleSheet(f"color:{cor}")
+
+    def closeEvent(self, e):
+        self.audio.parar()
+        self.obs.parar()
+        self.mascote.close()
+        super().closeEvent(e)
+
+
+def main():
+    QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setStyleSheet(CSS)
+    icone = RAIZ / "imagens" / "transparentes" / "fechada.png"
+    if icone.exists():
+        app.setWindowIcon(QIcon(str(icone)))
+    w = Principal()
+    w.resize(1100, 760)
+    w.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
