@@ -26,6 +26,7 @@ function quadro(q){
  else op.gritando=o*b;
  // a ordem dos <img> segue a ordem de desenho: fechada, aberta, piscando, gritando
  for(const n in imgs)imgs[n].style.opacity=op[n]||0;
+ m.style.inset=q.cena?'0':'6% 7% 0 7%';
  m.style.transform=`translateY(${q.dy*100}%) rotate(${q.rot}deg) scale(${q.sx},${q.sy})`;}
 const es=new EventSource('/eventos');
 es.addEventListener('imagens',e=>carregar(JSON.parse(e.data)));

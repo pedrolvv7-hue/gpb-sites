@@ -16,6 +16,18 @@ O mascote reage à sua voz pelo microfone, com detecção 100% local. Não usa w
 3. Clique em **Iniciar mascote**. A janela do leão aparece. Arraste com o mouse para posicionar;
    a posição fica salva para as próximas lives.
 
+## Formato e posição
+
+No painel **Mascote na tela**:
+
+* **Formato: Cena completa** (padrão): mostra a imagem inteira, com o fundo da cabana, no formato
+  retangular original (16:9). Com voz, só a expressão do leão muda, com transições suaves e piscadas.
+  O fundo fica parado, por isso nesse modo não há balanço do corpo.
+* **Formato: Só o leão**: usa os recortes sem fundo, com respiração e balanço.
+* **Posição**: encaixa a janela exatamente no canto escolhido da tela, sem folga. Se você arrastar
+  com o mouse, a posição passa para "Livre" e fica salva.
+* **Tamanho**: 25% equivale a mais ou menos um quarto da largura da imagem original.
+
 ## Animação suave
 
 O leão não fica só trocando fotos travadas. A cada quadro (60 por segundo) o programa mistura as fotos

@@ -45,7 +45,11 @@ PADRAO = {
     "porta_obs": 8765,
     "servidor_obs": False,
     "pos": None,
+    "modo": "cena",
+    "canto": "inferior_direito",
+    "tamanho_cena": 25,
     "imagens": {k: str(RAIZ / "imagens" / "transparentes" / f"{k}.png") for k, *_ in EXPRESSOES},
+    "imagens_cena": {k: str(RAIZ / "imagens" / "originais" / f"{k}.jpg") for k, *_ in EXPRESSOES},
 }
 
 ACENTO = "#E8A33D"
@@ -83,8 +87,9 @@ def carregar_config() -> dict:
     try:
         dados = json.loads(ARQ_CONFIG.read_text(encoding="utf-8"))
         imgs = {**cfg["imagens"], **dados.get("imagens", {})}
+        cena = {**cfg["imagens_cena"], **dados.get("imagens_cena", {})}
         cfg.update(dados)
-        cfg["imagens"] = imgs
+        cfg["imagens"], cfg["imagens_cena"] = imgs, cena
     except Exception:  # noqa: BLE001
         pass
     return cfg
@@ -96,7 +101,8 @@ def salvar_config(cfg: dict):
 
 
 # ---------------------------------------------------------------- Desenho animado
-MARGEM = 0.07  # folga em volta do mascote para o balanço/pulo não ser cortado
+MARGEM_RECORTE = 0.07  # folga em volta do mascote recortado para o balanço/pulo não ser cortado
+MARGEM = MARGEM_RECORTE  # no modo cena completa vira 0: o quadro ocupa a janela inteira
 
 
 def desenhar_mascote(p: QPainter, area: QRectF, fotos: dict[str, QPixmap], params: dict | None):
@@ -153,7 +159,8 @@ class JanelaMascote(QWidget):
         if ref:
             dpr = ref.devicePixelRatio() or 1.0
             w, h = ref.width() / dpr, ref.height() / dpr
-            self.resize(int(w * (1 + 2 * MARGEM)), int(h * (1 + MARGEM)))
+            m = globals()["MARGEM"]
+            self.resize(round(w * (1 + 2 * m)), round(h * (1 + m)))
         self.update()
 
     def quadro(self, params: dict):
@@ -262,7 +269,8 @@ class Previa(QWidget):
         if not ref:
             return
         area = self.rect().adjusted(16, 16, -16, -36)
-        alvo = ref.size().scaled(int(area.width() / (1 + 2 * MARGEM)), int(area.height() / (1 + MARGEM)),
+        m = globals()["MARGEM"]
+        alvo = ref.size().scaled(int(area.width() / (1 + 2 * m)), int(area.height() / (1 + m)),
                                  Qt.KeepAspectRatio)
         dpr = self.devicePixelRatioF() or 1.0
         for k, px in self.originais.items():
@@ -369,7 +377,7 @@ class Principal(QWidget):
         self.animador = Animador()
 
         self._montar()
-        self._carregar_imagens()
+        self._modo_mudou()
         self._aplicar_detector()
 
         self.timer = QTimer(self)
@@ -494,7 +502,7 @@ class Principal(QWidget):
             rot = QLabel(f"{nome}{'' if obrig else '  (opcional)'}")
             rot.setToolTip(desc)
             g.addWidget(rot, i, 0)
-            campo = QLineEdit(self.cfg["imagens"].get(chave) or "")
+            campo = QLineEdit(self._imgs().get(chave) or "")
             campo.setPlaceholderText(desc)
             campo.setReadOnly(True)
             self.campos[chave] = campo
@@ -524,7 +532,25 @@ class Principal(QWidget):
 
         # Aparência
         f, l = painel("Mascote na tela")
-        self.sl_tam = LinhaSlider("Tamanho", 10, 120, self.cfg["tamanho"], lambda v: f"{v}%")
+        gm = QGridLayout()
+        gm.addWidget(QLabel("Formato"), 0, 0)
+        self.cmb_modo = QComboBox()
+        self.cmb_modo.addItem("Cena completa (com o fundo da cabana)", "cena")
+        self.cmb_modo.addItem("Só o leão (fundo transparente)", "recorte")
+        self.cmb_modo.setCurrentIndex(max(0, self.cmb_modo.findData(self.cfg["modo"])))
+        gm.addWidget(self.cmb_modo, 0, 1)
+        gm.addWidget(QLabel("Posição"), 1, 0)
+        self.cmb_canto = QComboBox()
+        for txt, d in (("Canto inferior direito", "inferior_direito"), ("Canto inferior esquerdo", "inferior_esquerdo"),
+                       ("Canto superior direito", "superior_direito"), ("Canto superior esquerdo", "superior_esquerdo"),
+                       ("Livre (arrastar com o mouse)", "livre")):
+            self.cmb_canto.addItem(txt, d)
+        self.cmb_canto.setCurrentIndex(max(0, self.cmb_canto.findData(self.cfg["canto"])))
+        gm.addWidget(self.cmb_canto, 1, 1)
+        gm.setColumnStretch(1, 1)
+        l.addLayout(gm)
+        self.sl_tam = LinhaSlider("Tamanho", 10, 120, self.cfg["tamanho_cena" if self.cfg["modo"] == "cena" else "tamanho"],
+                                  lambda v: f"{v}%")
         self.sl_tam.mudou.connect(self._tam_mudou)
         l.addWidget(self.sl_tam)
         self.lbl_px = QLabel()
@@ -575,6 +601,8 @@ class Principal(QWidget):
         self._atualizar_url()
         dir_.addWidget(f)
         dir_.addStretch()
+        self.cmb_modo.currentIndexChanged.connect(self._modo_mudou)
+        self.cmb_canto.currentIndexChanged.connect(self._canto_mudou)
 
         sc = QScrollArea()
         sc.setWidgetResizable(True)
@@ -651,28 +679,68 @@ class Principal(QWidget):
             self._definir_imagem(chave, arq)
 
     def _definir_imagem(self, chave, caminho):
-        self.cfg["imagens"][chave] = caminho
+        self._imgs()[chave] = caminho
         self.campos[chave].setText(caminho)
         salvar_config(self.cfg)
         self._carregar_imagens()
 
+    def _imgs(self) -> dict:
+        return self.cfg["imagens_cena" if self.cfg["modo"] == "cena" else "imagens"]
+
+    def _tam_chave(self):
+        return "tamanho_cena" if self.cfg["modo"] == "cena" else "tamanho"
+
+    def _modo_mudou(self):
+        global MARGEM
+        self.cfg["modo"] = self.cmb_modo.currentData()
+        MARGEM = 0.0 if self.cfg["modo"] == "cena" else MARGEM_RECORTE
+        salvar_config(self.cfg)
+        for k, campo in self.campos.items():
+            campo.setText(self._imgs().get(k) or "")
+        self.sl_tam.s.blockSignals(True)
+        self.sl_tam.s.setValue(self.cfg[self._tam_chave()])
+        self.sl_tam.v.setText(f"{self.cfg[self._tam_chave()]}%")
+        self.sl_tam.s.blockSignals(False)
+        self.btn_fundo.setEnabled(self.cfg["modo"] != "cena")
+        self.chk_verde.setEnabled(self.cfg["modo"] != "cena")
+        self._carregar_imagens()
+        self._posicionar()
+
+    def _posicionar(self):
+        """Encaixa a janela no canto escolhido da tela (sem folga, exatamente na borda)."""
+        canto = self.cfg["canto"]
+        if canto == "livre":
+            if self.cfg.get("pos"):
+                self.mascote.move(*self.cfg["pos"])
+            return
+        tela = QGuiApplication.primaryScreen().geometry()
+        w, h = self.mascote.width(), self.mascote.height()
+        x = tela.left() if "esquerdo" in canto else tela.right() + 1 - w
+        y = tela.top() if "superior" in canto else tela.bottom() + 1 - h
+        self.mascote.move(x, y)
+
+    def _canto_mudou(self):
+        self.cfg["canto"] = self.cmb_canto.currentData()
+        salvar_config(self.cfg)
+        self._posicionar()
+
     def _carregar_imagens(self):
         self.originais = {}
         for chave, *_ in EXPRESSOES:
-            c = self.cfg["imagens"].get(chave)
+            c = self._imgs().get(chave)
             if c and Path(c).exists():
                 px = QPixmap(c)
                 if not px.isNull():
                     self.originais[chave] = px
         self._aplicar_detector()
         self._escalar()
-        self.obs.definir_imagens({k: self.cfg["imagens"][k] for k in self.originais})
+        self.obs.definir_imagens({k: self._imgs()[k] for k in self.originais})
         self.estado_atual = ""
 
     def _escalar(self):
         """Redimensiona uma vez (não a cada quadro) para gastar o mínimo de CPU."""
         self.escaladas = {}
-        fator = self.cfg["tamanho"] / 100
+        fator = self.cfg[self._tam_chave()] / 100
         dpr = self.mascote.devicePixelRatioF() or 1.0
         for k, px in self.originais.items():
             alvo = QSize(max(1, int(px.width() * fator * dpr)), max(1, int(px.height() * fator * dpr)))
@@ -689,9 +757,11 @@ class Principal(QWidget):
         self.previa.definir_fotos(self.originais, self.cfg["espelhar"])
 
     def _tam_mudou(self, v):
-        self.cfg["tamanho"] = v
+        self.cfg[self._tam_chave()] = v
         salvar_config(self.cfg)
         self._escalar()
+        if hasattr(self, "cmb_canto"):
+            self._posicionar()
 
     def _aparencia(self, chave, v):
         self.cfg[chave] = v
@@ -705,7 +775,7 @@ class Principal(QWidget):
             self.mascote.update()
 
     def _remover_fundo(self):
-        caminhos = {k: self.cfg["imagens"][k] for k in self.originais}
+        caminhos = {k: self._imgs()[k] for k in self.originais}
         if not caminhos:
             return
         try:
@@ -728,7 +798,7 @@ class Principal(QWidget):
             self.lbl_fundo.setText(f"Erro: {erro}")
             return
         for k, c in resultado.items():
-            self.cfg["imagens"][k] = c
+            self._imgs()[k] = c
             self.campos[k].setText(c)
         salvar_config(self.cfg)
         self._carregar_imagens()
@@ -753,12 +823,7 @@ class Principal(QWidget):
             self.mascote.definir_topo(self.cfg["sempre_no_topo"])
             self.mascote.fundo_verde = self.cfg["fundo_verde"]
             self._tick()
-            pos = self.cfg.get("pos")
-            if pos:
-                self.mascote.move(*pos)
-            else:
-                tela = QGuiApplication.primaryScreen().availableGeometry()
-                self.mascote.move(tela.right() - self.mascote.width() - 40, tela.bottom() - self.mascote.height())
+            self._posicionar()
             self.mascote.show()
         else:
             self.rodando = False
@@ -771,6 +836,10 @@ class Principal(QWidget):
 
     def _salvar_pos(self, p: QPoint):
         self.cfg["pos"] = [p.x(), p.y()]
+        self.cfg["canto"] = "livre"
+        self.cmb_canto.blockSignals(True)
+        self.cmb_canto.setCurrentIndex(self.cmb_canto.findData("livre"))
+        self.cmb_canto.blockSignals(False)
         salvar_config(self.cfg)
 
     def _alternar_obs(self, v):
@@ -801,7 +870,7 @@ class Principal(QWidget):
 
         an = self.animador
         an.piscar = self.cfg["piscar"] and ("piscando" in self.originais or "gritando" in self.originais)
-        an.intensidade = self.cfg["movimento"] / 100 if self.cfg["suave"] else 0.0
+        an.intensidade = self.cfg["movimento"] / 100 if (self.cfg["suave"] and self.cfg["modo"] != "cena") else 0.0
         params = an.atualizar(dt, nivel, self.detector.limiar_db, estado_voz)
         if not self.cfg["suave"]:
             # modo clássico: troca direta de foto, sem fades nem movimento
@@ -814,7 +883,7 @@ class Principal(QWidget):
 
         self.mascote.quadro(params)
         self.previa.params = params
-        self.obs.publicar(params)
+        self.obs.publicar({**params, "cena": 1.0 if self.cfg["modo"] == "cena" else 0.0})
 
         nomes = {"silencio": "Em silêncio", "falando": "Falando", "gritando": "Gritando"}
         self.previa.legenda = nomes[estado_voz] if (self.rodando or self.testando) else "Pré-visualização"
