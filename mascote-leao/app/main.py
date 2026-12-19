@@ -3,18 +3,18 @@ from __future__ import annotations
 
 import json
 import os
-import random
 import sys
 import time
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QFont, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QMenu, QMessageBox, QPushButton, QScrollArea, QSlider, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from animacao import Animador, pesos_camadas
 from audio import DetectorVoz, MonitorAudio, listar_microfones
 from servidor_obs import ServidorOBS
 
@@ -36,6 +36,8 @@ PADRAO = {
     "grito_db": -12,
     "usar_grito": True,
     "piscar": True,
+    "suave": True,
+    "movimento": 100,
     "tamanho": 45,
     "sempre_no_topo": True,
     "fundo_verde": False,
@@ -93,6 +95,36 @@ def salvar_config(cfg: dict):
     ARQ_CONFIG.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- Desenho animado
+MARGEM = 0.07  # folga em volta do mascote para o balanço/pulo não ser cortado
+
+
+def desenhar_mascote(p: QPainter, area: QRectF, fotos: dict[str, QPixmap], params: dict | None):
+    """Desenha as fotos misturadas com opacidade + transformação suave, ancorado na base."""
+    if not fotos or "fechada" not in fotos:
+        return
+    ref = fotos["fechada"]
+    dpr = ref.devicePixelRatio() or 1.0
+    w, h = ref.width() / dpr, ref.height() / dpr
+    p.save()
+    p.setRenderHint(QPainter.SmoothPixmapTransform)
+    p.setRenderHint(QPainter.Antialiasing)
+    # base centralizada no fundo da área
+    p.translate(area.center().x(), area.bottom())
+    if params:
+        p.translate(0, params["dy"] * h)
+        p.rotate(params["rot"])
+        p.scale(params["sx"], params["sy"])
+        camadas = pesos_camadas(params, set(fotos))
+    else:
+        camadas = [("fechada", 1.0)]
+    alvo = QRectF(-w / 2, -h, w, h)
+    for nome, alfa in camadas:
+        p.setOpacity(alfa)
+        p.drawPixmap(alvo, fotos[nome], QRectF(fotos[nome].rect()))
+    p.restore()
+
+
 # ---------------------------------------------------------------- Janela do mascote
 class JanelaMascote(QWidget):
     """Janela sem bordas e com fundo 100% transparente, para captura no OBS/TikTok."""
@@ -104,7 +136,8 @@ class JanelaMascote(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_NoSystemBackground)
         self.setWindowTitle("Mascote Leão (captura)")
-        self._pix: QPixmap | None = None
+        self.fotos: dict[str, QPixmap] = {}
+        self.params: dict | None = None
         self._arrasto: QPoint | None = None
         self.fundo_verde = False
 
@@ -114,11 +147,18 @@ class JanelaMascote(QWidget):
         if visivel:
             self.show()
 
-    def mostrar(self, pix: QPixmap | None):
-        if pix is not self._pix:
-            self._pix = pix
-            if pix and self.size() != pix.size() / pix.devicePixelRatio():
-                self.resize(pix.size() / pix.devicePixelRatio())
+    def definir_fotos(self, fotos: dict[str, QPixmap]):
+        self.fotos = fotos
+        ref = fotos.get("fechada")
+        if ref:
+            dpr = ref.devicePixelRatio() or 1.0
+            w, h = ref.width() / dpr, ref.height() / dpr
+            self.resize(int(w * (1 + 2 * MARGEM)), int(h * (1 + MARGEM)))
+        self.update()
+
+    def quadro(self, params: dict):
+        self.params = params
+        if self.isVisible():
             self.update()
 
     def paintEvent(self, _):
@@ -126,8 +166,7 @@ class JanelaMascote(QWidget):
         p.setCompositionMode(QPainter.CompositionMode_Source)
         p.fillRect(self.rect(), QColor(0, 255, 0) if self.fundo_verde else Qt.transparent)
         p.setCompositionMode(QPainter.CompositionMode_SourceOver)
-        if self._pix:
-            p.drawPixmap(0, 0, self._pix)
+        desenhar_mascote(p, QRectF(self.rect()), self.fotos, self.params)
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
@@ -195,28 +234,59 @@ class Medidor(QWidget):
 
 
 class Previa(QWidget):
-    """Pré-visualização em fundo xadrez (mostra que o fundo é transparente)."""
+    """Pré-visualização animada em fundo xadrez (mostra que o fundo é transparente)."""
 
     def __init__(self):
         super().__init__()
         self.setMinimumSize(300, 320)
-        self.pix: QPixmap | None = None
+        self.originais: dict[str, QPixmap] = {}
+        self.fotos: dict[str, QPixmap] = {}
+        self.params: dict | None = None
         self.legenda = ""
+        self.espelhar = False
+        self._xadrez: QPixmap | None = None
+
+    def definir_fotos(self, originais: dict[str, QPixmap], espelhar: bool):
+        self.originais, self.espelhar = originais, espelhar
+        self._reescalar()
+
+    def resizeEvent(self, e):
+        self._xadrez = None
+        self._reescalar()
+        super().resizeEvent(e)
+
+    def _reescalar(self):
+        """Fotos pré-redimensionadas para o tamanho da prévia (barato desenhar a 60 fps)."""
+        self.fotos = {}
+        ref = self.originais.get("fechada")
+        if not ref:
+            return
+        area = self.rect().adjusted(16, 16, -16, -36)
+        alvo = ref.size().scaled(int(area.width() / (1 + 2 * MARGEM)), int(area.height() / (1 + MARGEM)),
+                                 Qt.KeepAspectRatio)
+        dpr = self.devicePixelRatioF() or 1.0
+        for k, px in self.originais.items():
+            img = px.toImage()
+            if self.espelhar:
+                img = img.mirrored(True, False)
+            e = QPixmap.fromImage(img.scaled(alvo * dpr, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            e.setDevicePixelRatio(dpr)
+            self.fotos[k] = e
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.setRenderHint(QPainter.SmoothPixmapTransform)
         r = self.rect()
-        tam = 12
-        for yy in range(0, r.height(), tam):
-            for xx in range(0, r.width(), tam):
-                p.fillRect(xx, yy, tam, tam, QColor("#1E1E22") if (xx // tam + yy // tam) % 2 else QColor("#18181B"))
-        if self.pix and not self.pix.isNull():
-            area = r.adjusted(16, 16, -16, -36)
-            s = self.pix.size().scaled(area.size(), Qt.KeepAspectRatio)
-            x = area.x() + (area.width() - s.width()) // 2
-            y = area.y() + (area.height() - s.height())
-            p.drawPixmap(x, y, s.width(), s.height(), self.pix)
+        if self._xadrez is None or self._xadrez.size() != r.size():
+            self._xadrez = QPixmap(r.size())
+            q = QPainter(self._xadrez)
+            tam = 12
+            for yy in range(0, r.height(), tam):
+                for xx in range(0, r.width(), tam):
+                    q.fillRect(xx, yy, tam, tam, QColor("#1E1E22") if (xx // tam + yy // tam) % 2 else QColor("#18181B"))
+            q.end()
+        p.drawPixmap(0, 0, self._xadrez)
+        if self.fotos:
+            desenhar_mascote(p, QRectF(r.adjusted(16, 16, -16, -36)), self.fotos, self.params)
         else:
             p.setPen(QColor("#6B6862"))
             p.drawText(r, Qt.AlignCenter, "Selecione as imagens do mascote")
@@ -296,8 +366,7 @@ class Principal(QWidget):
         self.rodando = False
         self.testando = False
         self.estado_atual = ""
-        self.proxima_piscada = 0.0
-        self.fim_piscada = 0.0
+        self.animador = Animador()
 
         self._montar()
         self._carregar_imagens()
@@ -394,10 +463,25 @@ class Principal(QWidget):
         self.sl_grito = LinhaSlider("Volume para grito", -40, 0, self.cfg["grito_db"], lambda v: f"{v} dB")
         self.sl_grito.mudou.connect(lambda v: self._set("grito_db", v))
         l.addWidget(self.sl_grito)
-        self.chk_piscar = QCheckBox("Piscar automaticamente em silêncio")
+        self.chk_piscar = QCheckBox("Piscar automaticamente")
         self.chk_piscar.setChecked(self.cfg["piscar"])
         self.chk_piscar.toggled.connect(lambda v: self._set("piscar", v))
         l.addWidget(self.chk_piscar)
+        dir_.addWidget(f)
+
+        # Animação
+        f, l = painel("Animação")
+        self.chk_suave = QCheckBox("Animação suave (transições, respiração e balanço ao falar)")
+        self.chk_suave.setChecked(self.cfg["suave"])
+        self.chk_suave.toggled.connect(lambda v: self._set("suave", v))
+        l.addWidget(self.chk_suave)
+        self.sl_mov = LinhaSlider("Intensidade do movimento", 0, 200, self.cfg["movimento"], lambda v: f"{v}%")
+        self.sl_mov.mudou.connect(lambda v: self._set("movimento", v))
+        l.addWidget(self.sl_mov)
+        dica = QLabel("A boca abre conforme o volume da voz, os olhos piscam sozinhos e o corpo respira em repouso.")
+        dica.setObjectName("sub")
+        dica.setWordWrap(True)
+        l.addWidget(dica)
         dir_.addWidget(f)
 
         # Expressões
@@ -601,7 +685,8 @@ class Principal(QWidget):
         ref = self.originais.get("fechada")
         if ref:
             self.lbl_px.setText(f"{int(ref.width() * fator)} × {int(ref.height() * fator)} px na tela")
-        self.estado_atual = ""
+        self.mascote.definir_fotos(self.escaladas)
+        self.previa.definir_fotos(self.originais, self.cfg["espelhar"])
 
     def _tam_mudou(self, v):
         self.cfg["tamanho"] = v
@@ -667,7 +752,6 @@ class Principal(QWidget):
                 return
             self.mascote.definir_topo(self.cfg["sempre_no_topo"])
             self.mascote.fundo_verde = self.cfg["fundo_verde"]
-            self.estado_atual = ""
             self._tick()
             pos = self.cfg.get("pos")
             if pos:
@@ -706,42 +790,35 @@ class Principal(QWidget):
     def _atualizar_url(self):
         self.txt_url.setText(f"http://127.0.0.1:{self.cfg['porta_obs']}/")
 
-    # ------------------------------------------------------------ loop (~60 fps, custo mínimo)
+    # ------------------------------------------------------------ loop (~60 fps)
     def _tick(self):
         agora = time.perf_counter() * 1000
-        nivel = self.audio.nivel_db() if self.audio.ativo else -100.0
+        dt = agora - getattr(self, "_ultimo_tick", agora)
+        self._ultimo_tick = agora
+        ouvindo = self.audio.ativo
+        nivel = self.audio.nivel_db() if ouvindo else -100.0
         estado_voz = self.detector.atualizar(nivel, agora)
 
-        if estado_voz == "gritando":
-            exp = "gritando"
-        elif estado_voz == "falando":
-            exp = "aberta"
-        else:
-            exp = "fechada"
-            if self.cfg["piscar"] and "piscando" in self.originais:
-                if agora >= self.proxima_piscada:
-                    self.fim_piscada = agora + 140
-                    self.proxima_piscada = agora + random.uniform(2500, 6000)
-                if agora < self.fim_piscada:
-                    exp = "piscando"
-        if exp not in self.originais:
-            exp = "aberta" if exp == "gritando" else "fechada"
+        an = self.animador
+        an.piscar = self.cfg["piscar"] and ("piscando" in self.originais or "gritando" in self.originais)
+        an.intensidade = self.cfg["movimento"] / 100 if self.cfg["suave"] else 0.0
+        params = an.atualizar(dt, nivel, self.detector.limiar_db, estado_voz)
+        if not self.cfg["suave"]:
+            # modo clássico: troca direta de foto, sem fades nem movimento
+            params["boca"] = 1.0 if estado_voz != "silencio" else 0.0
+            params["olhos"] = 1.0 if (estado_voz == "gritando" or params["olhos"] > 0.5) else 0.0
 
         self.medidor.nivel = nivel
         self.medidor.ativo = estado_voz != "silencio"
         self.medidor.update()
 
-        if exp != self.estado_atual:
-            self.estado_atual = exp
-            self.mascote.mostrar(self.escaladas.get(exp))
-            self.previa.pix = self.originais.get(exp)
-            if self.cfg["espelhar"] and self.previa.pix:
-                self.previa.pix = QPixmap.fromImage(self.previa.pix.toImage().mirrored(True, False))
-            self.obs.publicar(exp)
-        nomes = {"fechada": "Em silêncio", "aberta": "Falando", "gritando": "Gritando", "piscando": "Piscando"}
-        legenda = nomes.get(exp, "") if (self.rodando or self.testando) else "Pré-visualização"
-        if legenda != self.previa.legenda or self.medidor.ativo:
-            self.previa.legenda = legenda
+        self.mascote.quadro(params)
+        self.previa.params = params
+        self.obs.publicar(params)
+
+        nomes = {"silencio": "Em silêncio", "falando": "Falando", "gritando": "Gritando"}
+        self.previa.legenda = nomes[estado_voz] if (self.rodando or self.testando) else "Pré-visualização"
+        if self.isVisible() and not self.isMinimized():
             self.previa.update()
         txt = "● Ao vivo" if self.rodando else ("● Testando" if self.testando else "● Parado")
         cor = "#6CC07A" if self.rodando else (ACENTO if self.testando else "#8E8A84")

@@ -16,13 +16,29 @@ O mascote reage à sua voz pelo microfone, com detecção 100% local. Não usa w
 3. Clique em **Iniciar mascote**. A janela do leão aparece. Arraste com o mouse para posicionar;
    a posição fica salva para as próximas lives.
 
+## Animação suave
+
+O leão não fica só trocando fotos travadas. A cada quadro (60 por segundo) o programa mistura as fotos
+com transições suaves e aplica movimentos discretos:
+
+* **Boca**: abre conforme o volume da voz. Fala baixa abre menos e fala alta abre mais, com fade entre as fotos.
+* **Piscadas**: automáticas a cada 3 a 6 segundos, com fechar e abrir suaves e piscada dupla de vez em quando.
+  Também pisca enquanto você fala, usando a foto de olhos fechados com boca aberta.
+* **Respiração**: sobe e desce bem de leve em repouso.
+* **Fala**: pequeno pulo e balanço da cabeça acompanhando a voz.
+* **Grito ou riso**: fecha os olhos com a boca aberta quando a voz passa do limite.
+
+No painel **Animação** você ajusta a intensidade do movimento. Em 0% ele só faz as transições, e
+desligando "Animação suave" volta à troca direta de imagens. Os movimentos usam no máximo 1 a 2% de
+escala, então a aparência do leão não é deformada.
+
 ## Expressões
 
 | Expressão | Quando aparece |
 |---|---|
 | Boca fechada | silêncio (padrão) |
 | Boca aberta | enquanto você fala |
-| Piscando (opcional) | piscadas aleatórias no silêncio |
+| Piscando (opcional) | piscadas automáticas |
 | Gritando / rindo (opcional) | quando a voz passa do "Volume para grito" |
 
 As imagens em `imagens/transparentes/` já estão recortadas a partir das suas originais

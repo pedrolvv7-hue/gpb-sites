@@ -13,30 +13,39 @@ from pathlib import Path
 
 PAGINA = """<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:transparent;overflow:hidden;height:100%}
-#m{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
-img{position:absolute;bottom:0;max-width:100%;max-height:100%;visibility:hidden}
-img.on{visibility:visible}
+#m{position:absolute;left:7%;right:7%;bottom:0;top:6%;transform-origin:50% 100%;will-change:transform}
+img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0}
 </style></head><body><div id="m"></div><script>
-const m=document.getElementById('m'),imgs={};
-let v=0;
-function carregar(lista){m.innerHTML='';v++;
- for(const n of lista){const i=new Image();i.src='/img/'+n+'?v='+v+Date.now();m.appendChild(i);imgs[n]=i}}
-function mostrar(n){for(const k in imgs)imgs[k].classList.toggle('on',k===n)}
+const m=document.getElementById('m');let imgs={},ordem=[];
+function carregar(lista){m.innerHTML='';imgs={};ordem=lista;
+ for(const n of lista){const i=new Image();i.src='/img/'+n+'?t='+Date.now();m.appendChild(i);imgs[n]=i}}
+function quadro(q){
+ const e=x=>x*x*(3-2*x),tem=new Set(ordem),b=q.boca,o=e(e(q.olhos)),op={};
+ op.fechada=1;op.aberta=tem.has('aberta')?b:0;
+ if(tem.has('piscando')){op.piscando=o;op.gritando=tem.has('gritando')?o*b:0;}
+ else op.gritando=o*b;
+ // a ordem dos <img> segue a ordem de desenho: fechada, aberta, piscando, gritando
+ for(const n in imgs)imgs[n].style.opacity=op[n]||0;
+ m.style.transform=`translateY(${q.dy*100}%) rotate(${q.rot}deg) scale(${q.sx},${q.sy})`;}
 const es=new EventSource('/eventos');
 es.addEventListener('imagens',e=>carregar(JSON.parse(e.data)));
-es.addEventListener('estado',e=>mostrar(e.data));
+es.addEventListener('q',e=>quadro(JSON.parse(e.data)));
 </script></body></html>"""
 
 
 class ServidorOBS:
     def __init__(self):
         self.imagens: dict[str, str] = {}
-        self.estado = "fechada"
+        self.estado = ""
         self._versao = 0
         self._cond = threading.Condition()
         self._srv: ThreadingHTTPServer | None = None
 
-    def publicar(self, estado: str):
+    def publicar(self, params: dict):
+        if self._srv is None:
+            return
+        import json
+        estado = json.dumps({k: round(v, 4) for k, v in params.items()})
         if estado != self.estado:
             with self._cond:
                 self.estado = estado
@@ -44,7 +53,8 @@ class ServidorOBS:
 
     def definir_imagens(self, imagens: dict[str, str]):
         with self._cond:
-            self.imagens = {k: v for k, v in imagens.items() if v}
+            ordem = ["fechada", "aberta", "piscando", "gritando"]
+            self.imagens = {k: imagens[k] for k in ordem if imagens.get(k)}
             self._versao += 1
             self._cond.notify_all()
 
@@ -96,7 +106,7 @@ class ServidorOBS:
                                 msg += f"event: imagens\ndata: {json.dumps(lista)}\n\n"
                                 estado = None
                             if ne != estado or nv != versao:
-                                msg += f"event: estado\ndata: {ne}\n\n"
+                                msg += f"event: q\ndata: {ne}\n\n"
                             msg = msg or ": ping\n\n"
                             versao, estado = nv, ne
                             self.wfile.write(msg.encode())
