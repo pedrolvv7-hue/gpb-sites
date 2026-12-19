@@ -16,18 +16,15 @@ O mascote reage à sua voz pelo microfone, com detecção 100% local. Não usa w
 3. O leão já abre reagindo à voz. Arraste com o mouse para posicionar ou escolha um canto no menu;
    a posição fica salva para as próximas lives.
 
-## Formato e posição
+## A janela do leão
 
-No painel **Mascote na tela**:
-
-* O leão aparece com o fundo da cabana, no formato retangular original (16:9).
-* **Posição**: encaixa a janela exatamente no canto escolhido da tela, sem folga. Se você arrastar
-  com o mouse, a posição passa para "Livre" e fica salva.
-* **Tamanho**: 25% equivale a mais ou menos um quarto da largura da imagem original.
+O programa abre uma janela comum do Windows chamada **Mascote Leão**, com o leão ocupando a janela
+inteira no formato da imagem. Ela não fica por cima das outras janelas: é só para você capturar na live.
+Pode deixar atrás do Minecraft, mas **não minimize**, porque janela minimizada não é capturada.
+Para mudar o tamanho, puxe a borda da janela; o formato da imagem é mantido.
 
 ## Menu e animação
 
-* O leão fica numa janela própria, no formato da imagem, ocupando a janela inteira.
 * **Abrir ou fechar o menu**: dê dois cliques no leão, aperte **M** com ele selecionado ou use o botão direito.
   Fechar o menu no X só esconde o menu; o leão continua reagindo.
 * **Fechar o programa**: botão direito no leão e "Fechar programa", ou o botão no menu.
@@ -54,11 +51,11 @@ nas 4 expressões, então nada "pula" na troca. Para usar imagens novas com cen�
 * **Fonte de navegador (recomendado)**: marque "Ativar fonte de navegador" no programa. No OBS, adicione uma
   *Fonte de navegador* com a URL `http://127.0.0.1:8765/`, largura 930 e altura 1017, e redimensione na cena.
   A transparência é perfeita e o leão nem precisa estar visível na sua tela.
-* **Captura de janela**: escolha a janela `Mascote Leão (captura)` com o método **Windows 10 (1903 e superior)**.
+* **Captura de janela**: escolha a janela `Mascote Leão` com o método **Windows 10 (1903 e superior)**.
 
 ## TikTok LIVE Studio
 
-Adicione uma fonte de **Captura de janela** e escolha `Mascote Leão (captura)`.
+Adicione uma fonte de **Captura de janela** e escolha `Mascote Leão`.
 Se aparecer fundo preto, marque **Fundo verde (chroma key)** no programa e aplique o filtro de chroma key
 (remover fundo verde) na fonte dentro do TikTok LIVE Studio.
 

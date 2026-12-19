@@ -136,46 +136,60 @@ def desenhar_mascote(p: QPainter, area: QRectF, fotos: dict[str, QPixmap], param
 
 # ---------------------------------------------------------------- Janela do mascote
 class JanelaMascote(QWidget):
-    """Janela sem bordas e com fundo 100% transparente, para captura no OBS/TikTok."""
+    """Janela comum do Windows (com barra de título), só com o leão dentro.
 
-    movida = Signal(QPoint)
+    Não fica por cima de nada: é para ser capturada no TikTok LIVE Studio / OBS
+    como "Captura de janela". Ao redimensionar, mantém o formato da imagem.
+    """
+
     alternar_menu = Signal()
     sair = Signal()
-    zoom = Signal(int)
+    redimensionada = Signal(QSize)
 
     def __init__(self):
-        super().__init__(None, Qt.Window | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setAttribute(Qt.WA_NoSystemBackground)
-        self.setWindowTitle("Mascote Leão (captura)")
+        super().__init__(None, Qt.Window)
+        self.setWindowTitle("Mascote Leão")
+        self.setAttribute(Qt.WA_OpaquePaintEvent)
         self.fotos: dict[str, QPixmap] = {}
         self.params: dict | None = None
-        self._arrasto: QPoint | None = None
+        self.proporcao = 16 / 9
         self.fundo_verde = False
+        self._ajustando = False
+        self._aviso = QTimer(self, singleShot=True, interval=150)
+        self._aviso.timeout.connect(lambda: self.redimensionada.emit(self.size()))
 
     def definir_topo(self, topo: bool):
-        visivel = self.isVisible()
-        self.setWindowFlag(Qt.WindowStaysOnTopHint, topo)
-        if visivel:
-            self.show()
+        pass  # janela normal: nunca fica por cima das outras
+
+    def definir_proporcao(self, largura: int, altura: int):
+        self.proporcao = largura / altura
+        self._corrigir()
 
     def definir_fotos(self, fotos: dict[str, QPixmap]):
         self.fotos = fotos
-        ref = fotos.get("fechada")
-        if ref:
-            dpr = ref.devicePixelRatio() or 1.0
-            w, h = ref.width() / dpr, ref.height() / dpr
-            m = globals()["MARGEM"]
-            self.resize(round(w * (1 + 2 * m)), round(h * (1 + m)))
         self.update()
 
+    def _corrigir(self):
+        """Mantém exatamente o formato da imagem (sem faixas pretas)."""
+        if self._ajustando:
+            return
+        alvo_h = round(self.width() / self.proporcao)
+        if abs(alvo_h - self.height()) > 1:
+            self._ajustando = True
+            self.resize(self.width(), alvo_h)
+            self._ajustando = False
+
+    def resizeEvent(self, e):
+        QTimer.singleShot(0, self._corrigir)
+        self._aviso.start()
+        super().resizeEvent(e)
+
     def quadro(self, params: dict):
-        chave = (round(params["boca"], 3), round(params["olhos"], 3), round(params["dy"], 4), round(params["rot"], 3))
+        chave = (round(params["boca"], 3), round(params["olhos"], 3))
         if chave != getattr(self, "_chave", None):
             self._chave = chave
             self.params = params
-            if self.isVisible():
-                self.update()
+            self.update()
 
     def mouseDoubleClickEvent(self, e):
         self.alternar_menu.emit()
@@ -184,28 +198,10 @@ class JanelaMascote(QWidget):
         if e.key() in (Qt.Key_M, Qt.Key_Escape, Qt.Key_F1):
             self.alternar_menu.emit()
 
-    def wheelEvent(self, e):
-        self.zoom.emit(2 if e.angleDelta().y() > 0 else -2)
-
     def paintEvent(self, _):
         p = QPainter(self)
-        p.setCompositionMode(QPainter.CompositionMode_Source)
-        p.fillRect(self.rect(), QColor(0, 255, 0) if self.fundo_verde else Qt.transparent)
-        p.setCompositionMode(QPainter.CompositionMode_SourceOver)
+        p.fillRect(self.rect(), QColor(0, 0, 0))
         desenhar_mascote(p, QRectF(self.rect()), self.fotos, self.params)
-
-    def mousePressEvent(self, e):
-        if e.button() == Qt.LeftButton:
-            self._arrasto = e.globalPosition().toPoint() - self.pos()
-
-    def mouseMoveEvent(self, e):
-        if self._arrasto is not None:
-            self.move(e.globalPosition().toPoint() - self._arrasto)
-
-    def mouseReleaseEvent(self, _):
-        if self._arrasto is not None:
-            self._arrasto = None
-            self.movida.emit(self.pos())
 
     def contextMenuEvent(self, e):
         m = QMenu(self)
@@ -213,6 +209,10 @@ class JanelaMascote(QWidget):
         m.addSeparator()
         m.addAction("Fechar programa", self.sair.emit)
         m.exec(e.globalPos())
+
+    def closeEvent(self, e):
+        e.ignore()
+        self.sair.emit()
 
 
 # ---------------------------------------------------------------- Widgets visuais
@@ -389,10 +389,9 @@ class Principal(QWidget):
         self.detector = DetectorVoz()
         self.obs = ServidorOBS()
         self.mascote = JanelaMascote()
-        self.mascote.movida.connect(self._salvar_pos)
         self.mascote.alternar_menu.connect(self.alternar_menu)
         self.mascote.sair.connect(self.sair)
-        self.mascote.zoom.connect(lambda d: self.sl_tam.s.setValue(self.sl_tam.s.value() + d))
+        self.mascote.redimensionada.connect(lambda _: self._escalar())
         self._saindo = False
         self.originais: dict[str, QPixmap] = {}
         self.escaladas: dict[str, QPixmap] = {}
@@ -577,13 +576,16 @@ class Principal(QWidget):
         self.cmb_modo.setVisible(False)
         self.cmb_modo.setCurrentIndex(max(0, self.cmb_modo.findData(self.cfg["modo"])))
         gm.addWidget(self.cmb_modo, 0, 1)
-        gm.addWidget(QLabel("Posição"), 1, 0)
+        rot_pos = QLabel("Posição")
+        rot_pos.setVisible(False)
+        gm.addWidget(rot_pos, 1, 0)
         self.cmb_canto = QComboBox()
         for txt, d in (("Canto inferior direito", "inferior_direito"), ("Canto inferior esquerdo", "inferior_esquerdo"),
                        ("Canto superior direito", "superior_direito"), ("Canto superior esquerdo", "superior_esquerdo"),
                        ("Livre (arrastar com o mouse)", "livre")):
             self.cmb_canto.addItem(txt, d)
         self.cmb_canto.setCurrentIndex(max(0, self.cmb_canto.findData(self.cfg["canto"])))
+        self.cmb_canto.setVisible(False)
         gm.addWidget(self.cmb_canto, 1, 1)
         gm.setColumnStretch(1, 1)
         l.addLayout(gm)
@@ -604,6 +606,7 @@ class Principal(QWidget):
             c.toggled.connect(lambda v, k=chave: self._aparencia(k, v))
             setattr(self, attr, c)
             l.addWidget(c)
+            c.setVisible(chave == "espelhar")
         dir_.addWidget(f)
 
         # Transmissão
@@ -742,9 +745,9 @@ class Principal(QWidget):
         self.btn_fundo.setEnabled(self.cfg["modo"] != "cena")
         self.chk_verde.setEnabled(self.cfg["modo"] != "cena")
         self._carregar_imagens()
-        self._posicionar()
 
-    def _posicionar(self):
+    def _posicionar(self):  # não usado: a janela é comum e o usuário a coloca onde quiser
+        return
         """Encaixa a janela no canto escolhido da tela (sem folga, exatamente na borda)."""
         canto = self.cfg["canto"]
         if canto == "livre":
@@ -760,7 +763,6 @@ class Principal(QWidget):
     def _canto_mudou(self):
         self.cfg["canto"] = self.cmb_canto.currentData()
         salvar_config(self.cfg)
-        self._posicionar()
 
     def _carregar_imagens(self):
         self.originais = {}
@@ -778,28 +780,29 @@ class Principal(QWidget):
     def _escalar(self):
         """Redimensiona uma vez (não a cada quadro) para gastar o mínimo de CPU."""
         self.escaladas = {}
-        fator = self.cfg[self._tam_chave()] / 100
         dpr = self.mascote.devicePixelRatioF() or 1.0
+        ref = self.originais.get("fechada")
+        if ref:
+            self.mascote.definir_proporcao(ref.width(), ref.height())
+        jan = self.mascote.size()
         for k, px in self.originais.items():
-            alvo = QSize(max(1, int(px.width() * fator * dpr)), max(1, int(px.height() * fator * dpr)))
+            alvo = QSize(max(1, int(jan.width() * dpr)), max(1, int(jan.height() * dpr)))
             img = px.toImage()
             if self.cfg["espelhar"]:
                 img = img.mirrored(True, False)
             e = QPixmap.fromImage(img.scaled(alvo, Qt.KeepAspectRatio, Qt.SmoothTransformation))
             e.setDevicePixelRatio(dpr)
             self.escaladas[k] = e
-        ref = self.originais.get("fechada")
-        if ref:
-            self.lbl_px.setText(f"{int(ref.width() * fator)} × {int(ref.height() * fator)} px na tela")
+        self.lbl_px.setText(f"Janela: {jan.width()} × {jan.height()} px (pode redimensionar pela borda)")
         self.mascote.definir_fotos(self.escaladas)
         self.previa.definir_fotos(self.originais, self.cfg["espelhar"])
 
     def _tam_mudou(self, v):
         self.cfg[self._tam_chave()] = v
         salvar_config(self.cfg)
-        self._escalar()
-        if hasattr(self, "cmb_canto"):
-            self._posicionar()
+        ref = self.originais.get("fechada")
+        if ref:
+            self.mascote.resize(round(ref.width() * v / 100), round(ref.height() * v / 100))
 
     def _aparencia(self, chave, v):
         self.cfg[chave] = v
@@ -861,8 +864,9 @@ class Principal(QWidget):
             self.mascote.definir_topo(self.cfg["sempre_no_topo"])
             self.mascote.fundo_verde = self.cfg["fundo_verde"]
             self._tick()
-            self._posicionar()
-            self.mascote.show()
+            if not self.mascote.isVisible():
+                self._tam_mudou(self.cfg[self._tam_chave()])
+                self.mascote.show()
         else:
             self.rodando = False
             self._atualizar_audio()
